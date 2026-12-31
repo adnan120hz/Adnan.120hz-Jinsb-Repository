@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.5 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.6 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -221,34 +221,50 @@ function restore() {
   saved = [];
 }
 
-// Timing only (1.2.4): expanded music opens white, then turns dark
-// translucent once the every(1) timer paints the new session view.
-// Trigger one debounced apply as soon as a container/session view
-// moves to a window, so the first frames are already painted.
-// No walk in the hook; colours/alpha/radius unchanged from 1.2.1.
-var applyPending = false;
-function scheduleApply() {
-  if (applyPending || !enabled) return;
-  applyPending = true;
-  after(0.05, function () { applyPending = false; apply(); });
+// Render only (1.2.6): expanded music session 317x566 opens white
+// solid, then turns dark translucent once apply paints it. Hook
+// setBackgroundColor: on MediaControlsModuleSessionView ONLY (not
+// container/sheet): white/systemBackground is replaced in the same
+// runloop with the exact soft dark paint apply uses (dark(op*0.5)),
+// so first frame is already final colour. No walk in hook.
+var inSessionBgHook = false;
+function sessionSoftBg() {
+  var pct = Number(pref("materialAlpha"));
+  if (isNaN(pct)) pct = 42;
+  pct = Math.max(0, Math.min(95, pct));
+  return dark((pct / 100) * 0.5);
 }
-var HOOK_CLASSES = [
-  "CCUIContentModuleContentContainerView",
-  "CCUIContentModuleContainerView",
-  "MediaControlsModuleSessionView",
-  "MRUControlCenterView",
-  "MRUNowPlayingView"
-];
-for (var h = 0; h < HOOK_CLASSES.length; h++) {
-  (function (name) {
-    try {
-      hook(name, "didMoveToWindow", function (self, orig) {
-        orig();
-        scheduleApply();
-      });
-    } catch (e) { log("CCBlur hook skip " + name + " " + e); }
-  })(HOOK_CLASSES[h]);
+function isWhiteBg(color) {
+  try {
+    var b = String(color || "");
+    return b.indexOf("systemBackground") >= 0 ||
+      b.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
+      b.indexOf("whiteColor") >= 0;
+  } catch (e) { return false; }
 }
+try {
+  hook("MediaControlsModuleSessionView", "setBackgroundColor:",
+    function (self, orig, color) {
+      if (!enabled || inSessionBgHook || !isWhiteBg(color)) {
+        orig(color);
+        return;
+      }
+      inSessionBgHook = true;
+      try { orig(sessionSoftBg()); } catch (e) { orig(color); }
+      inSessionBgHook = false;
+    });
+} catch (e) { log("CCBlur session bg hook skip " + e); }
+// Hook trigger paints the session target only, never a full walk.
+try {
+  hook("MediaControlsModuleSessionView", "didMoveToWindow",
+    function (self, orig) {
+      orig();
+      if (!enabled) return;
+      try {
+        if (isWhiteBg(self.backgroundColor())) setBg(self, sessionSoftBg());
+      } catch (e) {}
+    });
+} catch (e) { log("CCBlur session move hook skip " + e); }
 
 after(0.5, apply);
 every(1, apply);
@@ -258,4 +274,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.5 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.6 loaded", device.model, "iOS", device.system);
