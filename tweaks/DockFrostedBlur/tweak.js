@@ -1,4 +1,4 @@
-// Dock Frosted Blur 1.0.1 by Adnan (adnan120hz). All Rights Reserved.
+// Dock Frosted Blur 1.0.2 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Candidate roots from SpringBoard headers (SBDockView); NOT yet device
 // proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
@@ -30,10 +30,21 @@ function apply(){
   if(!enabled)return;
   roots=0;faded=0;
   var names=["SBDockView","SBDockIconListView"];
+  var search=["SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView","SBHSearchView","SBSpotlightView","SBHomeScreenSearchView","SBSearchBackdropView"];
   for(var k=0;k<names.length;k++){
     var list=null;try{list=views(names[k]);}catch(e){}
     if(!list)continue;
     for(var i=0;i<list.length;i++){roots++;walk(list[i],0,size(list[i]));}
+  }
+  for(var k2=0;k2<search.length;k2++){
+    var list2=null;try{list2=views(search[k2]);}catch(e){}
+    if(!list2)continue;
+    for(var i2=0;i2<list2.length;i2++){roots++;var rv=list2[i2],rs=size(rv);
+      if(rs[0]>40&&rs[0]<260&&rs[1]>20&&rs[1]<80){remember(rv);
+        var pct2=Number(pref("frostIntensity"));if(!(pct2>=0&&pct2<=100))pct2=65;
+        try{rv.setBackgroundColor_(dark(pct2/100));}catch(e){}
+        faded++;}
+      walk(rv,0,rs);}
   }
   var now=Date.now();
   if(now-lastLog>5000){lastLog=now;log("DockFrost roots="+roots+" faded="+faded);}
@@ -44,4 +55,4 @@ onSwitch(function(on){enabled=on;if(on)apply();else restore();});
 try{onPrefs(function(){apply();});}catch(e){}
 try{hook("SBDockView","didMoveToWindow",function(self,orig){orig();after(0.05,apply);});}catch(e){log("dock hook: "+e);}
 after(0.1,apply);every(1,apply);
-log("Dock Frosted Blur 1.0.1 loaded");
+log("Dock Frosted Blur 1.0.2 loaded");

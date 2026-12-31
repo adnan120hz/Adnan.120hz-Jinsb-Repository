@@ -1,4 +1,4 @@
-// Dock Probe 1.0.0 - log only, changes nothing.
+// Dock Probe 1.0.1 - log only, changes nothing.
 var lastSig="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dump(v,depth,lines){
@@ -11,7 +11,7 @@ function dump(v,depth,lines){
   if(subs)for(var i=0;i<subs.length;i++)dump(subs[i],depth+1,lines);
 }
 function scan(){
-  var names=["SBDockView","SBDockIconListView","SBIconListView","SBRootFolderView"];
+  var names=["SBDockView","SBDockIconListView","SBIconListView","SBRootFolderView","SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView","SBHSearchView","SBSpotlightView","SBHomeScreenSearchView"];
   var lines=[];
   for(var k=0;k<names.length;k++){
     var list=null;try{list=views(names[k]);}catch(e){}
@@ -25,4 +25,4 @@ function scan(){
     log("===== END DOCK printed="+lines.length+" =====");}
 }
 after(0.5,scan);every(3,scan);
-log("Dock Probe 1.0.0 loaded; go Home, wait 3s, send log, disable after.");
+log("Dock Probe 1.0.1 loaded; go Home, wait 3s, send log, disable after.");
