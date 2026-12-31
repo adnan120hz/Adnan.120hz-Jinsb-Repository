@@ -1,4 +1,4 @@
-// CC Blur Restore 1.1.4 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.1.5 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.1.4 = 1.0.4 base + one mechanism: inside an expanded sheet (ancestor
 // wider than 250pt), fade the plain white UIView
 // alpha instead of painting dark over it. Painting dark 42% over opaque
@@ -58,8 +58,15 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : 28;
-  try { v.layer().setCornerRadius_(r); } catch (e) {}
+  // Fluid: keep the view's own corner radius (system animates it during
+  // expand); only fall back when the layer has none. Never force pt values
+  // over a native radius - that made square/oval corners mid-transition.
+  var native = 0;
+  try { native = Number(v.layer().cornerRadius()); } catch (e) {}
+  if (!(native > 0)) {
+    var r = m <= 80 ? m / 2 : 28;
+    try { v.layer().setCornerRadius_(r); } catch (e) {}
+  }
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
 }
@@ -80,7 +87,7 @@ function musicWalk(v, d, bg, op, inSheet) {
       (n === "UIView" || isMusicBg(n))) {
     found++;
     if (inSheet && n === "UIView") {
-      fadeTo(v, 0.20);
+      fadeTo(v, 0.10); roundCorners(v, size);
     } else {
       setBg(v, bg);
       roundCorners(v, size);
@@ -120,9 +127,12 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, inSheet) {
     } else if (inSheet && (size[0] > 100 || size[1] > 100)) {
       // Expanded card/pill background: fade the white view so the blurred
       // backdrop shows instead of grey paint over opaque white.
-      fadeTo(v, op);
+      fadeTo(v, 0.10);
+      roundCorners(v, size);
     } else {
-      setBg(v, bg);
+      // Main tile background: fade white to 0.10 over the container's
+      // dark paint instead of painting over opaque white (black pekat).
+      fadeTo(v, 0.10);
       roundCorners(v, size);
     }
   } else if (CONTAINERS[n]) {
@@ -154,8 +164,13 @@ function apply() {
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
   var op = pct / 100;
-  var bg = dark(op);
-  var bgSoft = dark(op * 0.5);
+  // Target photo measured: music tile RGB(56,65,74), Focus (15,43,57),
+  // slider top (29,56,67) over backdrop ~(36..61). Composite with white
+  // fade w=0.10 over paint a=0.55 (+inner 0.05 x nested): out = 25 + 0.9*(12+0.38*B)
+  // = 37 + 0.34*B -> B=60 gives ~57, colour/blur still 34% through.
+  // Old stack (0.42 paint x3 layers) effective alpha 0.73 = hitam pekat.
+  var bg = dark(0.55);
+  var bgSoft = dark(0.05);
   var classes = [
     "CCUIContentModuleContentContainerView",
     "CCUIContentModuleContainerView",
@@ -234,4 +249,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.4 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.1.5 loaded", device.model, "iOS", device.system);
