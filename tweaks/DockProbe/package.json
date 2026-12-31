@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Changes nothing. Dumps dock view tree (SBDockView candidates): class, frame, alpha, bg, cornerRadius.",
+ "description": "Changes nothing. Dumps dock tree and App Library cards by Suggestions/Social/Utilities label: ancestor chain + sibling subtree class/frame/alpha/bg/cornerRadius.",
  "id": "com.adnan120hz.dockprobe",
  "name": "Dock Probe (log only)",
  "prefs": [
@@ -10,5 +10,5 @@
   }
  ],
  "section": "Dock",
- "version": "1.0.1"
+ "version": "1.0.2"
 }

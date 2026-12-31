@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Frosted dark translucent dock and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
+ "description": "Frosted dark translucent dock, Home Screen search pill and App Library search bar + category cards after Solarium is disabled, instead of white solid. Icons untouched.",
  "id": "com.adnan120hz.dockfrosted",
  "name": "Dock Frosted Blur",
  "prefs": [
@@ -18,5 +18,5 @@
   }
  ],
  "section": "Dock",
- "version": "1.0.2"
+ "version": "1.0.3"
 }
