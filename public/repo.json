@@ -5,22 +5,22 @@
   {
    "id": "com.adnan120hz.ccblurrestore",
    "name": "CC Blur Restore",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "author": "Adnan (adnan120hz)",
    "description": "Dark translucent Control Center tiles after Solarium is disabled: fades the plain full-frame background views inside round buttons, module containers and sliders so the real blurred backdrop shows through. Glyphs untouched.",
    "section": "Control Center",
-   "file": "packages/com.adnan120hz.ccblurrestore-1.0.2.json",
-   "sha256": "d5d33f533b10293c412629040f83246da726ac24b82564989d179f39a09e0ed9"
+   "file": "packages/com.adnan120hz.ccblurrestore-1.0.3.json",
+   "sha256": "96047d3ad38b0b10162703e32219a0465d39a4b9db38849053029303fb134faa"
   },
   {
    "id": "com.adnan120hz.ccprobe",
    "name": "CC Probe (log only)",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "Adnan (adnan120hz)",
    "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.",
    "section": "Control Center",
-   "file": "packages/com.adnan120hz.ccprobe-1.0.1.json",
-   "sha256": "8c8dea335f0760aace2910227ca7f9d6796361c7b6a9fca32e0599f2a6df60b2"
+   "file": "packages/com.adnan120hz.ccprobe-1.0.2.json",
+   "sha256": "33989ed688a172e6ebd27eefa0728b7b730f0e3bc3929682a421c8e4de342289"
   }
  ],
  "icon": "icon.png"

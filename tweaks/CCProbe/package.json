@@ -1,1 +1,14 @@
-{"author": "Adnan (adnan120hz)", "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.", "id": "com.adnan120hz.ccprobe", "name": "CC Probe (log only)", "prefs": [{"kind": "note", "title": "Enable, open Control Center, then read the jinsb log. Disable after probing."}], "section": "Control Center", "version": "1.0.1"}
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.",
+ "id": "com.adnan120hz.ccprobe",
+ "name": "CC Probe (log only)",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, open Control Center, then read the jinsb log. Disable after probing."
+  }
+ ],
+ "section": "Control Center",
+ "version": "1.0.2"
+}

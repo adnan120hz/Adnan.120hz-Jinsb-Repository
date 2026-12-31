@@ -1,0 +1,33 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Dark translucent Control Center tiles after Solarium is disabled: fades the plain full-frame background views inside round buttons, module containers and sliders so the real blurred backdrop shows through. Glyphs untouched.",
+ "id": "com.adnan120hz.ccblurrestore",
+ "name": "CC Blur Restore",
+ "prefs": [
+  {
+   "default": 42,
+   "key": "materialAlpha",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "step": 1,
+   "title": "Dark glass opacity %"
+  },
+  {
+   "default": 5,
+   "key": "interval",
+   "kind": "slider",
+   "max": 30,
+   "min": 2,
+   "step": 1,
+   "title": "Re-apply every (seconds x10)"
+  },
+  {
+   "kind": "note",
+   "title": "Start at 25, then 12, then 0. Screenshot each step. Turning the tweak off restores the original alpha."
+  }
+ ],
+ "section": "Control Center",
+ "version": "1.0.3",
+ "script": "// CC Blur Restore 1.0.3 by Adnan (adnan120hz) - GPL-3.0, original code.\n// 1.0.2 device-proven: connectivity/toggles/Focus dark. Remaining (screenshot):\n// music module white, slider fill white, dark SQUARE behind round tiles.\n// Square = container bg painted dark. Fix: containers clear, only the\n// rounded state backgrounds keep colour at reduced alpha.\nvar enabled=true,saved=[],lastLog=0,found=0,faded=0;\nfunction cname(v){try{return String(v.class()||\"\");}catch(e){return \"\";}}\nfunction col(w,a){try{return cls(\"UIColor\").colorWithWhite_alpha_(w,a);}catch(e){return null;}}\nfunction clearCol(){try{return cls(\"UIColor\").clearColor();}catch(e){return col(0,0);}}\nfunction size(v){try{var p=String(v.frame()).split(\",\");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}\nfunction entry(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return saved[i];return null;}\nfunction remember(v){if(entry(v))return;var a=1;try{a=Number(v.alpha());}catch(e){}saved.push({v:v,a:a});}\nfunction fade(v,op){var a=1;try{a=Number(v.alpha());}catch(e){}\n if(a>0.99){remember(v);try{v.setAlpha_(op);faded++;}catch(e){}}\n else if(a>0&&entry(v)){try{v.setAlpha_(op);}catch(e){}}}\nfunction setBg(v,bg){if(!bg)return;try{v.setBackgroundColor_(bg);faded++;}catch(e){}}\nvar CLEAR={\"CCUIContentModuleContentContainerView\":1,\"CCUIContentModuleContainerView\":1,\n\"CCUITouchPassThroughView\":1,\"CCUIPodLayoutView\":1,\"CCUIControlTemplateView\":1,\n\"CCUIButtonModuleView\":1,\"CCUIContinuousSliderView\":1,\"_CCUIBaseSliderContentView\":1};\nfunction isMaterial(n){var s=n.toLowerCase();\n return s.indexOf(\"material\")>=0||s.indexOf(\"backdrop\")>=0||s.indexOf(\"platter\")>=0||\n s.indexOf(\"solarium\")>=0||s.indexOf(\"visualeffect\")>=0;}\nfunction walk(v,d,parent,psize,op,rootKind){\n if(!v||d>10)return;\n var n=cname(v);\n if(n===\"UIImageView\"||n===\"UILabel\"||n===\"CCUICAPackageView\")return;\n var sz=size(v);\n var full=psize[0]>0&&Math.abs(sz[0]-psize[0])<2&&Math.abs(sz[1]-psize[1])<2;\n if(CLEAR[n]){found++;setBg(v,clearCol());}\n else if(isMaterial(n)){found++;setBg(v,col(0.08,op));fade(v,Math.max(op,0.42));}\n else if(n===\"UIView\"&&full){\n   found++;\n   if(parent===\"CCUIRoundButton\"||rootKind===\"music\")fade(v,op);\n   else setBg(v,clearCol());\n } else if(n===\"UIView\"&&parent===\"_CCUIBaseSliderContentView\"&&\n   psize[0]>0&&Math.abs(sz[0]-psize[0])<2&&sz[1]<psize[1]-2&&sz[1]>4){\n   // Slider fill (white lower part): translucent white, glyph untouched.\n   found++;fade(v,0.72);\n } else if(rootKind===\"music\"&&d>0&&sz[0]>100&&sz[1]>100){\n   // Music module background layer, whatever its class: dark translucent.\n   found++;setBg(v,col(0.08,op));\n }\n var s=[];try{s=v.subviews()||[];}catch(e){}\n for(var i=0;i<s.length;i++)walk(s[i],d+1,n,sz,op,rootKind);\n}\nfunction apply(){\n if(!enabled)return;found=0;faded=0;\n var pct=Number(pref(\"materialAlpha\"));if(isNaN(pct))pct=42;\n pct=Math.max(0,Math.min(95,pct));var op=pct/100;\n var groups=[\n  [\"CCUIContentModuleContentContainerView\",\"cc\"],\n  [\"CCUIContentModuleContainerView\",\"cc\"],\n  [\"CCUIButtonModuleView\",\"cc\"],[\"CCUIRoundButton\",\"cc\"],\n  [\"CCUIContinuousSliderView\",\"slider\"],\n  [\"MRUControlCenterView\",\"music\"],[\"MRUNowPlayingView\",\"music\"],\n  [\"MRUArtworkView\",\"music\"],[\"CCUIMediaControlsView\",\"music\"]];\n var roots=0,musicRoots=0;\n for(var c=0;c<groups.length;c++){\n  var list=[];try{list=views(groups[c][0])||[];}catch(e){}\n  roots+=list.length;if(groups[c][1]===\"music\")musicRoots+=list.length;\n  for(var i=0;i<list.length;i++)walk(list[i],0,\"\",[0,0],op,groups[c][1]);\n }\n var now=Date.now();\n if(now-lastLog>5000){lastLog=now;\n  log(\"CCBlur roots=\"+roots+\" musicRoots=\"+musicRoots+\" found=\"+found+\n      \" faded=\"+faded+\" opacity=\"+pct);}\n}\nfunction restore(){for(var i=0;i<saved.length;i++){try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}}saved=[];}\nafter(0.5,apply);every(1,apply);onPrefs(apply);\nonSwitch(function(on){enabled=!!on;if(on)apply();else restore();\n log(\"CC Blur Restore \"+(on?\"on\":\"off\"));});\nlog(\"CC Blur Restore 1.0.3 loaded\",device.model,\"iOS\",device.system);\n"
+}

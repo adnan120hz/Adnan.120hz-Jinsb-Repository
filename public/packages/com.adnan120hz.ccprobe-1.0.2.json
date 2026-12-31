@@ -1,0 +1,15 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.",
+ "id": "com.adnan120hz.ccprobe",
+ "name": "CC Probe (log only)",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, open Control Center, then read the jinsb log. Disable after probing."
+  }
+ ],
+ "section": "Control Center",
+ "version": "1.0.2",
+ "script": "// CC Probe 1.0.2 - log only, deeper music/slider dump.\nfunction cname(v){try{return String(v.class()||\"?\");}catch(e){return \"?\";}}\nfunction dump(v,d,ind){if(!v||d<0)return;try{log(ind+cname(v)+\" alpha=\"+v.alpha()+\" hidden=\"+v.isHidden()+\" frame=\"+v.frame());var s=v.subviews()||[];for(var i=0;i<s.length;i++)dump(s[i],d-1,ind+\"  \");}catch(e){log(ind+\"err \"+e);}}\nvar ticks=0;\nevery(2,function(){ticks++;\n var classes=[\"MRUControlCenterView\",\"MRUNowPlayingView\",\"CCUIContinuousSliderView\",\"CCUIContentModuleContentContainerView\"];\n for(var c=0;c<classes.length;c++){var list=[];try{list=views(classes[c])||[];}catch(e){}\n  log(\"CCProbe \"+classes[c]+\" x\"+list.length);\n  if(list.length&&ticks%3===1)dump(list[0],8,\"\");}\n});\nlog(\"CC Probe 1.0.2 loaded; open Control Center.\");\n"
+}
