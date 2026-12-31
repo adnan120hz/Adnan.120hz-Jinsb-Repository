@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.2 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -111,12 +111,16 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
       } else if (a > 0 && savedEntry(v)) {
         try { v.setAlpha_(op); } catch (e) {}
       }
-    } else {
+    } else if (!inSession) {
+      // Inside expanded music session: no second surface. Session is
+      // the one painted layer (log EXP0); full-frame descendants
+      // (crossfade/backdrop/artwork frames) painted again showed
+      // stacked overlay edges.
       setBg(v, bg);
       roundCorners(v, size);
     }
   } else if (CONTAINERS[n]) {
-    if (!sheetAncestor) {
+    if (!sheetAncestor && !inSession) {
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
       roundCorners(v, size);
@@ -199,6 +203,35 @@ function restore() {
   saved = [];
 }
 
+// Timing only (1.2.2): expanded music opens white, then turns dark
+// translucent once the every(1) timer paints the new session view.
+// Trigger one debounced apply as soon as a container/session view
+// moves to a window, so the first frames are already painted.
+// No walk in the hook; colours/alpha/radius unchanged from 1.2.1.
+var applyPending = false;
+function scheduleApply() {
+  if (applyPending || !enabled) return;
+  applyPending = true;
+  after(0.05, function () { applyPending = false; apply(); });
+}
+var HOOK_CLASSES = [
+  "CCUIContentModuleContentContainerView",
+  "CCUIContentModuleContainerView",
+  "MediaControlsModuleSessionView",
+  "MRUControlCenterView",
+  "MRUNowPlayingView"
+];
+for (var h = 0; h < HOOK_CLASSES.length; h++) {
+  (function (name) {
+    try {
+      hook(name, "didMoveToWindow", function (self, orig) {
+        orig();
+        scheduleApply();
+      });
+    } catch (e) { log("CCBlur hook skip " + name + " " + e); }
+  })(HOOK_CLASSES[h]);
+}
+
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -207,4 +240,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.1 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.2 loaded", device.model, "iOS", device.system);
