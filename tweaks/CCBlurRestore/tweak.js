@@ -1,4 +1,4 @@
-// CC Blur Restore 1.3.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.3.3 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -38,12 +38,12 @@ function setBg(v, bg) {
   if (!bg) return;
   try { v.setBackgroundColor_(bg); faded++; } catch (e) {}
 }
-function roundCorners(v, size) {
+function roundCorners(v, size, pill) {
   // Fluid/rounded corners instead of clearing the container (1.0.3 regression):
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : 28;
+  var r = (pill || m <= 80) ? m / 2 : 28;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -149,22 +149,35 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       setBg(v, bg);
       // Slider fill must stay flat on top like brightness; our radius
       // made the volume fill top oval. No radius/clip inside slider.
-      if (inSlider) clearRadius(v); else roundCorners(v, size);
+      roundCorners(v, size, inSlider);
     }
+  } else if (sheet && n === "UIView" && !inSession && !inSlider &&
+      Math.abs(size[0] - size[1]) < 2 && size[0] >= 40 && size[0] <= 90 &&
+      parentName !== "CCUIRoundButton" && !isColoredBg(v)) {
+    // Stage 1/5: Dark Mode/Night Shift/True Tone + New Focus circles
+    // are square white UIViews in the expanded sheet, not full-frame,
+    // so the full-frame branch missed them (white plain, glyph lost).
+    // Paint soft dark + round; glyph subviews untouched.
+    try {
+      var cb = String(v.backgroundColor() || "");
+      if (cb.indexOf("1 1") >= 0 || cb.indexOf("systemBackground") >= 0) {
+        found++; setBg(v, bgSoft); roundCorners(v, size, true);
+      }
+    } catch (e) {}
   } else if (CONTAINERS[n]) {
     if (n === "CCUIContentModuleContainerView" && size[0] > 250) {
       setBg(v, dark(0)); // clear leftover full-sheet paint from <=1.2.2
     } else if (!sheetAncestor && !inSession) {
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
-      roundCorners(v, size);
+      roundCorners(v, size, inSlider);
     }
   } else if (sheet && n.indexOf("MediaControlsModuleSessionView") >= 0) {
     // Clean probe EXP0: session 317x566, bg systemBackground alpha=0,
     // r=30.2, inside transparent sheet. One soft layer only, native
     // radius kept; descendants below are not painted again.
     found++;
-    setBg(v, bgSoft);
+    setBg(v, dark(op * 0.35));
     inSession = true;
   } else if (!inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
     // Music module inner background (inside its container, deeper than 6).
@@ -172,7 +185,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // + BackdropView (317x566, a=0) painted over session = stacked dark.
     found++;
     setBg(v, bg);
-    if (inSlider) clearRadius(v); else roundCorners(v, size);
+    roundCorners(v, size, inSlider);
   } else if (d === 0 && n !== "CCUIRoundButton") {
     setBg(v, bg);
     roundCorners(v, size);
@@ -265,12 +278,11 @@ for (var h = 0; h < HOOK_CLASSES.length; h++) {
 // exact soft dark paint apply uses (dark(op*0.5)), so the first
 // frame is already the final colour. Guard against recursion.
 // No other branch, slider, or colour is changed from 1.3.0.
-var inSessionBgHook = false;
-function sessionSoftBg() {
+var inBgHook = false;
+function prefOp() {
   var pct = Number(pref("materialAlpha"));
   if (isNaN(pct)) pct = 42;
-  pct = Math.max(0, Math.min(95, pct));
-  return dark((pct / 100) * 0.5);
+  return Math.max(0, Math.min(95, pct)) / 100;
 }
 function isWhiteBg(color) {
   try {
@@ -280,18 +292,46 @@ function isWhiteBg(color) {
       b.indexOf("whiteColor") >= 0;
   } catch (e) { return false; }
 }
-try {
-  hook("MediaControls.MediaControlsModuleSessionView", "setBackgroundColor:",
-    function (self, orig, color) {
-      if (!enabled || inSessionBgHook || !isWhiteBg(color)) {
-        orig(color);
-        return;
-      }
-      inSessionBgHook = true;
-      try { orig(sessionSoftBg()); } catch (e) { orig(color); }
-      inSessionBgHook = false;
-    });
-} catch (e) { log("CCBlur session bg hook skip " + e); }
+// 1.3.3 stages 1-4: expanded slider/connectivity/music open white
+// because the new views render before the every(1) apply paints
+// them. Hook setBackgroundColor: ONLY on classes proven in probe
+// logs (clean log + 8150D275): content container (317 wide,
+// systemBackground, r=30.2), control template (connectivity cards),
+// continuous slider, music session. Size guard is the safety:
+// sheet-sized (>250 both dims) container -> transparent, never
+// painted (1.1.7 black-sheet regression); card/slider -> soft dark;
+// session -> op*0.35 (stage 4: was black pekat, blur killed).
+// Fill UIView / glyphs / RoundButton state are NOT hooked.
+var BG_HOOK_CLASSES = [
+  "CCUIContentModuleContentContainerView",
+  "CCUIControlTemplateView",
+  "CCUIContinuousSliderView",
+  "MediaControls.MediaControlsModuleSessionView"
+];
+for (var b = 0; b < BG_HOOK_CLASSES.length; b++) {
+  (function (name) {
+    try {
+      hook(name, "setBackgroundColor:", function (self, orig, color) {
+        if (!enabled || inBgHook || !isWhiteBg(color)) { orig(color); return; }
+        var size = frameSize(self);
+        // Main tile container (151) untouched: apply paints it, hook
+        // only expanded width so main CC look cannot change.
+        if (name === "CCUIContentModuleContentContainerView" && size[0] <= 250) {
+          orig(color); return;
+        }
+        var op = prefOp();
+        var repl;
+        if (name.indexOf("SessionView") >= 0) repl = dark(op * 0.35);
+        else if (size[0] > 250 && size[1] > 250) repl = dark(0);
+        else if (name === "CCUIContinuousSliderView") repl = dark(op);
+        else repl = dark(op * 0.5);
+        inBgHook = true;
+        try { orig(repl); } catch (e) { orig(color); }
+        inBgHook = false;
+      });
+    } catch (e) { log("CCBlur bg hook skip " + name + " " + e); }
+  })(BG_HOOK_CLASSES[b]);
+}
 
 after(0.5, apply);
 every(1, apply);
@@ -301,4 +341,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.2 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.3 loaded", device.model, "iOS", device.system);
