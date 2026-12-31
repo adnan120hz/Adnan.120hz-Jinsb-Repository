@@ -1,4 +1,4 @@
-// App Library Frosted Blur 1.0.4 by Adnan (adnan120hz). All Rights Reserved.
+// App Library Frosted Blur 1.0.5 by Adnan (adnan120hz). All Rights Reserved.
 // App Library search bar + category cards white solid after Solarium off.
 // Device-proven classes (probe log 489EDA4C): cards _SBHLibraryPodIconView
 // > UIView 162.67x162.67 r=27.65 bg systemBackgroundColor; search
@@ -94,5 +94,26 @@ function searchHook(clsName){
   try{hook(clsName,"setHighlighted:",function(self,orig,h){orig(h);after(0.02,apply);});}catch(e){}
 }
 ["SBHSearchTextField"].forEach(searchHook);
+// Scroll-down white flash (Adnan 2027-01-01): new/reused category cards
+// render white until the every(1) timer paints them. Paint synchronously
+// when a pod enters the window and on every layout (cell reuse resets the
+// card bg to systemBackground during configure, before layout). Targeted
+// subtree scan only -- no full traversal in the hook, icons untouched.
+var podGuard=false;
+function paintPod(self){
+  if(!enabled||podGuard)return;
+  podGuard=true;
+  try{scan(self,0,true);}catch(e){}
+  podGuard=false;
+}
+try{hook("_SBHLibraryPodIconView","didMoveToWindow",function(self,orig){
+  orig();paintPod(self);after(0.02,function(){paintPod(self);});
+});}catch(e){log("AppLibrary pod didMove hook: "+e);}
+try{hook("_SBHLibraryPodIconView","layoutSubviews",function(self,orig){
+  orig();paintPod(self);
+});}catch(e){log("AppLibrary pod layout hook: "+e);}
+try{hook("SBHSearchTextField","didMoveToWindow",function(self,orig){
+  orig();if(enabled){roots++;paintWhite(self);}
+});}catch(e){log("AppLibrary search didMove hook: "+e);}
 after(0.1,apply);every(1,apply);
-log("App Library Frosted Blur 1.0.4 loaded");
+log("App Library Frosted Blur 1.0.5 loaded");
