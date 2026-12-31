@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.",
+ "description": "Changes nothing. Logs expanded connectivity/music/slider/Focus hierarchy (class, frame, alpha, background, cornerRadius, superview) so fixes come from device log evidence.",
  "id": "com.adnan120hz.ccprobe",
  "name": "CC Probe (log only)",
  "prefs": [
@@ -10,5 +10,5 @@
   }
  ],
  "section": "Control Center",
- "version": "1.0.4"
+ "version": "1.0.5"
 }
