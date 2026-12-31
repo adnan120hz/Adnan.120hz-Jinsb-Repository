@@ -1,21 +1,17 @@
-// CC Probe 1.0.9 - log only, changes nothing.
-// Slider + Focus expand first-frame focus (Blur 1.3.2 stable, stages left):
-// brightness expand opens white pill, then dark top square corners, and
-// Dark Mode/Night Shift/True Tone circles white with no glyph; volume
-// expand opens white pill then grey top; Focus list is dark good except
-// the New Focus circle is plain white. Focus class name is unknown
-// (CCUIFocusModuleView/FocusModuleView counted 0 in older logs), so
-// capture from the expanded sheet itself: hook didMoveToWindow on the
-// CC containers + slider, trigger only on expanded size (sheet >250pt
-// wide, slider >90pt wide; main tiles 151/68 ignored), dump the whole
-// expanded subtree immediately (FIRST, 0ms inside hook), then 300ms
-// and 1200ms. Label text is logged so brightness/volume/Focus/New
-// Focus subtrees can be told apart in the log.
-// Markers: ===== BEGIN FIRST/300ms/1200ms ===== ... ===== END ... =====
-// Every node: class, frame, alpha, hidden, opaque, backgroundColor,
-// layer backgroundColor, cornerRadius, clipsToBounds, masksToBounds, text.
-// Enable probe, expand brightness, volume, Focus one at a time
-// (wait 2s each), send jinsb log, disable after.
+// CC Probe 1.1.0 - log only, changes nothing.
+// Circles capture: previous probe triggered on any 317-wide container
+// and captured VideoEffects/AudioSettings instead of the expanded
+// Focus/brightness sheets, so the white circles (New Focus, Dark Mode,
+// Night Shift, True Tone) were never in a log. This probe does not
+// guess a container class: every 2 seconds it walks every CC root and
+// searches label text / accessibility labels for those four exact
+// names. For each hit it dumps the label, its ancestor chain (10
+// levels), the parent subtree (where the circle sibling lives), and
+// the sibling subtrees of every ancestor up to 5 levels - class,
+// frame, alpha, hidden, opaque, backgroundColor, layer
+// backgroundColor, cornerRadius, clips/masks, text.
+// Enable probe, expand Focus, then brightness, wait 2s each, send
+// jinsb log, disable after. Blur is not touched by this probe.
 function cname(v){try{return String(v.class()||"?");}catch(e){return "?";}}
 function bg(v){try{var b=v.backgroundColor();return b?String(b):"nil";}catch(e){return "?";}}
 function lbg(v){try{var b=v.layer().backgroundColor();return b?String(b):"nil";}catch(e){return "?";}}
@@ -23,110 +19,136 @@ function corner(v){try{return v.layer().cornerRadius();}catch(e){return "?";}}
 function masks(v){try{return v.layer().masksToBounds();}catch(e){return "?";}}
 function clips(v){try{return v.clipsToBounds();}catch(e){return "?";}}
 function opaque(v){try{return v.isOpaque();}catch(e){return "?";}}
-function txt(v){
-  try{
-    var t=v.text();
-    if(t===null||t===undefined)return "";
-    t=String(t);
-    return t.length?" text=\""+t.substring(0,40)+"\"":"";
-  }catch(e){return "";}
+function rawText(v){
+  var out=[];
+  try{var t=v.text();if(t!==null&&t!==undefined&&String(t).length)out.push(String(t));}catch(e){}
+  try{var a=v.accessibilityLabel();if(a!==null&&a!==undefined&&String(a).length)out.push(String(a));}catch(e){}
+  return out;
 }
-function size(v){try{var p=String(v.frame()).split(",");return [parseFloat(p[2]),parseFloat(p[3])];}catch(e){return [0,0];}}
-function hasWindow(v){try{return !!v.window();}catch(e){return false;}}
+function txt(v){
+  var t=rawText(v);
+  return t.length?" text=\""+t.join(" | ").substring(0,60)+"\"":"";
+}
+function describe(v){
+  var s=[];
+  try{s=v.subviews()||[];}catch(e){}
+  return cname(v)+" f="+v.frame()+
+    " a="+v.alpha()+" hid="+v.isHidden()+" opq="+opaque(v)+
+    " bg="+bg(v)+" lbg="+lbg(v)+" r="+corner(v)+
+    " clip="+clips(v)+" mask="+masks(v)+" subs="+s.length+txt(v);
+}
 var printed=0;
 function dump(v,d,ind){
-  if(!v||d<0||printed>400)return;
+  if(!v||d<0||printed>700)return;
   try{
-    var s=v.subviews()||[];
     printed++;
-    log(ind+cname(v)+" f="+v.frame()+
-        " a="+v.alpha()+" hid="+v.isHidden()+" opq="+opaque(v)+
-        " bg="+bg(v)+" lbg="+lbg(v)+" r="+corner(v)+
-        " clip="+clips(v)+" mask="+masks(v)+" subs="+s.length+txt(v));
+    log(ind+describe(v));
+    var s=v.subviews()||[];
     for(var i=0;i<s.length;i++)dump(s[i],d-1,ind+"  ");
   }catch(e){log(ind+"err "+e);}
 }
-function chain(v,label){
-  var cur=v,d=0;
-  while(cur&&d<8){
-    try{log(label+" up"+d+" "+cname(cur)+" f="+cur.frame()+
-            " a="+cur.alpha()+" hid="+cur.isHidden()+" opq="+opaque(cur)+
-            " bg="+bg(cur)+" lbg="+lbg(cur)+" r="+corner(cur)+
-            " clip="+clips(cur)+" mask="+masks(cur)+txt(cur));}catch(e){break;}
-    try{cur=cur.superview();}catch(e){break;}
-    d++;
+var TARGETS=["new focus","dark mode","night shift","true tone"];
+function targetOf(v){
+  var texts=rawText(v);
+  for(var i=0;i<texts.length;i++){
+    var t=texts[i].toLowerCase();
+    for(var j=0;j<TARGETS.length;j++)
+      if(t===TARGETS[j]||t.indexOf(TARGETS[j])>=0)return TARGETS[j];
   }
+  return null;
 }
-function expandedRoots(){
-  var out=[],seen=[];
-  var classes=["CCUIContentModuleContentContainerView",
-               "CCUIContentModuleContainerView",
-               "CCUIContinuousSliderView"];
-  for(var c=0;c<classes.length;c++){
+var ROOT_CLASSES=[
+  "CCUIContentModuleContentContainerView",
+  "CCUIContentModuleContainerView",
+  "CCUIButtonModuleView",
+  "CCUIContinuousSliderView",
+  "CCUIRoundButton",
+  "CCUIControlTemplateView",
+  "CCUITouchPassThroughView",
+  "CCUIPodLayoutView",
+  "MediaControls.MediaControlsModuleSessionView",
+  "MRUNowPlayingView"
+];
+function findLabels(){
+  var hits=[],seen=[];
+  function walk(v,d){
+    if(!v||d<0)return;
+    for(var i=0;i<seen.length;i++)if(seen[i]===v)return;
+    seen.push(v);
+    var t=null;
+    try{t=targetOf(v);}catch(e){}
+    if(t)hits.push({target:t,view:v});
+    var s=[];
+    try{s=v.subviews()||[];}catch(e){}
+    for(var j=0;j<s.length;j++)walk(s[j],d-1);
+  }
+  var roots=0;
+  for(var c=0;c<ROOT_CLASSES.length;c++){
     var list=[];
-    try{list=views(classes[c])||[];}catch(e){}
-    for(var i=0;i<list.length;i++){
-      var s=size(list[i]);
-      var big=(classes[c]==="CCUIContinuousSliderView")?(s[0]>90):(s[0]>250);
-      if(!big||!hasWindow(list[i]))continue;
-      var dup=false;
-      for(var j=0;j<seen.length;j++)if(seen[j]===list[i])dup=true;
-      if(!dup){seen.push(list[i]);out.push(list[i]);}
+    try{list=views(ROOT_CLASSES[c])||[];}catch(e){}
+    for(var i=0;i<list.length;i++){roots++;walk(list[i],16);}
+  }
+  return {hits:hits,roots:roots,nodes:seen.length};
+}
+function dumpHit(hit,idx){
+  var label=hit.view;
+  log("CCProbe TARGET "+idx+" \""+hit.target+"\" "+describe(label));
+  // Ancestor chain, collecting the path for sibling dumps.
+  var path=[label],cur=label;
+  for(var d=0;d<10;d++){
+    try{cur=cur.superview();}catch(e){cur=null;}
+    if(!cur)break;
+    path.push(cur);
+    try{log("CCProbe TARGET "+idx+" up"+(d+1)+" "+describe(cur));}catch(e){break;}
+  }
+  // Parent subtree: the circle is normally a sibling of the label
+  // inside this row/column container.
+  if(path.length>1){
+    log("CCProbe TARGET "+idx+" parent-subtree:");
+    dump(path[1],10,"CCProbe T"+idx+" P ");
+  }
+  // Sibling subtrees of each ancestor (other children of the
+  // grandparent etc.), in case the circle sits one level higher.
+  for(var lvl=1;lvl<path.length&&lvl<=5;lvl++){
+    var parent=path[lvl],child=path[lvl-1],kids=[];
+    try{kids=parent.subviews()||[];}catch(e){}
+    for(var k=0;k<kids.length;k++){
+      if(kids[k]===child)continue;
+      log("CCProbe TARGET "+idx+" sibling-of-up"+(lvl-1)+"["+k+"]:");
+      dump(kids[k],6,"CCProbe T"+idx+" S"+lvl+" ");
     }
   }
-  return out;
 }
-var captureNo=0;
-function dumpStage(stage,root){
+var scanNo=0,lastSignature="";
+function scan(){
+  scanNo++;
+  var found;
+  try{found=findLabels();}
+  catch(e){log("CCProbe scan err "+e);return;}
+  if(!found.hits.length){
+    if(lastSignature!==""){
+      log("CCProbe circles gone (roots="+found.roots+" nodes="+found.nodes+")");
+      lastSignature="";
+    }
+    return;
+  }
+  // Signature from target + label/parent class+frame+bg: re-dump when
+  // the sheet appears or its colours change, not every 2s unchanged.
+  var sig="";
+  for(var i=0;i<found.hits.length;i++){
+    var v=found.hits[i].view,p=null;
+    try{p=v.superview();}catch(e){}
+    sig+=found.hits[i].target+"|"+cname(v)+"|"+v.frame()+"|"+bg(v)+
+         "|"+(p?cname(p)+"|"+p.frame()+"|"+bg(p):"")+";;";
+  }
+  if(sig===lastSignature)return;
+  lastSignature=sig;
   printed=0;
-  log("CCProbe ===== BEGIN "+stage+" #"+captureNo+" =====");
-  var roots=expandedRoots();
-  if(root){
-    var found=false;
-    for(var i=0;i<roots.length;i++)if(roots[i]===root)found=true;
-    if(!found)roots.unshift(root);
-  }
-  if(!roots.length)log("CCProbe no expanded slider/Focus sheet found");
-  for(var r=0;r<roots.length;r++){
-    chain(roots[r],"ROOT"+r);
-    dump(roots[r],14,"ROOT"+r+" ");
-  }
-  log("CCProbe ===== END "+stage+" #"+captureNo+" printed="+printed+" =====");
+  log("CCProbe ===== BEGIN CIRCLES #"+scanNo+" hits="+found.hits.length+
+      " roots="+found.roots+" nodes="+found.nodes+" =====");
+  for(var h=0;h<found.hits.length;h++)dumpHit(found.hits[h],h);
+  log("CCProbe ===== END CIRCLES #"+scanNo+" printed="+printed+" =====");
 }
-var capturing=false;
-function startCapture(root,via){
-  if(capturing)return;
-  capturing=true;
-  captureNo++;
-  log("CCProbe expand capture #"+captureNo+" via "+via+" root="+cname(root)+" f="+root.frame());
-  dumpStage("FIRST",root);
-  after(0.3,function(){dumpStage("300ms",root);});
-  after(1.2,function(){
-    dumpStage("1200ms",root);
-    capturing=false;
-  });
-}
-var HOOK_CLASSES=[
-  "CCUIContinuousSliderView",
-  "CCUIContentModuleContentContainerView",
-  "CCUIContentModuleContainerView"
-];
-for(var h=0;h<HOOK_CLASSES.length;h++){
-  (function(name){
-    try{
-      hook(name,"didMoveToWindow",function(self,orig){
-        orig();
-        try{
-          if(!hasWindow(self))return;
-          var s=size(self);
-          // Expanded only: sheet ~317 wide, expanded slider pill >90
-          // wide. Main CC tile 151 / slider 68 ignored.
-          if(name==="CCUIContinuousSliderView"){if(s[0]<=90)return;}
-          else if(s[0]<=250)return;
-          startCapture(self,name);
-        }catch(e){log("CCProbe hook err "+name+" "+e);}
-      });
-    }catch(e){log("CCProbe hook skip "+name+" "+e);}
-  })(HOOK_CLASSES[h]);
-}
-log("CC Probe 1.0.9 loaded; expand brightness, volume, Focus one at a time, wait 2s each, send log, disable after.");
+every(2,scan);
+after(0.5,scan);
+log("CC Probe 1.1.0 loaded; expand Focus, then brightness, wait 2s each, send log, disable after.");
