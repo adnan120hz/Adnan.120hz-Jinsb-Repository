@@ -1,4 +1,4 @@
-// CC Blur Restore 1.1.9 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.0 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -82,13 +82,21 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
-function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
+  // Clean probe log 2026-12-31 (Blur off): expanded sheet root is
+  // 317x649, its bg is systemBackground alpha=0, TouchPassThrough bg
+  // nil/black alpha=0, PodLayout bg nil alpha=0. Painting those three
+  // ancestors stacked dark layers over the whole sheet (black/grey,
+  // blur killed). In a sheet, paint only the leaf cards/session.
+  if (d === 0 && size[0] > 250) sheet = true;
+  var sheetAncestor = sheet && (n === "CCUIContentModuleContentContainerView" ||
+    n === "CCUITouchPassThroughView" || n === "CCUIPodLayoutView");
 
   if (n === "UIView" && full) {
     found++;
@@ -108,9 +116,11 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
       roundCorners(v, size);
     }
   } else if (CONTAINERS[n]) {
-    found++;
-    setBg(v, d === 0 ? bg : bgSoft);
-    roundCorners(v, size);
+    if (!sheetAncestor) {
+      found++;
+      setBg(v, d === 0 ? bg : bgSoft);
+      roundCorners(v, size);
+    }
   } else if (size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
     // Music module inner background (inside its container, deeper than 6).
     found++;
@@ -124,7 +134,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op);
+    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet);
   }
 }
 
@@ -188,4 +198,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.9 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.0 loaded", device.model, "iOS", device.system);
