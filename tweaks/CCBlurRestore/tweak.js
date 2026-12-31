@@ -1,4 +1,4 @@
-// iOS 18 Control Center 1.4.2 (exact v1.3.2 code, fixed 15%) by Adnan (adnan120hz) - GPL-3.0, original code.
+// iOS 18 Control Center 1.4.3 (v1.3.2 code, fixed 15%, connectivity card 21%) by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -156,7 +156,13 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       setBg(v, dark(0)); // clear leftover full-sheet paint from <=1.2.2
     } else if (!sheetAncestor && !inSession) {
       found++;
-      setBg(v, d === 0 ? bg : bgSoft);
+      // Connectivity expanded cards (CCUIControlTemplateView, probe
+      // 317x68/151x151): at fixed 15% bgSoft=dark(0.075) is too
+      // clear, white backdrop shows through uneven (render putih
+      // broken 2027-01-01). Restore proven 42%-era card paint
+      // dark(0.21) for these cards only; main/music stay 15%.
+      setBg(v, (sheet && n === "CCUIControlTemplateView") ? dark(0.21) :
+               (d === 0 ? bg : bgSoft));
       roundCorners(v, size);
     }
   } else if (sheet && n.indexOf("MediaControlsModuleSessionView") >= 0) {
@@ -243,7 +249,8 @@ var HOOK_CLASSES = [
   "CCUIContentModuleContainerView",
   "MediaControls.MediaControlsModuleSessionView",
   "MRUControlCenterView",
-  "MRUNowPlayingView"
+  "MRUNowPlayingView",
+  "CCUIControlTemplateView"
 ];
 for (var h = 0; h < HOOK_CLASSES.length; h++) {
   (function (name) {
@@ -297,4 +304,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("iOS 18 Control Center " + (on ? "on" : "off"));
 });
-log("iOS 18 Control Center 1.4.2 loaded", device.model, "iOS", device.system);
+log("iOS 18 Control Center 1.4.3 loaded", device.model, "iOS", device.system);

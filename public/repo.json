@@ -5,14 +5,14 @@
  "packages": [
   {
    "author": "Adnan (adnan120hz)",
-   "description": "iOS 18 style Control Center after Solarium is disabled. Exact stable v1.3.2 code with blur intensity fixed at 15%. No custom menu, no sliders.",
-   "file": "packages/com.adnan120hz.ccblurrestore-1.4.2.json",
+   "description": "iOS 18 style Control Center after Solarium is disabled. Stable v1.3.2 code, blur fixed 15%, connectivity cards restored to proven 21% paint. No custom menu, no sliders.",
+   "file": "packages/com.adnan120hz.ccblurrestore-1.4.3.json",
    "icon": "icons/ios18-control-center.png",
    "id": "com.adnan120hz.ccblurrestore",
    "name": "iOS 18 Control Center",
    "section": "Control Center",
-   "sha256": "b7753189746427d301436530479629f46c060b2de826094ed81ed85fb8d50315",
-   "version": "1.4.2"
+   "sha256": "39c428b4e908374a84c4b2de1ae623e9191d22e70f2c09ca88fbbd744265e4d4",
+   "version": "1.4.3"
   },
   {
    "author": "Adnan (adnan120hz)",
