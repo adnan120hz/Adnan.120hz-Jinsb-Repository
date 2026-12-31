@@ -1,42 +1,10 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "iOS 18 style Control Center after Solarium is disabled, built from the stable v1.3.2 code. Default look is exactly v1.3.2; blur intensity and rounded icon corners are adjustable.",
+ "description": "iOS 18 style Control Center after Solarium is disabled. Exact stable v1.3.2 code with blur intensity fixed at 12%. No custom menu, no sliders.",
  "icon": "icons/ios18-control-center.png",
  "id": "com.adnan120hz.ccblurrestore",
  "name": "iOS 18 Control Center",
- "prefs": [
-  {
-   "default": 42,
-   "key": "materialAlpha",
-   "kind": "slider",
-   "max": 100,
-   "min": 0,
-   "step": 1,
-   "title": "Blur intensity %"
-  },
-  {
-   "default": 100,
-   "key": "roundedIcon",
-   "kind": "slider",
-   "max": 100,
-   "min": 0,
-   "step": 1,
-   "title": "Rounded icon %"
-  },
-  {
-   "default": 5,
-   "key": "interval",
-   "kind": "slider",
-   "max": 30,
-   "min": 2,
-   "step": 1,
-   "title": "Re-apply every (seconds x10)"
-  },
-  {
-   "kind": "note",
-   "title": "Defaults (42 / 100) = exact v1.3.2 look. Turning the tweak off restores the original alpha."
-  }
- ],
+ "prefs": [],
  "section": "Control Center",
- "version": "1.4.0"
+ "version": "1.4.1"
 }
