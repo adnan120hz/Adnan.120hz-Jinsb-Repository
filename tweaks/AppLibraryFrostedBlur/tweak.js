@@ -1,4 +1,4 @@
-// App Library Frosted Blur 1.0.2 by Adnan (adnan120hz). All Rights Reserved.
+// App Library Frosted Blur 1.0.3 by Adnan (adnan120hz). All Rights Reserved.
 // App Library search bar + category cards white solid after Solarium off.
 // Device-proven classes (probe log 489EDA4C): cards _SBHLibraryPodIconView
 // > UIView 162.67x162.67 r=27.65 bg systemBackgroundColor; search
@@ -42,7 +42,8 @@ function scan(v,depth,inPod){
   // Card white layer: plain UIView 162.67x162.67 inside pod icon view.
   if(inPod&&n==="UIView"&&sz[0]>120&&sz[0]<220&&Math.abs(sz[0]-sz[1])<2){
     var bg="";try{bg=String(v.backgroundColor()||"");}catch(e){}
-    if(bg.indexOf("systemBackground")>=0||bg.indexOf("0.08")>=0||bg.indexOf("1 1")>=0){roots++;paintWhite(v);}
+    var known=false;for(var q=0;q<saved.length;q++)if(saved[q].v===v)known=true;
+    if(known||bg.indexOf("systemBackground")>=0||bg.indexOf("0.08")>=0||bg.indexOf("1 1")>=0){roots++;paintWhite(v);}
     return; // icons live inside this view; do not recurse into them
   }
   // Search white layer: the text field itself 345x48.
@@ -57,8 +58,15 @@ function apply(){
   roots=0;faded=0;
   // views(privateClass) returned roots=0 on device (log ECE94587);
   // SBRootFolderView is proven reachable, traverse from there.
-  var list=null;try{list=views("SBRootFolderView");}catch(e){}
-  if(list)for(var i=0;i<list.length;i++)scan(list[i],0,false);
+  // Cards proven reachable via SBIconListView (probe ECE94587:
+  // SBIconListView > _SBHLibraryPodIconListView > _SBHLibraryPodIconView
+  // > SBHTouchPassThroughView x2 > UIView 162.67 white). Root-folder
+  // traversal alone never reached them; search bar above unchanged.
+  var rootsList=["SBRootFolderView","SBIconListView"];
+  for(var k=0;k<rootsList.length;k++){
+    var list=null;try{list=views(rootsList[k]);}catch(e){}
+    if(list)for(var i=0;i<list.length;i++)scan(list[i],0,false);
+  }
   var now=Date.now();
   if(now-lastLog>5000){lastLog=now;log("AppLibraryFrost roots="+roots+" faded="+faded);}
 }
@@ -87,4 +95,4 @@ function searchHook(clsName){
 }
 ["SBHSearchTextField"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("App Library Frosted Blur 1.0.2 loaded");
+log("App Library Frosted Blur 1.0.3 loaded");
