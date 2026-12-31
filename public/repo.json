@@ -46,12 +46,12 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted dark translucent App Library search bar and category cards after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.0.json",
+   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.1.json",
    "id": "com.adnan120hz.applibraryfrosted",
    "name": "App Library Frosted Blur",
    "section": "App Library",
-   "sha256": "76d111594ad2e2af2971ea62917b1ee1e3c6c69496b57734cfb89afa294de563",
-   "version": "1.0.0"
+   "sha256": "78a2623972c4c851b9a8cba0b36bc85986c7e741d1d53953e63e697e50c50722",
+   "version": "1.0.1"
   }
  ]
 }

@@ -1,7 +1,8 @@
-// App Library Frosted Blur 1.0.0 by Adnan (adnan120hz). All Rights Reserved.
-// App Library search bar + category cards white solid after Solarium off
-// = same material fallback as CC/Dock. Candidate classes from SpringBoard
-// headers, NOT device-proven yet; Dock Probe dumps by label if still white.
+// App Library Frosted Blur 1.0.1 by Adnan (adnan120hz). All Rights Reserved.
+// App Library search bar + category cards white solid after Solarium off.
+// Device-proven classes (probe log 489EDA4C): cards _SBHLibraryPodIconView
+// > UIView 162.67x162.67 r=27.65 bg systemBackgroundColor; search
+// SBHSearchBar > SBHSearchTextField 345x48 r=24 bg systemBackgroundColor.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0;
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}
@@ -14,7 +15,7 @@ function isBg(n){var t=n.toLowerCase();
 function walk(v,depth,rootSize){
   if(!v||depth>6)return;
   var n=cname(v);
-  if(n.indexOf("SBIconView")>=0||n.indexOf("SBIconImageView")>=0)return;
+  if(n==="SBHLibraryCategoryPodIconListView"||n.indexOf("SBIconView")>=0||n.indexOf("SBIconImageView")>=0)return;
   var s=size(v);
   if(depth>0&&isBg(n)&&s[0]>=rootSize[0]*0.8&&s[1]>=rootSize[1]*0.8){
     remember(v);
@@ -29,16 +30,14 @@ function walk(v,depth,rootSize){
 function apply(){
   if(!enabled)return;
   roots=0;faded=0;
-  // App Library: search bar + category pod cards white solid (same fallback).
-  // Candidate classes from SpringBoard headers, NOT device-proven yet;
-  // Dock Probe 1.0.2 dumps by Suggestions/Social label if still white.
-  var lib=["SBHLibraryCategoryPodView","SBHLibraryCategoryPodBackgroundView","SBHLibraryPodView","SBHLibraryCategoryView","SBHLibrarySearchView","SBHLibrarySearchBarView","SBHSpotlightSearchView","SBSearchBarView"];
+  // Proven roots only: pod icon view (card bg UIView inside) + search field.
+  var lib=["_SBHLibraryPodIconView","SBHSearchTextField"];
   for(var k3=0;k3<lib.length;k3++){
     var list3=null;try{list3=views(lib[k3]);}catch(e){}
     if(!list3)continue;
     for(var i3=0;i3<list3.length;i3++){roots++;var lv=list3[i3],ls=size(lv);
       var ln=cname(lv).toLowerCase();
-      if(ls[0]>80&&ls[1]>30&&(ln.indexOf("background")>=0||ln.indexOf("search")>=0)){
+      if(ls[0]>80&&ls[1]>30&&ln==="sbhsearchtextfield"){
         remember(lv);
         var pct3=Number(pref("frostIntensity"));if(!(pct3>=0&&pct3<=100))pct3=40;
         try{lv.setBackgroundColor_(dark(pct3/100));}catch(e){}
@@ -71,6 +70,6 @@ function searchHook(clsName){
   });}catch(e){}
   try{hook(clsName,"setHighlighted:",function(self,orig,h){orig(h);after(0.02,apply);});}catch(e){}
 }
-["SBHLibrarySearchView","SBHLibrarySearchBarView","SBSearchBarView"].forEach(searchHook);
+["SBHSearchTextField"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("App Library Frosted Blur 1.0.0 loaded");
+log("App Library Frosted Blur 1.0.1 loaded");
