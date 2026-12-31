@@ -1,4 +1,9 @@
-// CC Blur Restore 1.1.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.1.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.1.1 = 1.0.4 base + one mechanism: inside an expanded sheet (ancestor
+// wider than 250pt) and for the slider fill, fade the plain white UIView
+// alpha instead of painting dark over it. Painting dark 42% over opaque
+// white is why expanded cards looked grey and killed the blur; fading
+// lets the blurred backdrop show, same as the proven round buttons.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -34,6 +39,16 @@ function remember(v) {
   try { a = Number(v.alpha()); } catch (e) {}
   saved.push({ v: v, a: a });
 }
+function fadeTo(v, target) {
+  var a = 1;
+  try { a = Number(v.alpha()); } catch (e) {}
+  if (a > 0.99) {
+    remember(v);
+    try { v.setAlpha_(target); faded++; } catch (e) {}
+  } else if (a > 0 && savedEntry(v)) {
+    try { v.setAlpha_(target); } catch (e) {}
+  }
+}
 function setBg(v, bg) {
   if (!bg) return;
   try { v.setBackgroundColor_(bg); faded++; } catch (e) {}
@@ -55,20 +70,25 @@ function isMusicBg(n) {
          t.indexOf("backdrop") >= 0 || t.indexOf("platter") >= 0 ||
          t.indexOf("background") >= 0;
 }
-function musicWalk(v, d, bg) {
+function musicWalk(v, d, bg, op, inSheet) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
+  if (size[0] > 250) inSheet = true;
   if (d > 0 && size[0] > 100 && size[1] > 100 &&
       (n === "UIView" || isMusicBg(n))) {
     found++;
-    setBg(v, bg);
-    roundCorners(v, size);
+    if (inSheet && n === "UIView") {
+      fadeTo(v, op);
+    } else {
+      setBg(v, bg);
+      roundCorners(v, size);
+    }
   }
   var sub = [];
   try { sub = v.subviews() || []; } catch (e) {}
-  for (var i = 0; i < sub.length; i++) musicWalk(sub[i], d + 1, bg);
+  for (var i = 0; i < sub.length; i++) musicWalk(sub[i], d + 1, bg, op, inSheet);
 }
 
 var CONTAINERS = {
@@ -82,27 +102,35 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
-function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, op, inSheet) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
+  if (size[0] > 250) inSheet = true;
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
+  // Slider fill: plain UIView as wide as the slider content, partial height
+  // (probe: 0,94.33,68,56.67 inside 68x151). 1.0.4 never touched it, so it
+  // stayed solid white. Fade alpha only; no paint, no radius (no oval).
+  var sliderFill = n === "UIView" &&
+    parentName === "_CCUIBaseSliderContentView" &&
+    parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
+    size[1] > 10;
 
-  if (n === "UIView" && full) {
+  if (sliderFill) {
+    found++;
+    fadeTo(v, 0.55);
+  } else if (n === "UIView" && full) {
     found++;
     if (parentName === "CCUIRoundButton") {
       // State background (white/grey/blue). Lower alpha only, keep its colour
       // so Wi-Fi stays blue and the dark blurred backdrop shows through.
-      var a = 1;
-      try { a = Number(v.alpha()); } catch (e) {}
-      if (a > 0.99) {
-        remember(v);
-        try { v.setAlpha_(op); faded++; } catch (e) {}
-      } else if (a > 0 && savedEntry(v)) {
-        try { v.setAlpha_(op); } catch (e) {}
-      }
+      fadeTo(v, op);
+    } else if (inSheet && (size[0] > 100 || size[1] > 100)) {
+      // Expanded card/pill background: fade the white view so the blurred
+      // backdrop shows instead of grey paint over opaque white.
+      fadeTo(v, op);
     } else {
       setBg(v, bg);
       roundCorners(v, size);
@@ -124,7 +152,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op);
+    walk(s[i], d + 1, n, size, bg, bgSoft, op, inSheet);
   }
 }
 
@@ -152,7 +180,7 @@ function apply() {
     try { list = views(classes[c]) || []; } catch (e) {}
     roots += list.length;
     for (var i = 0; i < list.length; i++) {
-      walk(list[i], 0, "", [0, 0], bg, bgSoft, op);
+      walk(list[i], 0, "", [0, 0], bg, bgSoft, op, false);
     }
   }
   var musicRoots = 0;
@@ -162,7 +190,7 @@ function apply() {
     var mlist = [];
     try { mlist = views(musicClasses[m]) || []; } catch (e) {}
     musicRoots += mlist.length;
-    for (var j = 0; j < mlist.length; j++) musicWalk(mlist[j], 0, bg);
+    for (var j = 0; j < mlist.length; j++) musicWalk(mlist[j], 0, bg, op, false);
   }
   var now = Date.now();
   if (now - lastLog > 5000) {
@@ -179,6 +207,7 @@ function restore() {
   saved = [];
 }
 
+after(0.1, apply);
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -187,4 +216,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.0 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.1.1 loaded", device.model, "iOS", device.system);
