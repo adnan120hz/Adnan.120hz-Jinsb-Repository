@@ -56,12 +56,12 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "iOS 18 style keyboard after Solarium is disabled on iOS 27: dark frosted box background (UIKBBackdropView), keys untouched.",
-   "file": "packages/com.adnan120hz.keyboardfrosted-1.0.2.json",
+   "file": "packages/com.adnan120hz.keyboardfrosted-1.0.3.json",
    "id": "com.adnan120hz.keyboardfrosted",
    "name": "Keyboard Frosted Blur",
    "section": "Keyboard",
-   "sha256": "75b5030bb42e6b09bc1aafe8a5e4d3cef77abb0d332a837e80c147574708960a",
-   "version": "1.0.2"
+   "sha256": "44e748841c2994ed549bca0032ed2635b5a379d3ce0d0bead29320b082aad89f",
+   "version": "1.0.3"
   },
   {
    "author": "Adnan (adnan120hz)",

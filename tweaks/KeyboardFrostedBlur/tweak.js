@@ -1,25 +1,49 @@
-// Keyboard Frosted Blur 1.0.2 by Adnan (adnan120hz). All Rights Reserved.
+// Keyboard Frosted Blur 1.0.3 by Adnan (adnan120hz). All Rights Reserved.
 // iOS 18 style keyboard box after Solarium off on iOS 27.
 // Device-proven classes (probe log F2A287AC, 2027-01-01):
-//   UIRemoteKeyboardWindow > UIInputSetHostView > UIKBInputBackdropView
-//     > UIKBBackdropView 393x304 bg systemBackgroundColor alpha 0.1
-//   _UIKBCompatInputView > UIKeyboardAutomatic > UIKeyboardImpl
-//     > UIKeyboardLayoutStar > TUIKeyplaneView > TUIKeyboardContentView
-//     > TUIKeyplaneRow > TUIKBKeyView > UIKBKeyView (all bg empty)
-// So the missing background is UIKBBackdropView at alpha 0.1: paint that
-// one view dark frosted. Keys already render grey, untouched.
-// 1.0.1 failed: roots=0 while keyboard closed and stored pref
-// frostIntensity=0 made the box alpha 0 even when found.
-var enabled=true, saved=[], lastLog=0, roots=0, faded=0, painting=false;
+//   UIKBInputBackdropView > UIKBBackdropView 393x304
+//     bg systemBackgroundColor alpha 0.1, view alpha 1
+// 1.0.2 light mode still transparent (Settings screenshot): painting
+// backgroundColor alone was not enough, the backdrop alpha path reset
+// it. 1.0.3 forces view alpha 1 on backdrop + its visual-effect
+// subviews, hooks setAlpha: so the system cannot fade it back, and
+// adapts box colour to light/dark trait (light box, black glyphs
+// stay readable; dark box like iOS 18 reference).
+var enabled=true, saved=[], lastLog=0, roots=0, faded=0, painting=false, styleSeen=0;
 function col(w,a){try{return cls("UIColor").colorWithWhite_alpha_(w,a);}catch(e){return null;}}
 function size(v){try{var p=String(v.frame()).split(",");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}
 function pct(){var p=Number(pref("frostIntensity"));if(!(p>0&&p<=100))p=85;return p;}
+function styleOf(v){
+  try{var t=v.traitCollection();if(t){var s=Number(t.userInterfaceStyle());if(s===1||s===2)return s;}}catch(e){}
+  try{var s2=Number(v.overrideUserInterfaceStyle());if(s2===1||s2===2)return s2;}catch(e){}
+  return 0;
+}
+function boxColor(v){
+  var s=styleOf(v);styleSeen=s;
+  // 1=light: light frosted box. 2=dark or unknown: iOS 18 dark box.
+  return col(s===1?0.93:0.11,pct()/100);
+}
 function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;
-  var b=null;try{b=v.backgroundColor();}catch(e){}
-  saved.push({v:v,b:b});}
+  var b=null,a=1;try{b=v.backgroundColor();}catch(e){}
+  try{a=Number(v.alpha());}catch(e){}
+  saved.push({v:v,b:b,a:a});}
+function paintOne(v,color){
+  remember(v);
+  try{v.setAlpha_(1);}catch(e){}
+  try{v.setBackgroundColor_(color);}catch(e){}
+  try{v.setOpaque_(true);}catch(e){}
+}
 function paintBox(v){
-  remember(v);painting=true;
-  try{v.setBackgroundColor_(col(0.11,pct()/100));}catch(e){}
+  painting=true;
+  var color=boxColor(v);
+  paintOne(v,color);
+  // Visual-effect subviews carry their own alpha 0.1 backdrop colour;
+  // paint + un-fade them too so nothing transparent sits on top.
+  var subs=null;try{subs=v.subviews();}catch(e){}
+  if(subs)for(var i=0;i<subs.length;i++){
+    var sz=size(subs[i]);
+    if(sz[0]>=200)paintOne(subs[i],color);
+  }
   painting=false;faded++;
 }
 function apply(){
@@ -31,20 +55,29 @@ function apply(){
     roots++;paintBox(list[i]);
   }
   var now=Date.now();
-  if(now-lastLog>5000){lastLog=now;log("KeyboardFrost roots="+roots+" faded="+faded+" pct="+pct());}
+  if(now-lastLog>5000){lastLog=now;log("KeyboardFrost roots="+roots+" faded="+faded+" pct="+pct()+" style="+styleSeen);}
 }
-function restore(){for(var i=0;i<saved.length;i++){
-  try{saved[i].v.setBackgroundColor_(saved[i].b);}catch(e){}}saved=[];}
-// First frame: system resets backdrop to systemBackground alpha 0.1,
-// replace it in the same runloop so no transparent flash.
+function restore(){painting=true;
+  for(var i=0;i<saved.length;i++){
+    try{saved[i].v.setBackgroundColor_(saved[i].b);}catch(e){}
+    try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}
+  }saved=[];painting=false;}
 try{hook("UIKBBackdropView","setBackgroundColor:",function(self,orig,c){
   if(enabled&&!painting){var sz=size(self);
     if(sz[0]>=200&&sz[1]>=80){remember(self);painting=true;
-      try{orig.call(self,col(0.11,pct()/100));}catch(e){}
+      try{self.setAlpha_(1);}catch(e){}
+      try{orig.call(self,boxColor(self));}catch(e){}
       painting=false;return;}}
   orig.call(self,c);
+});}catch(e){}
+// System fades the backdrop view itself back down in light mode;
+// keep it at alpha 1 while enabled.
+try{hook("UIKBBackdropView","setAlpha:",function(self,orig,a){
+  if(enabled&&!painting){var sz=size(self);
+    if(sz[0]>=200&&sz[1]>=80){orig.call(self,1);return;}}
+  orig.call(self,a);
 });}catch(e){}
 onSwitch(function(on){enabled=on;if(on)apply();else restore();});
 try{onPrefs(function(){apply();});}catch(e){}
 after(0.1,apply);every(0.5,apply);
-log("Keyboard Frosted Blur 1.0.2 loaded");
+log("Keyboard Frosted Blur 1.0.3 loaded");
