@@ -52,6 +52,26 @@
    "section": "App Library",
    "sha256": "1fd06c66e08a7406b0728cd8fa5b9e8f829e9182d49d2fffbe33651f61319d80",
    "version": "1.0.3"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Frosted dark translucent keyboard background after Solarium is disabled on iOS 27, instead of no background. Keys untouched.",
+   "file": "packages/com.adnan120hz.keyboardfrosted-1.0.0.json",
+   "id": "com.adnan120hz.keyboardfrosted",
+   "name": "Keyboard Frosted Blur",
+   "section": "Keyboard",
+   "sha256": "a89f92989bb9ed876a31cc755f629cab9f2d8294ca00acc8367d87a1f1cc3f08",
+   "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Changes nothing. Dumps keyboard candidate view trees: class, frame, alpha, bg.",
+   "file": "packages/com.adnan120hz.keyboardprobe-1.0.0.json",
+   "id": "com.adnan120hz.keyboardprobe",
+   "name": "Keyboard Probe (log only)",
+   "section": "Keyboard",
+   "sha256": "ea70364d0b3a1610a343aad15c25a1605fefd6af745f40b7087579db5e1b43e7",
+   "version": "1.0.0"
   }
  ]
 }
