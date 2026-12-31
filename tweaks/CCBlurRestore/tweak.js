@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.6 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.8 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -54,13 +54,24 @@ function clearRadius(v) {
   try { v.setClipsToBounds_(false); } catch (e) {}
 }
 function isColoredBg(v) {
-  // Clean log EXP1: active state UIView bg name = systemBlueColor /
-  // systemOrangeColor / systemGreenColor; white state =
-  // UIExtendedGrayColorSpace 1 1. Colored = original active colour.
+  // Clean log EXP1: active state bg systemBlue/Orange/GreenColor,
+  // white UIExtendedGrayColorSpace 1 1. Low Power yellow may arrive
+  // as systemYellowColor or raw components, and its state view may
+  // not sit under CCUIRoundButton. Any saturated bg is original
+  // active colour: never fade/paint it. White/grey/dark have
+  // near-equal RGB components.
   try {
     var b = String(v.backgroundColor() || "");
-    return b.indexOf("system") >= 0 && b.indexOf("Color") >= 0 &&
-      b.indexOf("systemBackground") < 0 && b.indexOf("labelColor") < 0;
+    if (b.indexOf("system") >= 0 && b.indexOf("Color") >= 0 &&
+        b.indexOf("systemBackground") < 0 &&
+        b.indexOf("labelColor") < 0) return true;
+    var nums = b.match(/-?\d*\.?\d+/g) || [];
+    if (nums.length >= 3) {
+      var r = parseFloat(nums[0]), g = parseFloat(nums[1]),
+          bl = parseFloat(nums[2]);
+      if (Math.max(r, g, bl) - Math.min(r, g, bl) > 0.12) return true;
+    }
+    return false;
   } catch (e) { return false; }
 }
 function isMusicBg(n) {
@@ -113,9 +124,15 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // showed as shadow overlay. Clear, do not paint.
     setBg(v, dark(0));
   } else if (n === "UIView" && inSlider) {
-    // Fill radius must be cleared every apply, incl. full fill
-    // (full-frame branch) and partial fill (not full-frame).
-    clearRadius(v);
+    // Slider fill UIView: do not touch at all (bg/alpha/radius/
+    // clip/transform). Clearing its radius/clip froze the white
+    // fill full while brightness/volume changed. Oval top is the
+    // system's own fill shape; leave native. Only the dark top
+    // container above it is painted.
+  } else if (n === "UIView" && full && isColoredBg(v)) {
+    // Active state (Wi-Fi blue, Low Power yellow, ...), any parent:
+    // keep original colour, undo earlier fade, never paint dark.
+    try { if (Number(v.alpha()) < 0.99) v.setAlpha_(1); } catch (e) {}
   } else if (n === "UIView" && full) {
     found++;
     if (parentName === "CCUIRoundButton") {
@@ -138,15 +155,12 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       // the one painted layer (log EXP0); full-frame descendants
       // (crossfade/backdrop/artwork frames) painted again showed
       // stacked overlay edges.
-      setBg(v, bg);
-      // Slider fill must stay flat on top like brightness; our radius
-      // made the volume fill top oval. No radius/clip inside slider.
-      if (inSlider) clearRadius(v); else roundCorners(v, size);
+      if (!inSlider) { setBg(v, bg); roundCorners(v, size); }
     }
   } else if (CONTAINERS[n]) {
     if (n === "CCUIContentModuleContainerView" && size[0] > 250) {
       setBg(v, dark(0)); // clear leftover full-sheet paint from <=1.2.2
-    } else if (!sheetAncestor && !inSession) {
+    } else if (!sheetAncestor && !inSession && !isColoredBg(v)) {
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
       roundCorners(v, size);
@@ -162,9 +176,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // Music module inner background (inside its container, deeper than 6).
     // Skipped inside expanded session: CrossfadeImageView (336, a=0.55)
     // + BackdropView (317x566, a=0) painted over session = stacked dark.
-    found++;
-    setBg(v, bg);
-    if (inSlider) clearRadius(v); else roundCorners(v, size);
+    if (!inSlider && !isColoredBg(v)) { found++; setBg(v, bg); roundCorners(v, size); }
   } else if (d === 0 && n !== "CCUIRoundButton") {
     setBg(v, bg);
     roundCorners(v, size);
@@ -221,7 +233,7 @@ function restore() {
   saved = [];
 }
 
-// Render only (1.2.6): expanded music session 317x566 opens white
+// Render only (1.2.8): expanded music session 317x566 opens white
 // solid, then turns dark translucent once apply paints it. Hook
 // setBackgroundColor: on MediaControlsModuleSessionView ONLY (not
 // container/sheet): white/systemBackground is replaced in the same
@@ -274,4 +286,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.6 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.8 loaded", device.model, "iOS", device.system);
