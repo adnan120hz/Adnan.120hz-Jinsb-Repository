@@ -1,6 +1,8 @@
-// CC Blur Restore 1.1.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.1.2 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.1.2 = 1.1.1 minus slider-fill fade (reference photo: fill stays solid
+// white, top black), music sheet fade 0.20, didMoveToWindow apply trigger.
 // 1.1.1 = 1.0.4 base + one mechanism: inside an expanded sheet (ancestor
-// wider than 250pt) and for the slider fill, fade the plain white UIView
+// wider than 250pt), fade the plain white UIView
 // alpha instead of painting dark over it. Painting dark 42% over opaque
 // white is why expanded cards looked grey and killed the blur; fading
 // lets the blurred backdrop show, same as the proven round buttons.
@@ -80,7 +82,10 @@ function musicWalk(v, d, bg, op, inSheet) {
       (n === "UIView" || isMusicBg(n))) {
     found++;
     if (inSheet && n === "UIView") {
-      fadeTo(v, op);
+      // Single white layer over dark sheet: 0.42 reads grey (photo
+      // E4B369CA). Connectivity stacks layers and stays dark; music does
+      // not, so fade music sheet backgrounds further.
+      fadeTo(v, Math.min(op, 0.20));
     } else {
       setBg(v, bg);
       roundCorners(v, size);
@@ -110,9 +115,9 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, inSheet) {
   if (size[0] > 250) inSheet = true;
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
-  // Slider fill: plain UIView as wide as the slider content, partial height
-  // (probe: 0,94.33,68,56.67 inside 68x151). 1.0.4 never touched it, so it
-  // stayed solid white. Fade alpha only; no paint, no radius (no oval).
+  // Slider fill: reference photo (1.0.4) = black top, SOLID WHITE fill.
+  // 1.1.1 faded it grey = wrong. Never fade it; only undo a leftover
+  // 1.1.1 fade by restoring alpha 1.
   var sliderFill = n === "UIView" &&
     parentName === "_CCUIBaseSliderContentView" &&
     parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
@@ -120,7 +125,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, inSheet) {
 
   if (sliderFill) {
     found++;
-    fadeTo(v, 0.55);
+    try { if (Number(v.alpha()) < 0.99) v.setAlpha_(1); } catch (e) {}
   } else if (n === "UIView" && full) {
     found++;
     if (parentName === "CCUIRoundButton") {
@@ -207,6 +212,29 @@ function restore() {
   saved = [];
 }
 
+// Flash-white fix (photo E853391A -> 4640B3A6): expanded views are born
+// white and waited up to 1s for every(1). didMoveToWindow fires when the
+// expanded sheet enters the window; debounce one apply 0.05s later.
+// No walk inside the hook, NOT layoutSubviews (1.0.8 was heavy).
+var applyPending = false;
+function scheduleApply() {
+  if (applyPending || !enabled) return;
+  applyPending = true;
+  after(0.05, function () { applyPending = false; apply(); });
+}
+try {
+  var hookClasses = ["CCUIContentModuleContentContainerView",
+                     "CCUIContentModuleContainerView",
+                     "CCUIContinuousSliderView", "MRUControlCenterView"];
+  for (var h = 0; h < hookClasses.length; h++) {
+    hook(hookClasses[h], "didMoveToWindow", function (self, orig) {
+      var r = orig();
+      try { if (self.window()) scheduleApply(); } catch (e) {}
+      return r;
+    });
+  }
+} catch (e) { log("CCBlur hook unavailable", String(e)); }
+
 after(0.1, apply);
 after(0.5, apply);
 every(1, apply);
@@ -216,4 +244,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.1 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.1.2 loaded", device.model, "iOS", device.system);
