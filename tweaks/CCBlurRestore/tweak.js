@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.2 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.3 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -95,8 +95,13 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
   // ancestors stacked dark layers over the whole sheet (black/grey,
   // blur killed). In a sheet, paint only the leaf cards/session.
   if (d === 0 && size[0] > 250) sheet = true;
+  // Clean log EXP0: sheet 317x649, session 317x566 centred in it.
+  // CCUIContentModuleContainerView (317x649 root) was still painted
+  // full-sheet; only the 83pt top/bottom strips not covered by the
+  // session showed it. Stop painting that strip; session stays.
   var sheetAncestor = sheet && (n === "CCUIContentModuleContentContainerView" ||
-    n === "CCUITouchPassThroughView" || n === "CCUIPodLayoutView");
+    n === "CCUITouchPassThroughView" || n === "CCUIPodLayoutView" ||
+    (n === "CCUIContentModuleContainerView" && size[0] > 250));
 
   if (n === "UIView" && full) {
     found++;
@@ -120,7 +125,9 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
       roundCorners(v, size);
     }
   } else if (CONTAINERS[n]) {
-    if (!sheetAncestor && !inSession) {
+    if (n === "CCUIContentModuleContainerView" && size[0] > 250) {
+      setBg(v, dark(0)); // clear leftover full-sheet paint from <=1.2.2
+    } else if (!sheetAncestor && !inSession) {
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
       roundCorners(v, size);
@@ -203,7 +210,7 @@ function restore() {
   saved = [];
 }
 
-// Timing only (1.2.2): expanded music opens white, then turns dark
+// Timing only (1.2.3): expanded music opens white, then turns dark
 // translucent once the every(1) timer paints the new session view.
 // Trigger one debounced apply as soon as a container/session view
 // moves to a window, so the first frames are already painted.
@@ -240,4 +247,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.2 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.3 loaded", device.model, "iOS", device.system);
