@@ -1,4 +1,4 @@
-// Dock Frosted Blur 1.0.4 by Adnan (adnan120hz). All Rights Reserved.
+// Dock Frosted Blur 1.0.5 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Candidate roots from SpringBoard headers (SBDockView); NOT yet device
 // proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
@@ -50,22 +50,6 @@ function apply(){
       walk(rv,0,rs);}
   }
 
-  // App Library: search bar + category pod cards white solid (same fallback).
-  // Candidate classes from SpringBoard headers, NOT device-proven yet;
-  // Dock Probe 1.0.2 dumps by Suggestions/Social label if still white.
-  var lib=["SBHLibraryCategoryPodView","SBHLibraryCategoryPodBackgroundView","SBHLibraryPodView","SBHLibraryCategoryView","SBHLibrarySearchView","SBHLibrarySearchBarView","SBHSpotlightSearchView","SBSearchBarView"];
-  for(var k3=0;k3<lib.length;k3++){
-    var list3=null;try{list3=views(lib[k3]);}catch(e){}
-    if(!list3)continue;
-    for(var i3=0;i3<list3.length;i3++){roots++;var lv=list3[i3],ls=size(lv);
-      var ln=cname(lv).toLowerCase();
-      if(ls[0]>80&&ls[1]>30&&(ln.indexOf("background")>=0||ln.indexOf("search")>=0)){
-        remember(lv);
-        var pct3=Number(pref("frostIntensity"));if(!(pct3>=0&&pct3<=100))pct3=40;
-        try{lv.setBackgroundColor_(dark(pct3/100));}catch(e){}
-        faded++;}
-      walk(lv,0,ls);}
-  }
   var now=Date.now();
   if(now-lastLog>5000){lastLog=now;log("DockFrost roots="+roots+" faded="+faded);}
 }
@@ -95,6 +79,6 @@ function searchHook(clsName){
   });}catch(e){}
   try{hook(clsName,"setHighlighted:",function(self,orig,h){orig(h);after(0.02,apply);});}catch(e){}
 }
-["SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView","SBHLibrarySearchView","SBHLibrarySearchBarView"].forEach(searchHook);
+["SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dock Frosted Blur 1.0.4 loaded");
+log("Dock Frosted Blur 1.0.5 loaded");
