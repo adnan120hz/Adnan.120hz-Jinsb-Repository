@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.9 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.3.0 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -113,9 +113,17 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // showed as shadow overlay. Clear, do not paint.
     setBg(v, dark(0));
   } else if (n === "UIView" && inSlider) {
-    // Fill radius must be cleared every apply, incl. full fill
-    // (full-frame branch) and partial fill (not full-frame).
-    clearRadius(v);
+    // Probe 1.0.7 clean log: fill UIView native clip=true mask=true,
+    // frame height = value (volume 66 -> 151 across dumps), child
+    // MTMaterialView is full 151 tall offset -y. clearRadius set
+    // clip/mask false every apply, so the white material rendered
+    // full-pill no matter the fill frame: fill looked stuck white.
+    // Keep native clip/mask, radius 0 only (flat top).
+    if (parentName === "_CCUIBaseSliderContentView" && size[0] >= 60) {
+      try { v.layer().setCornerRadius_(0); } catch (e) {}
+      try { v.layer().setMasksToBounds_(true); } catch (e) {}
+      try { v.setClipsToBounds_(true); } catch (e) {}
+    }
   } else if (n === "UIView" && full) {
     found++;
     if (parentName === "CCUIRoundButton") {
@@ -158,7 +166,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     found++;
     setBg(v, bgSoft);
     inSession = true;
-  } else if (!inSession && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
+  } else if (!inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
     // Music module inner background (inside its container, deeper than 6).
     // Skipped inside expanded session: CrossfadeImageView (336, a=0.55)
     // + BackdropView (317x566, a=0) painted over session = stacked dark.
@@ -258,4 +266,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.9 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.0 loaded", device.model, "iOS", device.system);
