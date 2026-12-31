@@ -243,7 +243,7 @@ function scheduleApply() {
 var HOOK_CLASSES = [
   "CCUIContentModuleContentContainerView",
   "CCUIContentModuleContainerView",
-  "MediaControlsModuleSessionView",
+  "MediaControls.MediaControlsModuleSessionView",
   "MRUControlCenterView",
   "MRUNowPlayingView"
 ];
@@ -258,7 +258,7 @@ for (var h = 0; h < HOOK_CLASSES.length; h++) {
   })(HOOK_CLASSES[h]);
 }
 
-// Render only (1.3.1): expanded music opens white ~1s, then dark
+// Render only (1.3.1, class name fixed 1.3.2): expanded music opens white ~1s, then dark
 // translucent once apply paints the session. Hook setBackgroundColor:
 // on MediaControlsModuleSessionView ONLY (not container/sheet):
 // white/systemBackground is replaced in the same runloop with the
@@ -281,7 +281,7 @@ function isWhiteBg(color) {
   } catch (e) { return false; }
 }
 try {
-  hook("MediaControlsModuleSessionView", "setBackgroundColor:",
+  hook("MediaControls.MediaControlsModuleSessionView", "setBackgroundColor:",
     function (self, orig, color) {
       if (!enabled || inSessionBgHook || !isWhiteBg(color)) {
         orig(color);
@@ -301,4 +301,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.1 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.2 loaded", device.model, "iOS", device.system);
