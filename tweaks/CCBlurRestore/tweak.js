@@ -1,4 +1,4 @@
-// CC Blur Restore 1.0.5 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.0.6 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -60,7 +60,7 @@ function musicWalk(v, d, bg) {
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
-  if (d > 0 && size[0] > 100 && size[1] > 50 &&
+  if (d > 0 && size[0] > 100 && size[1] > 100 &&
       (n === "UIView" || isMusicBg(n))) {
     found++;
     setBg(v, bg);
@@ -107,18 +107,6 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
       setBg(v, bg);
       roundCorners(v, size);
     }
-  } else if (n === "UIView" && parentName === "_CCUIBaseSliderContentView" &&
-             size[0] > 40 && size[1] > 20 && !full) {
-    // Slider fill (white lower part): translucent white, glyph untouched.
-    found++;
-    try { setBg(v, cls("UIColor").colorWithWhite_alpha_(1, 0.72)); } catch (e) {}
-  } else if (n === "UIView" && size[0] >= 90 && size[1] >= 50 &&
-             parentName !== "CCUIRoundButton") {
-    // Expanded module cards/pills (connectivity, music frame): new views
-    // appear on expand, grey until next apply. Dark translucent + rounded.
-    found++;
-    setBg(v, bg);
-    roundCorners(v, size);
   } else if (CONTAINERS[n]) {
     found++;
     setBg(v, d === 0 ? bg : bgSoft);
@@ -191,12 +179,12 @@ function restore() {
   saved = [];
 }
 
-after(0.25, apply);
-every(0.25, apply);
+after(0.5, apply);
+every(0.5, apply);
 onPrefs(apply);
 onSwitch(function (on) {
   enabled = !!on;
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.0.5 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.0.6 loaded", device.model, "iOS", device.system);
