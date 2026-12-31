@@ -1,35 +1,8 @@
-// CC Probe 1.0.0 by Adnan (adnan120hz) — GPL-3.0. Log only, changes nothing.
-const TARGETS = [
-  "CCUIContentModuleContentContainerView",
-  "CCUIButtonModuleView",
-  "CCUIRoundButton",
-  "CCUIContinuousSliderView",
-  "MRUControlCenterView"
-];
-function classNameOf(v) {
-  try { const m = String(v).match(/^<([A-Za-z0-9_]+)/); return m ? m[1] : String(v); }
-  catch (e) { return "?"; }
-}
-function dump(v, depth, indent) {
-  if (!v || depth < 0) return;
-  try {
-    log(indent + classNameOf(v) + " alpha=" + v.alpha() + " hidden=" + v.isHidden() + " frame=" + v.frame());
-    const subs = v.subviews();
-    if (subs) for (const s of subs) dump(s, depth - 1, indent + "  ");
-  } catch (e) {}
-}
-let done = false;
-const stop = every(2, () => {
-  if (done) return;
-  for (const cls of TARGETS) {
-    let roots = [];
-    try { roots = views(cls) || []; } catch (e) {}
-    if (roots.length) {
-      log("=== CCProbe " + cls + " x" + roots.length + " ===");
-      dump(roots[0], 4, "");
-      done = true;
-    }
-  }
-  if (done && stop) stop();
-});
-log("CC Probe loaded; open Control Center to dump its view tree.");
+// CC Probe 1.0.1 - log only. Class via v.class().
+function cname(v){try{return String(v.class()||"?");}catch(e){return "?";}}
+function dump(v,d,ind){if(!v||d<0)return;try{log(ind+cname(v)+" alpha="+v.alpha()+" hidden="+v.isHidden()+" frame="+v.frame());var s=v.subviews()||[];for(var i=0;i<s.length;i++)dump(s[i],d-1,ind+"  ");}catch(e){log(ind+"err "+e);}}
+var ticks=0;
+every(2,function(){ticks++;var classes=["CCUIContentModuleContentContainerView","CCUIButtonModuleView","CCUIRoundButton","CCUIContinuousSliderView","MRUControlCenterView"];var total=0;
+ for(var c=0;c<classes.length;c++){var list=[];try{list=views(classes[c])||[];}catch(e){}total+=list.length;log("CCProbe "+classes[c]+" x"+list.length);if(list.length&&ticks%3===1)dump(list[0],4,"");}
+ log("CCProbe tick="+ticks+" totalRoots="+total+(total?"":" (open Control Center)"));});
+log("CC Probe 1.0.1 loaded; open Control Center.");
