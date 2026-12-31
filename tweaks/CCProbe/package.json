@@ -1,14 +1,1 @@
-{
- "author": "Adnan (adnan120hz)",
- "description": "Changes nothing. Records expanded music first frame: dumps music subtree at FIRST/300ms/1200ms after expand, class, frame, alpha, bg, cornerRadius, clip/mask.",
- "id": "com.adnan120hz.ccprobe",
- "name": "CC Probe (log only)",
- "prefs": [
-  {
-   "kind": "note",
-   "title": "Enable, expand music once, wait 2s, send jinsb log. Disable after."
-  }
- ],
- "section": "Control Center",
- "version": "1.0.8"
-}
+{"author":"Adnan (adnan120hz)","description":"Changes nothing. Records expanded slider (brightness/volume) and Focus first frame: dumps expanded subtree at FIRST/300ms/1200ms after expand, class, frame, alpha, bg, cornerRadius, clip/mask, label text.","id":"com.adnan120hz.ccprobe","name":"CC Probe (log only)","prefs":[{"kind":"note","title":"Enable, expand brightness, volume, Focus one at a time, wait 2s each, send jinsb log. Disable after."}],"section":"Control Center","version":"1.0.9"}

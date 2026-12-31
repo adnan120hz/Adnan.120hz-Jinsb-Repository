@@ -15,12 +15,12 @@
   {
    "id": "com.adnan120hz.ccprobe",
    "name": "CC Probe (log only)",
-   "version": "1.0.8",
+   "version": "1.0.9",
    "author": "Adnan (adnan120hz)",
-   "description": "Changes nothing. Records expanded music first frame: dumps music subtree at FIRST/300ms/1200ms after expand, class, frame, alpha, bg, cornerRadius, clip/mask.",
+   "description": "Changes nothing. Records expanded slider (brightness/volume) and Focus first frame: dumps expanded subtree at FIRST/300ms/1200ms after expand, class, frame, alpha, bg, cornerRadius, clip/mask, label text.",
    "section": "Control Center",
-   "file": "packages/com.adnan120hz.ccprobe-1.0.8.json",
-   "sha256": "f61ab3d970c986a1936ed68230265037169ddda596e5953d6df8eadf5ffb2a6c"
+   "file": "packages/com.adnan120hz.ccprobe-1.0.9.json",
+   "sha256": "fb8a08bc0c191d58de4542b6bdfc1328513c07af355dd846bb0a00eea20b16a8"
   }
  ],
  "icon": "icon.png"
