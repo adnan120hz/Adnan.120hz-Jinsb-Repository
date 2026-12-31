@@ -1,12 +1,23 @@
-// CC Blur Restore 1.0.8 by Adnan (adnan120hz) - GPL-3.0, original code.
-// Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
-// White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
-// plus module container / slider content backgrounds. Glyphs untouched.
+// CC Blur Restore 1.0.9 by Adnan (adnan120hz) - GPL-3.0, original code.
+// LIGHTWEIGHT rewrite. 1.0.8 hooked layoutSubviews on 6 CC classes and
+// walked the whole subtree on every call: during expand/collapse animation
+// size changes every frame, so the 120ms throttle never applied, nested
+// roots re-walked overlapping subtrees on SpringBoard's main thread, and
+// painting/clipping inside layout re-triggered layout. Result: berat parah.
+// 1.0.8 also painted nested wide containers at 85% dark, which covered the
+// expanded sheet and killed the background blur.
+// 1.0.9: NO layoutSubviews hook. One walk builds a target cache (rebuilt
+// every 1.5s or when a view enters the window); a cheap 0.1s timer only
+// re-applies background/alpha to cached targets - no class/frame/subview
+// calls. Sheet/backdrop containers are never painted (and any paint left
+// by 1.0.7/1.0.8 on them is cleared once) so blur stays alive. Only cards,
+// pills and small tiles are painted. Main CC keeps the proven 1.0.4 look.
 var enabled = true;
 var saved = [];
+var targets = [];      // {v, kind} kind: bg|bgCard|alpha|fill|sheet
+var lastBuild = 0;
 var lastLog = 0;
-var found = 0;
-var faded = 0;
+var dirty = true;
 
 function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
@@ -14,6 +25,9 @@ function cname(v) {
 function dark(a) {
   try { return cls("UIColor").colorWithWhite_alpha_(0.08, a); }
   catch (e) { return null; }
+}
+function clearColor() {
+  try { return cls("UIColor").clearColor(); } catch (e) { return null; }
 }
 function frameSize(v) {
   try {
@@ -25,9 +39,7 @@ function frameSize(v) {
   return [0, 0];
 }
 function savedEntry(v) {
-  for (var i = 0; i < saved.length; i++) {
-    if (saved[i].v === v) return saved[i];
-  }
+  for (var i = 0; i < saved.length; i++) if (saved[i].v === v) return saved[i];
   return null;
 }
 function remember(v) {
@@ -36,43 +48,34 @@ function remember(v) {
   try { a = Number(v.alpha()); } catch (e) {}
   saved.push({ v: v, a: a });
 }
-function setBg(v, bg) {
-  if (!bg) return;
-  try { v.setBackgroundColor_(bg); faded++; } catch (e) {}
+function addTarget(v, kind) {
+  for (var i = 0; i < targets.length; i++) {
+    if (targets[i].v === v) return;
+  }
+  targets.push({ v: v, kind: kind, cleared: false });
 }
-function roundCorners(v, size) {
-  // Fluid/rounded corners instead of clearing the container (1.0.3 regression):
-  // keep the 1.0.2 dark background, just clip it to the tile shape.
+function roundOnce(v, size) {
+  // Radius set once at cache build, never in the fast timer.
+  // Pill shapes (expanded slider) get half the short side so corners match
+  // the pill; 1.0.8 used 28pt and left black square corners.
   var m = Math.min(size[0], size[1]);
+  var M = Math.max(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : 28;
+  var r = (m <= 80 || M > m * 1.8) ? m / 2 : 28;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
+}
+function isSheet(size) {
+  // Expanded sheet/backdrop: near screen width or very tall. Never paint.
+  return size[0] > 230 || (size[0] > 200 && size[1] > 350);
 }
 function isMusicBg(n) {
   var t = n.toLowerCase();
   return t.indexOf("mru") >= 0 || t.indexOf("media") >= 0 ||
          t.indexOf("artwork") >= 0 || t.indexOf("material") >= 0 ||
-         t.indexOf("backdrop") >= 0 || t.indexOf("platter") >= 0 ||
-         t.indexOf("background") >= 0;
+         t.indexOf("platter") >= 0;
 }
-function musicWalk(v, d, bg) {
-  if (!v || d > 10) return;
-  var n = cname(v);
-  if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
-  var size = frameSize(v);
-  if (d > 0 && size[0] > 100 && size[1] > 100 &&
-      (n === "UIView" || isMusicBg(n))) {
-    found++;
-    setBg(v, bg);
-    roundCorners(v, size);
-  }
-  var sub = [];
-  try { sub = v.subviews() || []; } catch (e) {}
-  for (var i = 0; i < sub.length; i++) musicWalk(sub[i], d + 1, bg);
-}
-
 var CONTAINERS = {
   "CCUIContentModuleContentContainerView": 1,
   "CCUIContentModuleContainerView": 1,
@@ -84,7 +87,7 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
-function walk(v, d, parentName, parentSize, bg, bgSoft, bgLarge, op) {
+function collect(v, d, parentName, parentSize) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
@@ -92,124 +95,53 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, bgLarge, op) {
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
 
-  if (n === "UIView" && parentName === "_CCUIBaseSliderContentView" &&
+  if (isSheet(size) && CONTAINERS[n]) {
+    addTarget(v, "sheet"); // clear stale 1.0.7/1.0.8 paint once, then leave
+  } else if (n === "UIView" && parentName === "_CCUIBaseSliderContentView" &&
       parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
       size[1] > 10 && size[1] < parentSize[1] - 2) {
-    // Slider fill (probe: UIView 0,94.33,68,56.67 inside 68x151 content).
-    // Alpha only: no background paint, no corner radius (radius on this
-    // non-square fill is what made the volume pill oval in 1.0.5).
-    found++;
-    var fa = 1;
-    try { fa = Number(v.alpha()); } catch (e) {}
-    if (fa > 0.99) {
-      remember(v);
-      try { v.setAlpha_(0.78); faded++; } catch (e) {}
-    } else if (fa > 0 && savedEntry(v)) {
-      try { v.setAlpha_(0.78); } catch (e) {}
-    }
+    addTarget(v, "fill"); // alpha only, no paint/radius (oval in 1.0.5)
   } else if (n === "UIView" && full) {
-    found++;
     if (parentName === "CCUIRoundButton") {
-      // State background (white/grey/blue). Lower alpha only, keep its colour
-      // so Wi-Fi stays blue and the dark blurred backdrop shows through.
-      var a = 1;
-      try { a = Number(v.alpha()); } catch (e) {}
-      if (a > 0.99) {
-        remember(v);
-        try { v.setAlpha_(op); faded++; } catch (e) {}
-      } else if (a > 0 && savedEntry(v)) {
-        try { v.setAlpha_(op); } catch (e) {}
-      }
-    } else {
-      setBg(v, size[0] > 100 ? bgLarge : bg);
-      roundCorners(v, size);
+      addTarget(v, "alpha"); // keep colour (Wi-Fi blue), fade only
+    } else if (!isSheet(size)) {
+      addTarget(v, size[0] > 100 ? "bgCard" : "bg");
+      roundOnce(v, size);
     }
   } else if (CONTAINERS[n]) {
-    found++;
-    // Backdrop/sheet container (wide root, e.g. expanded Focus/connectivity
-    // sheet) must NOT be painted: 1.0.7 painted it 92% opaque and killed the
-    // background blur. Paint only inner cards/pills (nested, wide) at 85%
-    // dark: dark over the white card base, blur around it stays alive.
-    // Small tiles keep the proven 1.0.4 translucent paint.
-    if (d === 0 && size[0] > 250) {
-      // sheet/backdrop: leave background and blur untouched
-    } else if (d > 0 && size[0] > 100) {
-      setBg(v, bgLarge);
-      roundCorners(v, size);
-    } else {
-      setBg(v, d === 0 ? bg : bgSoft);
-      roundCorners(v, size);
+    if (size[0] > 100 && size[1] > 60) {
+      // Expanded card/pill/slider body only (sheet excluded above).
+      addTarget(v, "bgCard");
+      roundOnce(v, size);
+    } else if (size[0] <= 100) {
+      addTarget(v, d === 0 ? "bg" : "bgSoft");
+      roundOnce(v, size);
     }
-  } else if (size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
-    // Music module inner background (inside its container, deeper than 6).
-    found++;
-    setBg(v, bgLarge);
-    roundCorners(v, size);
-  } else if (d === 0 && n !== "CCUIRoundButton" && size[0] <= 250) {
-    setBg(v, bg);
-    roundCorners(v, size);
+  } else if (size[0] > 100 && size[1] > 100 && !isSheet(size) && isMusicBg(n)) {
+    addTarget(v, "bgCard");
+    roundOnce(v, size);
+  } else if (d === 0 && n !== "CCUIRoundButton" && size[0] <= 230) {
+    addTarget(v, "bg");
+    roundOnce(v, size);
   }
 
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
-  for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, bgLarge, op);
-  }
+  for (var i = 0; i < s.length; i++) collect(s[i], d + 1, n, size);
 }
 
-var hookCache = [];
-function paintRoot(root) {
-  if (!enabled || !root) return;
-  var pct = Number(pref("materialAlpha"));
-  if (isNaN(pct)) pct = 42;
-  pct = Math.max(0, Math.min(95, pct));
-  var op = pct / 100;
-  walk(root, 0, "", [0, 0], dark(op), dark(op * 0.5), dark(0.85), op);
-}
-function hookApply(self) {
-  // Called from layoutSubviews/didMoveToWindow hooks: paint in the same
-  // layout pass, before the frame is presented, so expanded views never
-  // flash white waiting for a timer. Throttle per root; a size change
-  // (expand/collapse) always repaints immediately.
-  if (!enabled || !self) return;
-  var size = frameSize(self);
-  var now = Date.now();
-  for (var i = 0; i < hookCache.length; i++) {
-    if (hookCache[i].v === self) {
-      var same = Math.abs(hookCache[i].w - size[0]) < 2 &&
-                 Math.abs(hookCache[i].h - size[1]) < 2;
-      if (same && now - hookCache[i].t < 120) return;
-      hookCache[i].w = size[0]; hookCache[i].h = size[1];
-      hookCache[i].t = now;
-      paintRoot(self);
-      return;
-    }
-  }
-  hookCache.push({ v: self, w: size[0], h: size[1], t: now });
-  if (hookCache.length > 80) hookCache.shift();
-  paintRoot(self);
-}
-function apply() {
-  if (!enabled) return;
-  var t0 = Date.now();
-  found = 0;
-  faded = 0;
-  var pct = Number(pref("materialAlpha"));
-  if (isNaN(pct)) pct = 42;
-  pct = Math.max(0, Math.min(95, pct));
-  var op = pct / 100;
-  var bg = dark(op);
-  var bgSoft = dark(op * 0.5);
-  var bgLarge = dark(0.85); // card only, never backdrop container
+function buildCache() {
+  targets = [];
   var classes = [
     "CCUIContentModuleContentContainerView",
     "CCUIContentModuleContainerView",
     "CCUIButtonModuleView",
     "CCUIRoundButton",
     "CCUIContinuousSliderView",
-    "MRUControlCenterView"
+    "MRUControlCenterView",
+    "MRUNowPlayingView",
+    "CCUIMediaControlsView"
   ];
-  var roots = 0;
   var seen = [];
   for (var c = 0; c < classes.length; c++) {
     var list = [];
@@ -217,26 +149,61 @@ function apply() {
     for (var i = 0; i < list.length; i++) {
       if (seen.indexOf(list[i]) >= 0) continue;
       seen.push(list[i]);
-      roots++;
-      walk(list[i], 0, "", [0, 0], bg, bgSoft, bgLarge, op);
+      collect(list[i], 0, "", [0, 0]);
     }
   }
-  var musicRoots = 0;
-  var musicClasses = ["MRUControlCenterView", "MRUNowPlayingView",
-                      "MRUArtworkView", "CCUIMediaControlsView"];
-  for (var m = 0; m < musicClasses.length; m++) {
-    var mlist = [];
-    try { mlist = views(musicClasses[m]) || []; } catch (e) {}
-    musicRoots += mlist.length;
-    for (var j = 0; j < mlist.length; j++) musicWalk(mlist[j], 0, bgLarge);
+  lastBuild = Date.now();
+  dirty = false;
+}
+
+function paintCached() {
+  if (!enabled) return;
+  var pct = Number(pref("materialAlpha"));
+  if (isNaN(pct)) pct = 42;
+  pct = Math.max(0, Math.min(95, pct));
+  var op = pct / 100;
+  var bg = dark(op);
+  var bgSoft = dark(op * 0.5);
+  var bgCard = dark(0.78); // card only: dark over white base, blur around lives
+  var cc = null;
+  for (var i = 0; i < targets.length; i++) {
+    var t = targets[i];
+    try {
+      if (t.kind === "sheet") {
+        if (!t.cleared) {
+          if (!cc) cc = clearColor();
+          if (cc) t.v.setBackgroundColor_(cc);
+          t.cleared = true;
+        }
+      } else if (t.kind === "alpha") {
+        var a = Number(t.v.alpha());
+        if (a > 0.99) remember(t.v);
+        if (a > 0) t.v.setAlpha_(op);
+      } else if (t.kind === "fill") {
+        var fa = Number(t.v.alpha());
+        if (fa > 0.99) remember(t.v);
+        if (fa > 0) t.v.setAlpha_(0.55); // translucent, not solid light
+      } else if (t.kind === "bgCard") {
+        if (bgCard) t.v.setBackgroundColor_(bgCard);
+      } else if (t.kind === "bgSoft") {
+        if (bgSoft) t.v.setBackgroundColor_(bgSoft);
+      } else {
+        if (bg) t.v.setBackgroundColor_(bg);
+      }
+    } catch (e) {}
   }
   var now = Date.now();
   if (now - lastLog > 5000) {
     lastLog = now;
-    log("CCBlur roots=" + roots + " musicRoots=" + musicRoots +
-        " found=" + found + " faded=" + faded + " opacity=" + pct +
-        " applyMs=" + (Date.now() - t0));
+    log("CCBlur targets=" + targets.length + " opacity=" + pct);
   }
+}
+
+function tick() {
+  if (!enabled) return;
+  if (dirty || Date.now() - lastBuild > 1500) buildCache();
+  if (targets.length === 0) return; // CC closed: near-zero cost
+  paintCached();
 }
 
 function restore() {
@@ -246,43 +213,30 @@ function restore() {
   saved = [];
 }
 
-// Fastest legitimate trigger (jinsb source_template README): hook() runs on
-// SpringBoard's main thread when the method is called, ~1ms, do not hook
-// methods called thousands of times a second. layoutSubviews on the CC
-// module/slider/button classes fires on expand/collapse/resize before the
-// frame is drawn; didMoveToWindow fires when a view enters the window.
-// The timer is only a safety net for system background resets.
+// Only didMoveToWindow: fires once when a module enters the window, not per
+// layout frame. It just flags the cache dirty; the cheap timer rebuilds and
+// paints within 0.1s. No subtree walk inside any hook.
 var HOOK_CLASSES = [
   "CCUIContentModuleContentContainerView",
-  "CCUIContentModuleContainerView",
-  "CCUIButtonModuleView",
-  "CCUIRoundButton",
   "CCUIContinuousSliderView",
   "MRUControlCenterView"
 ];
 for (var h = 0; h < HOOK_CLASSES.length; h++) {
   (function (name) {
     try {
-      hook(name, "layoutSubviews", function (self, orig) {
-        orig();
-        hookApply(self);
-      });
-    } catch (e) {}
-    try {
       hook(name, "didMoveToWindow", function (self, orig) {
         orig();
-        hookApply(self);
+        dirty = true;
       });
     } catch (e) {}
   })(HOOK_CLASSES[h]);
 }
-apply();
-after(0.05, apply);
-every(0.5, apply);
-onPrefs(apply);
+tick();
+every(0.1, tick);
+onPrefs(tick);
 onSwitch(function (on) {
   enabled = !!on;
-  if (on) apply(); else restore();
+  if (on) { dirty = true; tick(); } else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.0.8 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.0.9 loaded", device.model, "iOS", device.system);
