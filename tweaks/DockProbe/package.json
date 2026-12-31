@@ -1,0 +1,14 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Changes nothing. Dumps dock view tree (SBDockView candidates): class, frame, alpha, bg, cornerRadius.",
+ "id": "com.adnan120hz.dockprobe",
+ "name": "Dock Probe (log only)",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, go Home, wait 3s, send jinsb log. Disable after."
+  }
+ ],
+ "section": "Dock",
+ "version": "1.0.0"
+}

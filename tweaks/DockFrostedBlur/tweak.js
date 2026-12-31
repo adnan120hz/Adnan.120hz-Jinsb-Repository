@@ -1,0 +1,45 @@
+// Dock Frosted Blur 1.0.0 by Adnan (adnan120hz). All Rights Reserved.
+// Dock white solid after Solarium off = same material fallback as CC.
+// Candidate roots from SpringBoard headers (SBDockView); NOT yet device
+// proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
+var enabled=true, saved=[], lastLog=0, roots=0, faded=0;
+function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
+function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}
+function size(v){try{var p=String(v.frame()).split(",");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}
+function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;
+  var a=1,b=null;try{a=Number(v.alpha());}catch(e){}try{b=v.backgroundColor();}catch(e){}
+  saved.push({v:v,a:a,b:b});}
+function isBg(n){var t=n.toLowerCase();
+  return t.indexOf("material")>=0||t.indexOf("backdrop")>=0||t.indexOf("platter")>=0||t.indexOf("background")>=0||t==="uiview";}
+function walk(v,depth,rootSize){
+  if(!v||depth>6)return;
+  var n=cname(v);
+  if(n.indexOf("SBIconView")>=0||n.indexOf("SBIconImageView")>=0)return;
+  var s=size(v);
+  if(depth>0&&isBg(n)&&s[0]>=rootSize[0]*0.8&&s[1]>=rootSize[1]*0.8){
+    remember(v);
+    try{v.setBackgroundColor_(dark(0.42));}catch(e){}
+    try{v.setAlpha_(0.85);}catch(e){}
+    faded++;
+  }
+  var subs=null;try{subs=v.subviews();}catch(e){}
+  if(subs)for(var i=0;i<subs.length;i++)walk(subs[i],depth+1,rootSize);
+}
+function apply(){
+  if(!enabled)return;
+  roots=0;faded=0;
+  var names=["SBDockView","SBDockIconListView"];
+  for(var k=0;k<names.length;k++){
+    var list=null;try{list=views(names[k]);}catch(e){}
+    if(!list)continue;
+    for(var i=0;i<list.length;i++){roots++;walk(list[i],0,size(list[i]));}
+  }
+  var now=Date.now();
+  if(now-lastLog>5000){lastLog=now;log("DockFrost roots="+roots+" faded="+faded);}
+}
+function restore(){for(var i=0;i<saved.length;i++){try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}
+  try{saved[i].v.setBackgroundColor_(saved[i].b);}catch(e){}}saved=[];}
+onSwitch(function(on){enabled=on;if(on)apply();else restore();});
+try{hook("SBDockView","didMoveToWindow",function(self,orig){orig();after(0.05,apply);});}catch(e){log("dock hook: "+e);}
+after(0.1,apply);every(1,apply);
+log("Dock Frosted Blur 1.0.0 loaded");
