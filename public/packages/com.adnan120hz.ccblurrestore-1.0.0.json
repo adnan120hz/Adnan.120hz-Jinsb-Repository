@@ -1,0 +1,33 @@
+{
+ "id": "com.adnan120hz.ccblurrestore",
+ "name": "CC Blur Restore",
+ "version": "1.0.0",
+ "author": "Adnan (adnan120hz)",
+ "description": "Fades the opaque-white material view in Control Center tiles after Solarium is disabled, so the real blurred dark backdrop shows through. Content and glyphs untouched.",
+ "section": "Control Center",
+ "prefs": [
+  {
+   "default": 12,
+   "key": "materialAlpha",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "step": 1,
+   "title": "Material alpha (0 = hidden)"
+  },
+  {
+   "default": 5,
+   "key": "interval",
+   "kind": "slider",
+   "max": 30,
+   "min": 2,
+   "step": 1,
+   "title": "Re-apply every (seconds x10)"
+  },
+  {
+   "kind": "note",
+   "title": "Start at 25, then 12, then 0. Screenshot each step. Turning the tweak off restores the original alpha."
+  }
+ ],
+ "script": "// CC Blur Restore 1.0.0 by Adnan (adnan120hz) — GPL-3.0\n// Original code. Inspired by LSNguyen's SolariumCCFix idea; no code copied.\n//\n// Why: with Solarium (Liquid Glass) disabled, Control Center tile material\n// views fall back to opaque white. Recolouring backgroundColor cannot win,\n// it sits under the material layer. This tweak fades ONLY the material\n// view, so Control Center's own blurred dark backdrop shows through and\n// the tile becomes dark translucent with real blur. Glyphs, fills and\n// content are never touched. Original alpha is saved and restored when\n// the tweak is switched off.\n//\n// jinsb bridge: views(\"ClassName\") -> SpringBoard views; messages use\n// obj.setAlpha_(x) style (_ = :). Class name of a view: obj.className()\n// via NSStringFromClass is not exposed, so we match on String(obj),\n// which for ObjC objects prints \"<ClassName: 0x...>\".\n\nconst TARGETS = [\n  \"CCUIContentModuleContentContainerView\",\n  \"CCUIButtonModuleView\",\n  \"CCUIRoundButton\",\n  \"CCUIContinuousSliderView\",\n  \"MRUControlCenterView\"\n];\n\nconst saved = new Map(); // material view -> original alpha\nlet stopTimer = null;\nlet enabled = true;\n\nfunction classNameOf(v) {\n  try {\n    const s = String(v);\n    const m = s.match(/^<([A-Za-z0-9_]+)/);\n    return m ? m[1] : s;\n  } catch (e) { return \"\"; }\n}\n\nfunction isMaterial(v) {\n  const n = classNameOf(v);\n  return n.indexOf(\"MTMaterialView\") !== -1 || n === \"CCUIMaterialView\";\n}\n\nfunction walk(v, depth) {\n  if (!v || depth < 0) return;\n  try {\n    if (isMaterial(v)) {\n      if (!saved.has(v)) {\n        let a = 1;\n        try { a = Number(v.alpha()); } catch (e) {}\n        saved.set(v, a);\n      }\n      const fade = Math.max(0, Math.min(100, Number(pref(\"materialAlpha\")))) / 100;\n      v.setAlpha_(fade);\n      try { v.setUserInteractionEnabled_(false); } catch (e) {}\n    }\n    const subs = v.subviews();\n    if (subs) for (const s of subs) walk(s, depth - 1);\n  } catch (e) { /* view went away mid-walk; next pass covers it */ }\n}\n\nfunction apply() {\n  if (!enabled) return;\n  for (const cls of TARGETS) {\n    let roots = [];\n    try { roots = views(cls) || []; } catch (e) {}\n    for (const root of roots) walk(root, 3);\n  }\n}\n\nfunction restore() {\n  saved.forEach((alpha, v) => {\n    try { v.setAlpha_(alpha); v.setUserInteractionEnabled_(true); } catch (e) {}\n  });\n  saved.clear();\n}\n\nfunction start() {\n  if (stopTimer) { stopTimer(); stopTimer = null; }\n  const secs = Math.max(2, Math.min(30, Number(pref(\"interval\")))) / 10;\n  apply();\n  stopTimer = every(secs, apply);\n}\n\nonSwitch(on => {\n  enabled = on;\n  if (on) { start(); log(\"CC Blur Restore on\"); }\n  else { if (stopTimer) { stopTimer(); stopTimer = null; } restore(); log(\"CC Blur Restore off, restored\"); }\n});\nonPrefs(() => { if (enabled) start(); });\n\nstart();\nlog(\"CC Blur Restore 1.0.0 loaded on\", device.model, \"iOS\", device.system);\n"
+}

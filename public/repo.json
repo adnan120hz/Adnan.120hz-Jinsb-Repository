@@ -1,0 +1,27 @@
+{
+ "name": "Adnan.120hz CC Fix",
+ "description": "Control Center blur restore for iOS 27 with Solarium (Liquid Glass) disabled. By Adnan.",
+ "packages": [
+  {
+   "id": "com.adnan120hz.ccblurrestore",
+   "name": "CC Blur Restore",
+   "version": "1.0.0",
+   "author": "Adnan (adnan120hz)",
+   "description": "Fades the opaque-white material view in Control Center tiles after Solarium is disabled, so the real blurred dark backdrop shows through. Content and glyphs untouched.",
+   "section": "Control Center",
+   "file": "packages/com.adnan120hz.ccblurrestore-1.0.0.json",
+   "sha256": "60aad0c90537745a2415e0d71ed7a317efaf9eb01e66956f75cfce0df6ca7f9c"
+  },
+  {
+   "id": "com.adnan120hz.ccprobe",
+   "name": "CC Probe (log only)",
+   "version": "1.0.0",
+   "author": "Adnan (adnan120hz)",
+   "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.",
+   "section": "Control Center",
+   "file": "packages/com.adnan120hz.ccprobe-1.0.0.json",
+   "sha256": "f51330d96365c34220d929744f1a7e0435704149aac70aaacfcd1567f82024ac"
+  }
+ ],
+ "icon": "icon.png"
+}
