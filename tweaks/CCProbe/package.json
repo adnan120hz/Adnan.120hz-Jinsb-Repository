@@ -1,14 +1,14 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Changes nothing. While CC is open, dumps complete brightness/volume slider subtree every 2s, BEGIN/END markers: class, frame, bounds, transform, alpha, bg, cornerRadius, clip/mask.",
+ "description": "Changes nothing. Records expanded music first frame: dumps music subtree at FIRST/300ms/1200ms after expand, class, frame, alpha, bg, cornerRadius, clip/mask.",
  "id": "com.adnan120hz.ccprobe",
  "name": "CC Probe (log only)",
  "prefs": [
   {
    "kind": "note",
-   "title": "Enable, open CC, drag brightness/volume up and down, wait 6s, send jinsb log. Disable after."
+   "title": "Enable, expand music once, wait 2s, send jinsb log. Disable after."
   }
  ],
  "section": "Control Center",
- "version": "1.0.7"
+ "version": "1.0.8"
 }
