@@ -12,7 +12,7 @@ With Solarium off, Control Center tiles render as solid white: the tile material
 
 Fade **only the material view** (`MTMaterialView`) inside each Control Center module. Control Center's own backdrop is already blurred and dark, so the tile becomes dark translucent with the real blur showing through. Glyphs, slider fills and content are never touched. The original alpha is saved and restored when the tweak is switched off.
 
-Original code, GPL-3.0. Inspired by LSNguyen's SolariumCCFix idea — no code copied (that repo has no license).
+Original code by Adnan, proprietary — All Rights Reserved. Inspired by LSNguyen's SolariumCCFix idea — no code copied (that repo has no license).
 
 Also included: **CC Probe**, a log-only tweak that dumps the Control Center view tree so the white material view can be identified on your exact iOS build before trusting any fix.
 
@@ -46,4 +46,4 @@ Not yet device-proven. Class names come from known Control Center headers and mu
 
 ## License
 
-GPL-3.0. jinsb itself is by 34306; this source is not affiliated with it.
+Proprietary — Copyright (c) 2026 Adnan (adnan120hz), All Rights Reserved. No copying, modification, redistribution, or derivative works without prior written permission. jinsb itself is by 34306; this source is not affiliated with it.
