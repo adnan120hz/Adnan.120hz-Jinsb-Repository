@@ -1,4 +1,4 @@
-// CC Blur Restore 1.1.6 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.1.7 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.1.4 = 1.0.4 base + one mechanism: inside an expanded sheet (ancestor
 // wider than 250pt), fade the plain white UIView
 // alpha instead of painting dark over it. Painting dark 42% over opaque
@@ -49,9 +49,12 @@ function fadeTo(v, target) {
     try { v.setAlpha_(target); } catch (e) {}
   }
 }
+var applying = false;
 function setBg(v, bg) {
   if (!bg) return;
+  applying = true;
   try { v.setBackgroundColor_(bg); faded++; } catch (e) {}
+  applying = false;
 }
 function roundCorners(v, size) {
   // Fluid/rounded corners instead of clearing the container (1.0.3 regression):
@@ -249,4 +252,22 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.6 loaded", device.model, "iOS", device.system);
+// Render stability (1x render): system resets container background to
+// white on layout/expand, timer repaint = flicker overlay. Hook
+// setBackgroundColor: on CC container classes only (not UIView global):
+// replace incoming colour with our dark translucent in the same runloop,
+// before the frame is presented. Hook cost ~1ms per docs, containers are
+// few dozen, no walk inside. Guard prevents recursion from our own setBg.
+var darkCached = dark(0.60);
+var BG_HOOK_CLASSES = Object.keys(CONTAINERS).concat(["CCUIButtonModuleView"]);
+for (var b = 0; b < BG_HOOK_CLASSES.length; b++) {
+  (function (name) {
+    try {
+      hook(name, "setBackgroundColor:", function (self, orig, color) {
+        if (!enabled || applying || !darkCached) { orig(color); return; }
+        orig(darkCached);
+      });
+    } catch (e) {}
+  })(BG_HOOK_CLASSES[b]);
+}
+log("CC Blur Restore 1.1.7 loaded", device.model, "iOS", device.system);

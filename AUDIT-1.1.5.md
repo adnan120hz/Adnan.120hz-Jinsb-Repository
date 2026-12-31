@@ -9,3 +9,9 @@ Tidak diubah: pt, glyph, fill putih, interval, hook.
 ## Referensi iOS 18 CC (45AC60C3, 95EF65C1, 349E3880)
 Terukur tile RGB ~(40,43,58)-(56,64,67), teks putih kontras jelas, warna teal/biru backdrop tembus blur, card radius besar ~28-32pt, pill radius setengah tinggi, slider atas gelap translucent fill putih.
 1.1.6: cat container 0.55->0.60 supaya komposit ~53 (B=60) masuk rentang terukur. Radius native dipertahankan, fallback card 28 / pill setengah sisi pendek.
+
+## Render stabil 1.1.7
+Inti flicker: sistem reset background container putih tiap layout/expand, timer cat ulang = overlay berubah-ubah.
+Bukti API jinsb (source_template README): hook() mengganti method, jalan main thread SpringBoard, biaya ~1ms, jangan hook ribuan kali/detik.
+Fix: hook setBackgroundColor: hanya class container CC (bukan UIView global), warna masuk diganti dark translucent 0.60 di runloop sama sebelum frame tampil. Guard applying anti rekursi. Timer tetap safety net untuk fade child UIView.
+Target: 1x render langsung stabil.
