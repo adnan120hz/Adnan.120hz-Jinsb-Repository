@@ -1,4 +1,4 @@
-// CC Blur Restore 1.3.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.3.1 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -258,6 +258,41 @@ for (var h = 0; h < HOOK_CLASSES.length; h++) {
   })(HOOK_CLASSES[h]);
 }
 
+// Render only (1.3.1): expanded music opens white ~1s, then dark
+// translucent once apply paints the session. Hook setBackgroundColor:
+// on MediaControlsModuleSessionView ONLY (not container/sheet):
+// white/systemBackground is replaced in the same runloop with the
+// exact soft dark paint apply uses (dark(op*0.5)), so the first
+// frame is already the final colour. Guard against recursion.
+// No other branch, slider, or colour is changed from 1.3.0.
+var inSessionBgHook = false;
+function sessionSoftBg() {
+  var pct = Number(pref("materialAlpha"));
+  if (isNaN(pct)) pct = 42;
+  pct = Math.max(0, Math.min(95, pct));
+  return dark((pct / 100) * 0.5);
+}
+function isWhiteBg(color) {
+  try {
+    var b = String(color || "");
+    return b.indexOf("systemBackground") >= 0 ||
+      b.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
+      b.indexOf("whiteColor") >= 0;
+  } catch (e) { return false; }
+}
+try {
+  hook("MediaControlsModuleSessionView", "setBackgroundColor:",
+    function (self, orig, color) {
+      if (!enabled || inSessionBgHook || !isWhiteBg(color)) {
+        orig(color);
+        return;
+      }
+      inSessionBgHook = true;
+      try { orig(sessionSoftBg()); } catch (e) { orig(color); }
+      inSessionBgHook = false;
+    });
+} catch (e) { log("CCBlur session bg hook skip " + e); }
+
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -266,4 +301,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.0 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.1 loaded", device.model, "iOS", device.system);
