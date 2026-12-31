@@ -1,4 +1,4 @@
-// CC Blur Restore 1.1.5 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.1.6 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.1.4 = 1.0.4 base + one mechanism: inside an expanded sheet (ancestor
 // wider than 250pt), fade the plain white UIView
 // alpha instead of painting dark over it. Painting dark 42% over opaque
@@ -169,7 +169,7 @@ function apply() {
   // fade w=0.10 over paint a=0.55 (+inner 0.05 x nested): out = 25 + 0.9*(12+0.38*B)
   // = 37 + 0.34*B -> B=60 gives ~57, colour/blur still 34% through.
   // Old stack (0.42 paint x3 layers) effective alpha 0.73 = hitam pekat.
-  var bg = dark(0.55);
+  var bg = dark(0.60);
   var bgSoft = dark(0.05);
   var classes = [
     "CCUIContentModuleContentContainerView",
@@ -249,4 +249,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.5 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.1.6 loaded", device.model, "iOS", device.system);

@@ -5,3 +5,7 @@ Sebab hitam pekat: cat dark(0.42) bertumpuk root+inner+full UIView, alpha efekti
 Fix: background putih fade 0.10, cat container 0.55 + inner 0.05. Komposit out=25+0.9*(~12+0.38B)=37+0.34B, B=60 -> ~57 sesuai target.
 Fluid: cornerRadius asli layer dipertahankan (sistem animasikan saat expand), fallback hanya bila 0. Clip ke bentuk asli, tanpa oval slider.
 Tidak diubah: pt, glyph, fill putih, interval, hook.
+
+## Referensi iOS 18 CC (45AC60C3, 95EF65C1, 349E3880)
+Terukur tile RGB ~(40,43,58)-(56,64,67), teks putih kontras jelas, warna teal/biru backdrop tembus blur, card radius besar ~28-32pt, pill radius setengah tinggi, slider atas gelap translucent fill putih.
+1.1.6: cat container 0.55->0.60 supaya komposit ~53 (B=60) masuk rentang terukur. Radius native dipertahankan, fallback card 28 / pill setengah sisi pendek.
