@@ -5,10 +5,18 @@
  "name": "Dock Frosted Blur",
  "prefs": [
   {
+   "default": 65,
+   "key": "frostIntensity",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "title": "Frosted intensity"
+  },
+  {
    "kind": "note",
-   "title": "Enable, go Home, screenshot dock. Send log if still white."
+   "title": "Higher = more frosted/opaque. Lower = clearer."
   }
  ],
  "section": "Dock",
- "version": "1.0.0"
+ "version": "1.0.1"
 }
