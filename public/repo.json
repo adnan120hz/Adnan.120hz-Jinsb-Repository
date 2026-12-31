@@ -1,1 +1,40 @@
-{"description": "Control Center blur restore for iOS 27 with Solarium (Liquid Glass) disabled. By Adnan.", "icon": "icon.png", "name": "Adnan.120hz CC Fix", "packages": [{"author": "Adnan (adnan120hz)", "description": "Dark translucent Control Center tiles after Solarium is disabled: fades the plain full-frame background views inside round buttons, module containers and sliders so the real blurred backdrop shows through. Glyphs untouched.", "file": "packages/com.adnan120hz.ccblurrestore-1.3.7.json", "id": "com.adnan120hz.ccblurrestore", "name": "CC Blur Restore", "section": "Control Center", "sha256": "fa9d45cafa6fb5d05b8a9586e98a99eca3cb57b17132738a779297865de545ab", "version": "1.3.7"}, {"author": "Adnan (adnan120hz)", "description": "Changes nothing. Every 2 seconds searches all Control Center roots for New Focus, Dark Mode, Night Shift and True Tone labels and dumps each label ancestor chain plus parent and sibling subtrees: class, frame, alpha, bg, cornerRadius, clip/mask.", "file": "packages/com.adnan120hz.ccprobe-1.1.0.json", "id": "com.adnan120hz.ccprobe", "name": "CC Probe (log only)", "section": "Control Center", "sha256": "48abdbc47f3b3bcf3f531e0138afd6499db9362c4cbdb3f563bc2df77352f534", "version": "1.1.0"}, {"author": "Adnan (adnan120hz)", "description": "Frosted dark translucent dock and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.", "file": "packages/com.adnan120hz.dockfrosted-1.0.7.json", "id": "com.adnan120hz.dockfrosted", "name": "Dock Frosted Blur", "section": "Dock", "sha256": "f1ebdb2b4b1863a6125c12ce3f1c8c1ddb4915375ea0984e466c6a2c0301e5e6", "version": "1.0.7"}, {"author": "Adnan (adnan120hz)", "description": "Changes nothing. Dumps dock tree and App Library cards by Suggestions/Social/Utilities label: ancestor chain + sibling subtree class/frame/alpha/bg/cornerRadius.", "file": "packages/com.adnan120hz.dockprobe-1.0.2.json", "id": "com.adnan120hz.dockprobe", "name": "Dock Probe (log only)", "section": "Dock", "sha256": "063091087ccf78a7a144f34e32220e5ca3c16c77e235912843d466f591d26026", "version": "1.0.2"}, {"author": "Adnan (adnan120hz)", "description": "Frosted dark translucent App Library search bar and category cards after Solarium is disabled, instead of white solid. Icons untouched.", "file": "packages/com.adnan120hz.applibraryfrosted-1.0.3.json", "id": "com.adnan120hz.applibraryfrosted", "name": "App Library Frosted Blur", "section": "App Library", "sha256": "1fd06c66e08a7406b0728cd8fa5b9e8f829e9182d49d2fffbe33651f61319d80", "version": "1.0.3"}]}
+{
+ "description": "iOS 18 style fixes for iOS 27 with Solarium (Liquid Glass) disabled. By Adnan.",
+ "icon": "icon.png",
+ "name": "Adnan.120hz CC Fix",
+ "packages": [
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "iOS 18 style Control Center after Solarium is disabled, built from the stable v1.3.2 code. Default look is exactly v1.3.2; blur intensity and rounded icon corners are adjustable.",
+   "file": "packages/com.adnan120hz.ccblurrestore-1.4.0.json",
+   "icon": "icons/ios18-control-center.png",
+   "id": "com.adnan120hz.ccblurrestore",
+   "name": "iOS 18 Control Center",
+   "section": "Control Center",
+   "sha256": "3bedc932725624688f74bea79c4f2b9a08aa75239f0c234eb2b45515749e87b3",
+   "version": "1.4.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Frosted dark translucent dock and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
+   "file": "packages/com.adnan120hz.dockfrosted-1.0.8.json",
+   "icon": "icons/dock-frosted-blur.png",
+   "id": "com.adnan120hz.dockfrosted",
+   "name": "Dock Frosted Blur",
+   "section": "Dock",
+   "sha256": "36c6e2ad4d5cf5f42d6874a414a7e2954680c0bc927d7b961061d4d00fc4a257",
+   "version": "1.0.8"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Frosted dark translucent App Library search bar and category cards after Solarium is disabled, instead of white solid. Icons untouched.",
+   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.4.json",
+   "icon": "icons/app-library-frosted-blur.png",
+   "id": "com.adnan120hz.applibraryfrosted",
+   "name": "App Library Frosted Blur",
+   "section": "App Library",
+   "sha256": "5658f0d791add37585da1d4dcdb1c67c7f434c00af62fda5b784695cf6ffebf9",
+   "version": "1.0.4"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-// CC Blur Restore 1.3.7 by Adnan (adnan120hz) - GPL-3.0, original code.
+// iOS 18 Control Center 1.4.0 (built from stable v1.3.2 code) by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -7,6 +7,7 @@ var saved = [];
 var lastLog = 0;
 var found = 0;
 var faded = 0;
+var roundedPct = 100; // default 100 = exact v1.3.2 radius
 
 function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
@@ -43,7 +44,7 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : 28;
+  var r = (m <= 80 ? m / 2 : 28) * roundedPct / 100;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -194,6 +195,9 @@ function apply() {
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
   var op = pct / 100;
+  roundedPct = Number(pref("roundedIcon"));
+  if (isNaN(roundedPct)) roundedPct = 100;
+  roundedPct = Math.max(0, Math.min(100, roundedPct));
   var bg = dark(op);
   var bgSoft = dark(op * 0.5);
   var classes = [
@@ -299,6 +303,6 @@ onPrefs(apply);
 onSwitch(function (on) {
   enabled = !!on;
   if (on) apply(); else restore();
-  log("CC Blur Restore " + (on ? "on" : "off"));
+  log("iOS 18 Control Center " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.7 loaded", device.model, "iOS", device.system);
+log("iOS 18 Control Center 1.4.0 loaded", device.model, "iOS", device.system);

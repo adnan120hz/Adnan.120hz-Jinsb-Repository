@@ -1,4 +1,4 @@
-// App Library Frosted Blur 1.0.3 by Adnan (adnan120hz). All Rights Reserved.
+// App Library Frosted Blur 1.0.4 by Adnan (adnan120hz). All Rights Reserved.
 // App Library search bar + category cards white solid after Solarium off.
 // Device-proven classes (probe log 489EDA4C): cards _SBHLibraryPodIconView
 // > UIView 162.67x162.67 r=27.65 bg systemBackgroundColor; search
@@ -95,4 +95,4 @@ function searchHook(clsName){
 }
 ["SBHSearchTextField"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("App Library Frosted Blur 1.0.3 loaded");
+log("App Library Frosted Blur 1.0.4 loaded");
