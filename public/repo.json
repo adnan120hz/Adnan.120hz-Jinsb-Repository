@@ -15,12 +15,12 @@
   {
    "id": "com.adnan120hz.ccprobe",
    "name": "CC Probe (log only)",
-   "version": "1.0.5",
+   "version": "1.0.6",
    "author": "Adnan (adnan120hz)",
-   "description": "Changes nothing. Logs expanded connectivity/music/slider/Focus hierarchy (class, frame, alpha, background, cornerRadius, superview) so fixes come from device log evidence.",
+   "description": "Changes nothing. Dumps expanded CC hierarchy immediately on expand and every 3s, BEGIN/END markers, relevant nodes only (class, frame, alpha, bg, cornerRadius, superview).",
    "section": "Control Center",
-   "file": "packages/com.adnan120hz.ccprobe-1.0.5.json",
-   "sha256": "3ba1ed6abed061d476f511fb65fe618041cb71043275bf868105d085bfe3472c"
+   "file": "packages/com.adnan120hz.ccprobe-1.0.6.json",
+   "sha256": "8007b7c5ba0b36696f2f8d3846a3c8b8e9b05d477ecab689defe8ee105d3deab"
   }
  ],
  "icon": "icon.png"
