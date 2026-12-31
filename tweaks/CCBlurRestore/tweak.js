@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.4 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.5 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -53,6 +53,16 @@ function clearRadius(v) {
   try { v.layer().setMasksToBounds_(false); } catch (e) {}
   try { v.setClipsToBounds_(false); } catch (e) {}
 }
+function isColoredBg(v) {
+  // Clean log EXP1: active state UIView bg name = systemBlueColor /
+  // systemOrangeColor / systemGreenColor; white state =
+  // UIExtendedGrayColorSpace 1 1. Colored = original active colour.
+  try {
+    var b = String(v.backgroundColor() || "");
+    return b.indexOf("system") >= 0 && b.indexOf("Color") >= 0 &&
+      b.indexOf("systemBackground") < 0 && b.indexOf("labelColor") < 0;
+  } catch (e) { return false; }
+}
 function isMusicBg(n) {
   var t = n.toLowerCase();
   return t.indexOf("mru") >= 0 || t.indexOf("media") >= 0 ||
@@ -60,23 +70,6 @@ function isMusicBg(n) {
          t.indexOf("backdrop") >= 0 || t.indexOf("platter") >= 0 ||
          t.indexOf("background") >= 0;
 }
-function musicWalk(v, d, bg) {
-  if (!v || d > 10) return;
-  var n = cname(v);
-  if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
-  var size = frameSize(v);
-  if (n === "CCUIContinuousSliderView" || n === "_CCUIBaseSliderContentView") inSlider = true;
-  if (d > 0 && size[0] > 100 && size[1] > 100 &&
-      (n === "UIView" || isMusicBg(n))) {
-    found++;
-    setBg(v, bg);
-    roundCorners(v, size);
-  }
-  var sub = [];
-  try { sub = v.subviews() || []; } catch (e) {}
-  for (var i = 0; i < sub.length; i++) musicWalk(sub[i], d + 1, bg);
-}
-
 var CONTAINERS = {
   "CCUIContentModuleContentContainerView": 1,
   "CCUIContentModuleContainerView": 1,
@@ -88,11 +81,15 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
+var visited = [];
 function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, inSlider) {
   if (!v || d > 10) return;
+  if (visited.indexOf(v) >= 0) return; // roots overlap: walk once
+  visited.push(v);
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
+  if (n === "CCUIContinuousSliderView" || n === "_CCUIBaseSliderContentView") inSlider = true;
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
   // Clean probe log 2026-12-31 (Blur off): expanded sheet root is
@@ -109,14 +106,28 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     n === "CCUITouchPassThroughView" || n === "CCUIPodLayoutView" ||
     (n === "CCUIContentModuleContainerView" && size[0] > 250));
 
-  if (n === "UIView" && full) {
+  if (sheet && (n.indexOf("MediaControlsModuleView") >= 0 ||
+      n.indexOf("RoutePickerSessionsView") >= 0)) {
+    // Log EXP0 (Blur on): these 317x649 ancestors painted dark(0.42)
+    // full-sheet; session 317x566 covers middle, top/bottom strips
+    // showed as shadow overlay. Clear, do not paint.
+    setBg(v, dark(0));
+  } else if (n === "UIView" && inSlider) {
+    // Fill radius must be cleared every apply, incl. full fill
+    // (full-frame branch) and partial fill (not full-frame).
+    clearRadius(v);
+  } else if (n === "UIView" && full) {
     found++;
     if (parentName === "CCUIRoundButton") {
       // State background (white/grey/blue). Lower alpha only, keep its colour
       // so Wi-Fi stays blue and the dark blurred backdrop shows through.
       var a = 1;
       try { a = Number(v.alpha()); } catch (e) {}
-      if (a > 0.99) {
+      if (isColoredBg(v)) {
+        // Active Wi-Fi/Low Power/etc: keep original colour at full
+        // alpha, do not fade toward black. Undo earlier fade.
+        if (a > 0 && a < 0.99) { try { v.setAlpha_(1); } catch (e) {} }
+      } else if (a > 0.99) {
         remember(v);
         try { v.setAlpha_(op); faded++; } catch (e) {}
       } else if (a > 0 && savedEntry(v)) {
@@ -170,6 +181,7 @@ function apply() {
   if (!enabled) return;
   found = 0;
   faded = 0;
+  visited = [];
   var pct = Number(pref("materialAlpha"));
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
@@ -182,8 +194,7 @@ function apply() {
     "CCUIButtonModuleView",
     // Log 2026-12-31: CCUIRoundButton x8 already inside the 151x151
     // container walk; as roots they were painted twice (roots=40).
-    "CCUIContinuousSliderView",
-    "MRUControlCenterView"
+    "CCUIContinuousSliderView"
   ];
   var roots = 0;
   for (var c = 0; c < classes.length; c++) {
@@ -195,14 +206,6 @@ function apply() {
     }
   }
   var musicRoots = 0;
-  var musicClasses = ["MRUControlCenterView", "MRUNowPlayingView",
-                      "MRUArtworkView", "CCUIMediaControlsView"];
-  for (var m = 0; m < musicClasses.length; m++) {
-    var mlist = [];
-    try { mlist = views(musicClasses[m]) || []; } catch (e) {}
-    musicRoots += mlist.length;
-    for (var j = 0; j < mlist.length; j++) musicWalk(mlist[j], 0, bg);
-  }
   var now = Date.now();
   if (now - lastLog > 5000) {
     lastLog = now;
@@ -255,4 +258,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.4 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.5 loaded", device.model, "iOS", device.system);
