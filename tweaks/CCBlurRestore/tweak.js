@@ -1,4 +1,4 @@
-// iOS 18 Control Center 1.4.1 (exact v1.3.2 code, fixed 12%) by Adnan (adnan120hz) - GPL-3.0, original code.
+// iOS 18 Control Center 1.4.2 (exact v1.3.2 code, fixed 15%) by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -190,7 +190,7 @@ function apply() {
   found = 0;
   faded = 0;
   visited = [];
-  var pct = 12;
+  var pct = 15;
   var op = pct / 100;
   var bg = dark(op);
   var bgSoft = dark(op * 0.5);
@@ -265,7 +265,7 @@ for (var h = 0; h < HOOK_CLASSES.length; h++) {
 // No other branch, slider, or colour is changed from 1.3.0.
 var inSessionBgHook = false;
 function sessionSoftBg() {
-  var pct = 12;
+  var pct = 15;
   return dark((pct / 100) * 0.5);
 }
 function isWhiteBg(color) {
@@ -297,4 +297,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("iOS 18 Control Center " + (on ? "on" : "off"));
 });
-log("iOS 18 Control Center 1.4.1 loaded", device.model, "iOS", device.system);
+log("iOS 18 Control Center 1.4.2 loaded", device.model, "iOS", device.system);

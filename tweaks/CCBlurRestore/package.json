@@ -1,10 +1,10 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "iOS 18 style Control Center after Solarium is disabled. Exact stable v1.3.2 code with blur intensity fixed at 12%. No custom menu, no sliders.",
+ "description": "iOS 18 style Control Center after Solarium is disabled. Exact stable v1.3.2 code with blur intensity fixed at 15%. No custom menu, no sliders.",
  "icon": "icons/ios18-control-center.png",
  "id": "com.adnan120hz.ccblurrestore",
  "name": "iOS 18 Control Center",
  "prefs": [],
  "section": "Control Center",
- "version": "1.4.1"
+ "version": "1.4.2"
 }
