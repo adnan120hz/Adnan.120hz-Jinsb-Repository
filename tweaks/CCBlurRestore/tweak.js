@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.1 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -82,7 +82,7 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
-function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
@@ -121,8 +121,17 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet) {
       setBg(v, d === 0 ? bg : bgSoft);
       roundCorners(v, size);
     }
-  } else if (size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
+  } else if (sheet && n.indexOf("MediaControlsModuleSessionView") >= 0) {
+    // Clean probe EXP0: session 317x566, bg systemBackground alpha=0,
+    // r=30.2, inside transparent sheet. One soft layer only, native
+    // radius kept; descendants below are not painted again.
+    found++;
+    setBg(v, bgSoft);
+    inSession = true;
+  } else if (!inSession && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
     // Music module inner background (inside its container, deeper than 6).
+    // Skipped inside expanded session: CrossfadeImageView (336, a=0.55)
+    // + BackdropView (317x566, a=0) painted over session = stacked dark.
     found++;
     setBg(v, bg);
     roundCorners(v, size);
@@ -134,7 +143,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet) {
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet);
+    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession);
   }
 }
 
@@ -198,4 +207,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.0 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.1 loaded", device.model, "iOS", device.system);
