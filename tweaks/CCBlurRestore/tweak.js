@@ -1,4 +1,4 @@
-// CC Blur Restore 1.3.4 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.3.5 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -164,7 +164,10 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // r=30.2, inside transparent sheet. One soft layer only, native
     // radius kept; descendants below are not painted again.
     found++;
-    setBg(v, bgSoft);
+    // Stage4 video: expanded music black opaque, blur gone. Session
+    // was the one soft layer at op*0.5; lighten to op*0.35 so the
+    // blurred backdrop shows through. Containers keep bgSoft.
+    setBg(v, dark(op * 0.35));
     inSession = true;
   } else if (!inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
     // Music module inner background (inside its container, deeper than 6).
@@ -241,6 +244,8 @@ function scheduleApply() {
   after(0.05, function () { applyPending = false; apply(); });
 }
 var HOOK_CLASSES = [
+  "CCUIContinuousSliderView",
+  "CCUIButtonModuleView",
   "CCUIContentModuleContentContainerView",
   "CCUIContentModuleContainerView",
   "MediaControls.MediaControlsModuleSessionView",
@@ -270,7 +275,7 @@ function sessionSoftBg() {
   var pct = Number(pref("materialAlpha"));
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
-  return dark((pct / 100) * 0.5);
+  return dark((pct / 100) * 0.35);
 }
 function isWhiteBg(color) {
   try {
@@ -293,6 +298,32 @@ try {
     });
 } catch (e) { log("CCBlur session bg hook skip " + e); }
 
+// Stage1/2 video: expanded brightness/volume pill opens white, then
+// dark once apply paints it. CCUIContinuousSliderView is proven in
+// probe log (didMoveToWindow hooked, first call logged). Hook its
+// setBackgroundColor: ONLY: white/systemBackground -> exact dark(op)
+// apply already paints on the slider root, same runloop, first frame
+// final. No container/template hook (1.3.3 black regression), fill
+// UIView untouched (1.3.0 clip fix preserved).
+var inSliderBgHook = false;
+try {
+  hook("CCUIContinuousSliderView", "setBackgroundColor:",
+    function (self, orig, color) {
+      if (!enabled || inSliderBgHook || !isWhiteBg(color)) {
+        orig(color);
+        return;
+      }
+      inSliderBgHook = true;
+      var pct = Number(pref("materialAlpha"));
+      if (isNaN(pct)) pct = 42;
+      pct = Math.max(0, Math.min(95, pct));
+      try { orig(dark(pct / 100)); } catch (e) { orig(color); }
+      inSliderBgHook = false;
+      scheduleApply();
+    });
+} catch (e) { log("CCBlur slider bg hook skip " + e); }
+
+
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -301,4 +332,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.4 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.5 loaded", device.model, "iOS", device.system);
