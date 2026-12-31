@@ -1,4 +1,4 @@
-// CC Blur Restore 1.3.5 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.3.6 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -112,6 +112,22 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // full-sheet; session 317x566 covers middle, top/bottom strips
     // showed as shadow overlay. Clear, do not paint.
     setBg(v, dark(0));
+  } else if (n === "CCUILabeledRoundButton") {
+    // Probe 1.1.0 log 32DE22E9: Dark Mode/Night Shift/True Tone are
+    // CCUILabeledRoundButton (100x93) > CCUIRoundButton 56x56 >
+    // UIView full-frame bg systemBackground a=1 r=28 (+ a=0 states).
+    // This subtree hangs under CCUIContentModuleBackgroundView, not
+    // under any 1.3.5 root, so the white circle was never faded.
+    // Paint nothing here; recurse so the existing RoundButton state
+    // fade (alpha op, colour kept) handles the circle. No container
+    // paint/clip (1.3.3 black regression).
+  } else if (n === "_FCUIAddActivityControl") {
+    // Probe 1.1.0: New Focus circle is _FCUIAddActivityControl
+    // 50x50 r=25 bg systemBackground, MTMaterialView hidden,
+    // UIImageView glyph full-frame. Paint the control itself dark
+    // (view alpha would fade the glyph too); native radius kept.
+    found++;
+    setBg(v, bg);
   } else if (n === "UIView" && inSlider) {
     // Probe 1.0.7 clean log: fill UIView native clip=true mask=true,
     // frame height = value (volume 66 -> 151 across dumps), child
@@ -205,7 +221,10 @@ function apply() {
     "CCUIButtonModuleView",
     // Log 2026-12-31: CCUIRoundButton x8 already inside the 151x151
     // container walk; as roots they were painted twice (roots=40).
-    "CCUIContinuousSliderView"
+    "CCUIContinuousSliderView",
+    // Probe 1.1.0 circles: not under the roots above.
+    "CCUILabeledRoundButton",
+    "_FCUIAddActivityControl"
   ];
   var roots = 0;
   for (var c = 0; c < classes.length; c++) {
@@ -250,7 +269,9 @@ var HOOK_CLASSES = [
   "CCUIContentModuleContainerView",
   "MediaControls.MediaControlsModuleSessionView",
   "MRUControlCenterView",
-  "MRUNowPlayingView"
+  "MRUNowPlayingView",
+  "CCUILabeledRoundButton",
+  "_FCUIAddActivityControl"
 ];
 for (var h = 0; h < HOOK_CLASSES.length; h++) {
   (function (name) {
@@ -324,6 +345,27 @@ try {
 } catch (e) { log("CCBlur slider bg hook skip " + e); }
 
 
+
+// New Focus circle first frame: _FCUIAddActivityControl bg is
+// systemBackground (probe 1.1.0). Replace white with exact dark(op)
+// apply paints, same runloop. Only this class.
+var inAddBgHook = false;
+try {
+  hook("_FCUIAddActivityControl", "setBackgroundColor:",
+    function (self, orig, color) {
+      if (!enabled || inAddBgHook || !isWhiteBg(color)) {
+        orig(color);
+        return;
+      }
+      inAddBgHook = true;
+      var pct = Number(pref("materialAlpha"));
+      if (isNaN(pct)) pct = 42;
+      pct = Math.max(0, Math.min(95, pct));
+      try { orig(dark(pct / 100)); } catch (e) { orig(color); }
+      inAddBgHook = false;
+    });
+} catch (e) { log("CCBlur add-activity bg hook skip " + e); }
+
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -332,4 +374,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.5 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.6 loaded", device.model, "iOS", device.system);
