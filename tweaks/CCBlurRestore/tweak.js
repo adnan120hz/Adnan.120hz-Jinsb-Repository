@@ -1,91 +1,32 @@
-// CC Blur Restore 1.0.0 by Adnan (adnan120hz) — GPL-3.0
-// Original code. Inspired by LSNguyen's SolariumCCFix idea; no code copied.
-//
-// Why: with Solarium (Liquid Glass) disabled, Control Center tile material
-// views fall back to opaque white. Recolouring backgroundColor cannot win,
-// it sits under the material layer. This tweak fades ONLY the material
-// view, so Control Center's own blurred dark backdrop shows through and
-// the tile becomes dark translucent with real blur. Glyphs, fills and
-// content are never touched. Original alpha is saved and restored when
-// the tweak is switched off.
-//
-// jinsb bridge: views("ClassName") -> SpringBoard views; messages use
-// obj.setAlpha_(x) style (_ = :). Class name of a view: obj.className()
-// via NSStringFromClass is not exposed, so we match on String(obj),
-// which for ObjC objects prints "<ClassName: 0x...>".
-
-const TARGETS = [
-  "CCUIContentModuleContentContainerView",
-  "CCUIButtonModuleView",
-  "CCUIRoundButton",
-  "CCUIContinuousSliderView",
-  "MRUControlCenterView"
-];
-
-const saved = new Map(); // material view -> original alpha
-let stopTimer = null;
-let enabled = true;
-
-function classNameOf(v) {
-  try {
-    const s = String(v);
-    const m = s.match(/^<([A-Za-z0-9_]+)/);
-    return m ? m[1] : s;
-  } catch (e) { return ""; }
+// CC Blur Restore 1.0.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// Fix vs 1.0.0: class detection uses v.class() (bridge), not String(v).
+var enabled=true, saved=[], lastLog=0;
+function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
+function low(v){return cname(v).toLowerCase();}
+function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}
+function isMat(n){return n.indexOf("mtmaterial")>=0||n.indexOf("backdrop")>=0||n.indexOf("platter")>=0||n.indexOf("glass")>=0||n.indexOf("solarium")>=0||n.indexOf("visualeffect")>=0||n.indexOf("background")>=0||n.indexOf("fillview")>=0;}
+function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;var a=1;try{a=Number(v.alpha());}catch(e){}saved.push({v:v,a:a});}
+var found=0,faded=0;
+function walk(v,d,bg,alpha){
+ if(!v||d>4)return; var n=low(v);
+ if(n.indexOf("imageview")>=0||n.indexOf("uilabel")>=0)return;
+ try{
+  if(isMat(n)){found++;remember(v);if(bg)v.setBackgroundColor_(bg);v.setAlpha_(alpha);faded++;
+   var ms=v.subviews()||[];for(var i=0;i<ms.length;i++){var mn=low(ms[i]);if(mn.indexOf("imageview")<0&&mn.indexOf("uilabel")<0&&mn.indexOf("glyph")<0){try{if(bg)ms[i].setBackgroundColor_(bg);}catch(e){}}}}
+   return;}
+  if(d===0&&bg)v.setBackgroundColor_(bg);
+  var s=v.subviews()||[];for(var j=0;j<s.length;j++)walk(s[j],d+1,bg,alpha);
+ }catch(e){}
 }
-
-function isMaterial(v) {
-  const n = classNameOf(v);
-  return n.indexOf("MTMaterialView") !== -1 || n === "CCUIMaterialView";
+function apply(){
+ if(!enabled)return; found=0;faded=0;
+ var op=Number(pref("materialAlpha")); if(isNaN(op))op=42; op=Math.max(0,Math.min(95,op));
+ var bg=dark(op/100), roots=0;
+ var classes=["CCUIContentModuleContentContainerView","CCUIContentModuleContainerView","CCUIButtonModuleView","CCUIRoundButton","CCUIContinuousSliderView","CCUIBaseSliderView","CCUISliderModuleBackgroundView","MRUControlCenterView"];
+ for(var c=0;c<classes.length;c++){var list=[];try{list=views(classes[c])||[];}catch(e){}roots+=list.length;for(var i=0;i<list.length;i++)walk(list[i],0,bg,1);}
+ var now=Date.now(); if(now-lastLog>5000){lastLog=now;log("CCBlur roots="+roots+" materialFound="+found+" faded="+faded+" alphaPref="+op);}
 }
-
-function walk(v, depth) {
-  if (!v || depth < 0) return;
-  try {
-    if (isMaterial(v)) {
-      if (!saved.has(v)) {
-        let a = 1;
-        try { a = Number(v.alpha()); } catch (e) {}
-        saved.set(v, a);
-      }
-      const fade = Math.max(0, Math.min(100, Number(pref("materialAlpha")))) / 100;
-      v.setAlpha_(fade);
-      try { v.setUserInteractionEnabled_(false); } catch (e) {}
-    }
-    const subs = v.subviews();
-    if (subs) for (const s of subs) walk(s, depth - 1);
-  } catch (e) { /* view went away mid-walk; next pass covers it */ }
-}
-
-function apply() {
-  if (!enabled) return;
-  for (const cls of TARGETS) {
-    let roots = [];
-    try { roots = views(cls) || []; } catch (e) {}
-    for (const root of roots) walk(root, 3);
-  }
-}
-
-function restore() {
-  saved.forEach((alpha, v) => {
-    try { v.setAlpha_(alpha); v.setUserInteractionEnabled_(true); } catch (e) {}
-  });
-  saved.clear();
-}
-
-function start() {
-  if (stopTimer) { stopTimer(); stopTimer = null; }
-  const secs = Math.max(2, Math.min(30, Number(pref("interval")))) / 10;
-  apply();
-  stopTimer = every(secs, apply);
-}
-
-onSwitch(on => {
-  enabled = on;
-  if (on) { start(); log("CC Blur Restore on"); }
-  else { if (stopTimer) { stopTimer(); stopTimer = null; } restore(); log("CC Blur Restore off, restored"); }
-});
-onPrefs(() => { if (enabled) start(); });
-
-start();
-log("CC Blur Restore 1.0.0 loaded on", device.model, "iOS", device.system);
+function restore(){for(var i=0;i<saved.length;i++){try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}}saved=[];}
+after(0.5,apply); every(1,apply); onPrefs(apply);
+onSwitch(function(on){enabled=!!on; if(on)apply(); else restore(); log("CC Blur Restore "+(on?"on":"off"));});
+log("CC Blur Restore 1.0.1 loaded",device.model,"iOS",device.system);
