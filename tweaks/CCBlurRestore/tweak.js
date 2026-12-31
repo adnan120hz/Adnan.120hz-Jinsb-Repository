@@ -1,32 +1,141 @@
-// CC Blur Restore 1.0.1 by Adnan (adnan120hz) - GPL-3.0, original code.
-// Fix vs 1.0.0: class detection uses v.class() (bridge), not String(v).
-var enabled=true, saved=[], lastLog=0;
-function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
-function low(v){return cname(v).toLowerCase();}
-function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}
-function isMat(n){return n.indexOf("mtmaterial")>=0||n.indexOf("backdrop")>=0||n.indexOf("platter")>=0||n.indexOf("glass")>=0||n.indexOf("solarium")>=0||n.indexOf("visualeffect")>=0||n.indexOf("background")>=0||n.indexOf("fillview")>=0;}
-function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;var a=1;try{a=Number(v.alpha());}catch(e){}saved.push({v:v,a:a});}
-var found=0,faded=0;
-function walk(v,d,bg,alpha){
- if(!v||d>4)return; var n=low(v);
- if(n.indexOf("imageview")>=0||n.indexOf("uilabel")>=0)return;
- try{
-  if(isMat(n)){found++;remember(v);if(bg)v.setBackgroundColor_(bg);v.setAlpha_(alpha);faded++;
-   var ms=v.subviews()||[];for(var i=0;i<ms.length;i++){var mn=low(ms[i]);if(mn.indexOf("imageview")<0&&mn.indexOf("uilabel")<0&&mn.indexOf("glyph")<0){try{if(bg)ms[i].setBackgroundColor_(bg);}catch(e){}}}}
-   return;}
-  if(d===0&&bg)v.setBackgroundColor_(bg);
-  var s=v.subviews()||[];for(var j=0;j<s.length;j++)walk(s[j],d+1,bg,alpha);
- }catch(e){}
+// CC Blur Restore 1.0.2 by Adnan (adnan120hz) - GPL-3.0, original code.
+// Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
+// White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
+// plus module container / slider content backgrounds. Glyphs untouched.
+var enabled = true;
+var saved = [];
+var lastLog = 0;
+var found = 0;
+var faded = 0;
+
+function cname(v) {
+  try { return String(v.class() || ""); } catch (e) { return ""; }
 }
-function apply(){
- if(!enabled)return; found=0;faded=0;
- var op=Number(pref("materialAlpha")); if(isNaN(op))op=42; op=Math.max(0,Math.min(95,op));
- var bg=dark(op/100), roots=0;
- var classes=["CCUIContentModuleContentContainerView","CCUIContentModuleContainerView","CCUIButtonModuleView","CCUIRoundButton","CCUIContinuousSliderView","CCUIBaseSliderView","CCUISliderModuleBackgroundView","MRUControlCenterView"];
- for(var c=0;c<classes.length;c++){var list=[];try{list=views(classes[c])||[];}catch(e){}roots+=list.length;for(var i=0;i<list.length;i++)walk(list[i],0,bg,1);}
- var now=Date.now(); if(now-lastLog>5000){lastLog=now;log("CCBlur roots="+roots+" materialFound="+found+" faded="+faded+" alphaPref="+op);}
+function dark(a) {
+  try { return cls("UIColor").colorWithWhite_alpha_(0.08, a); }
+  catch (e) { return null; }
 }
-function restore(){for(var i=0;i<saved.length;i++){try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}}saved=[];}
-after(0.5,apply); every(1,apply); onPrefs(apply);
-onSwitch(function(on){enabled=!!on; if(on)apply(); else restore(); log("CC Blur Restore "+(on?"on":"off"));});
-log("CC Blur Restore 1.0.1 loaded",device.model,"iOS",device.system);
+function frameSize(v) {
+  try {
+    var p = String(v.frame()).split(",");
+    if (p.length === 4) return [parseFloat(p[2]), parseFloat(p[3])];
+  } catch (e) {}
+  return [0, 0];
+}
+function savedEntry(v) {
+  for (var i = 0; i < saved.length; i++) {
+    if (saved[i].v === v) return saved[i];
+  }
+  return null;
+}
+function remember(v) {
+  if (savedEntry(v)) return;
+  var a = 1;
+  try { a = Number(v.alpha()); } catch (e) {}
+  saved.push({ v: v, a: a });
+}
+function setBg(v, bg) {
+  if (!bg) return;
+  try { v.setBackgroundColor_(bg); faded++; } catch (e) {}
+}
+
+var CONTAINERS = {
+  "CCUIContentModuleContentContainerView": 1,
+  "CCUIContentModuleContainerView": 1,
+  "CCUITouchPassThroughView": 1,
+  "CCUIPodLayoutView": 1,
+  "CCUIControlTemplateView": 1,
+  "_CCUIBaseSliderContentView": 1,
+  "CCUIContinuousSliderView": 1,
+  "MRUControlCenterView": 1
+};
+
+function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
+  if (!v || d > 6) return;
+  var n = cname(v);
+  if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
+  var size = frameSize(v);
+  var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
+             Math.abs(size[1] - parentSize[1]) < 2;
+
+  if (n === "UIView" && full) {
+    found++;
+    if (parentName === "CCUIRoundButton") {
+      // State background (white/grey/blue). Lower alpha only, keep its colour
+      // so Wi-Fi stays blue and the dark blurred backdrop shows through.
+      var a = 1;
+      try { a = Number(v.alpha()); } catch (e) {}
+      if (a > 0.99) {
+        remember(v);
+        try { v.setAlpha_(op); faded++; } catch (e) {}
+      } else if (a > 0 && savedEntry(v)) {
+        try { v.setAlpha_(op); } catch (e) {}
+      }
+    } else {
+      setBg(v, bg);
+    }
+  } else if (CONTAINERS[n]) {
+    found++;
+    setBg(v, d === 0 ? bg : bgSoft);
+  } else if (d === 0 && n !== "CCUIRoundButton") {
+    setBg(v, bg);
+  }
+
+  var s = [];
+  try { s = v.subviews() || []; } catch (e) {}
+  for (var i = 0; i < s.length; i++) {
+    walk(s[i], d + 1, n, size, bg, bgSoft, op);
+  }
+}
+
+function apply() {
+  if (!enabled) return;
+  found = 0;
+  faded = 0;
+  var pct = Number(pref("materialAlpha"));
+  if (isNaN(pct)) pct = 42;
+  pct = Math.max(0, Math.min(95, pct));
+  var op = pct / 100;
+  var bg = dark(op);
+  var bgSoft = dark(op * 0.5);
+  var classes = [
+    "CCUIContentModuleContentContainerView",
+    "CCUIContentModuleContainerView",
+    "CCUIButtonModuleView",
+    "CCUIRoundButton",
+    "CCUIContinuousSliderView",
+    "MRUControlCenterView"
+  ];
+  var roots = 0;
+  for (var c = 0; c < classes.length; c++) {
+    var list = [];
+    try { list = views(classes[c]) || []; } catch (e) {}
+    roots += list.length;
+    for (var i = 0; i < list.length; i++) {
+      walk(list[i], 0, "", [0, 0], bg, bgSoft, op);
+    }
+  }
+  var now = Date.now();
+  if (now - lastLog > 5000) {
+    lastLog = now;
+    log("CCBlur roots=" + roots + " found=" + found + " faded=" + faded +
+        " opacity=" + pct);
+  }
+}
+
+function restore() {
+  for (var i = 0; i < saved.length; i++) {
+    try { saved[i].v.setAlpha_(saved[i].a); } catch (e) {}
+  }
+  saved = [];
+}
+
+after(0.5, apply);
+every(1, apply);
+onPrefs(apply);
+onSwitch(function (on) {
+  enabled = !!on;
+  if (on) apply(); else restore();
+  log("CC Blur Restore " + (on ? "on" : "off"));
+});
+log("CC Blur Restore 1.0.2 loaded", device.model, "iOS", device.system);

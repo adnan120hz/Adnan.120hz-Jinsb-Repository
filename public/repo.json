@@ -5,12 +5,12 @@
   {
    "id": "com.adnan120hz.ccblurrestore",
    "name": "CC Blur Restore",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "Adnan (adnan120hz)",
-   "description": "Fades the opaque-white material view in Control Center tiles after Solarium is disabled, so the real blurred dark backdrop shows through. Content and glyphs untouched.",
+   "description": "Dark translucent Control Center tiles after Solarium is disabled: fades the plain full-frame background views inside round buttons, module containers and sliders so the real blurred backdrop shows through. Glyphs untouched.",
    "section": "Control Center",
-   "file": "packages/com.adnan120hz.ccblurrestore-1.0.1.json",
-   "sha256": "5f111d8e6a5cfa499bf52f4be6f5f98ecca8eff95324c4e32a8bedc9e9c4c1e6"
+   "file": "packages/com.adnan120hz.ccblurrestore-1.0.2.json",
+   "sha256": "d5d33f533b10293c412629040f83246da726ac24b82564989d179f39a09e0ed9"
   },
   {
    "id": "com.adnan120hz.ccprobe",
