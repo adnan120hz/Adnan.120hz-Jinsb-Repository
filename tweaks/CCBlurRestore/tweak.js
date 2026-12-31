@@ -1,4 +1,4 @@
-// CC Blur Restore 1.1.8 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.1.9 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -142,7 +142,8 @@ function apply() {
     "CCUIContentModuleContentContainerView",
     "CCUIContentModuleContainerView",
     "CCUIButtonModuleView",
-    "CCUIRoundButton",
+    // Log 2026-12-31: CCUIRoundButton x8 already inside the 151x151
+    // container walk; as roots they were painted twice (roots=40).
     "CCUIContinuousSliderView",
     "MRUControlCenterView"
   ];
@@ -187,4 +188,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.1.8 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.1.9 loaded", device.model, "iOS", device.system);
