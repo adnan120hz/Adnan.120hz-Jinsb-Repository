@@ -26,12 +26,12 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted dark translucent dock and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.dockfrosted-1.0.5.json",
+   "file": "packages/com.adnan120hz.dockfrosted-1.0.6.json",
    "id": "com.adnan120hz.dockfrosted",
    "name": "Dock Frosted Blur",
    "section": "Dock",
-   "sha256": "3a112319f5b17cb526bc4eca379c95e346ba38c431c65ba95d84eed5583c4624",
-   "version": "1.0.5"
+   "sha256": "c99eaab64ca96ba8fb8765a7a3f138b17bf23166567ef7c6a341d0d0162001e1",
+   "version": "1.0.6"
   },
   {
    "author": "Adnan (adnan120hz)",

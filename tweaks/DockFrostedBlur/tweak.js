@@ -1,4 +1,4 @@
-// Dock Frosted Blur 1.0.5 by Adnan (adnan120hz). All Rights Reserved.
+// Dock Frosted Blur 1.0.6 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Candidate roots from SpringBoard headers (SBDockView); NOT yet device
 // proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
@@ -30,7 +30,7 @@ function apply(){
   if(!enabled)return;
   roots=0;faded=0;
   var names=["SBDockView","SBDockIconListView"];
-  var search=["SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView","SBHSearchView","SBSpotlightView","SBHomeScreenSearchView","SBSearchBackdropView"];
+  var search=["SBHSearchPillView","_UIPageControlContentView"];
   for(var k=0;k<names.length;k++){
     var list=null;try{list=views(names[k]);}catch(e){}
     if(!list)continue;
@@ -59,7 +59,8 @@ onSwitch(function(on){enabled=on;if(on)apply();else restore();});
 try{onPrefs(function(){apply();});}catch(e){}
 try{hook("SBDockView","didMoveToWindow",function(self,orig){orig();after(0.05,apply);});}catch(e){log("dock hook: "+e);}
 
-// Search pill pressed state: system repaints white + square corners.
+// Search pill pressed/scroll morph: white is _UIPageControlContentView
+// 78x30 r15 systemBackground (probe 489EDA4C) + SBHSearchPillView.
 // Hook only search candidate classes: white bg -> dark frosted same
 // runloop, radius half height, clip. Recursion guard.
 var searchGuard=false;
@@ -79,6 +80,6 @@ function searchHook(clsName){
   });}catch(e){}
   try{hook(clsName,"setHighlighted:",function(self,orig,h){orig(h);after(0.02,apply);});}catch(e){}
 }
-["SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView"].forEach(searchHook);
+["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dock Frosted Blur 1.0.5 loaded");
+log("Dock Frosted Blur 1.0.6 loaded");
