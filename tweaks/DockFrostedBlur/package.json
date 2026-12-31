@@ -5,7 +5,7 @@
  "name": "Dock Frosted Blur",
  "prefs": [
   {
-   "default": 65,
+   "default": 40,
    "key": "frostIntensity",
    "kind": "slider",
    "max": 100,
@@ -18,5 +18,5 @@
   }
  ],
  "section": "Dock",
- "version": "1.0.3"
+ "version": "1.0.4"
 }

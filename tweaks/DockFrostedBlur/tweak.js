@@ -1,4 +1,4 @@
-// Dock Frosted Blur 1.0.3 by Adnan (adnan120hz). All Rights Reserved.
+// Dock Frosted Blur 1.0.4 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Candidate roots from SpringBoard headers (SBDockView); NOT yet device
 // proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
@@ -18,7 +18,7 @@ function walk(v,depth,rootSize){
   var s=size(v);
   if(depth>0&&isBg(n)&&s[0]>=rootSize[0]*0.8&&s[1]>=rootSize[1]*0.8){
     remember(v);
-    var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=65;
+    var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
     try{v.setBackgroundColor_(dark(pct/100));}catch(e){}
     try{v.setAlpha_(0.7+0.3*pct/100);}catch(e){}
     faded++;
@@ -41,7 +41,7 @@ function apply(){
     if(!list2)continue;
     for(var i2=0;i2<list2.length;i2++){roots++;var rv=list2[i2],rs=size(rv);
       if(rs[0]>40&&rs[0]<260&&rs[1]>20&&rs[1]<80){remember(rv);
-        var pct2=Number(pref("frostIntensity"));if(!(pct2>=0&&pct2<=100))pct2=65;
+        var pct2=Number(pref("frostIntensity"));if(!(pct2>=0&&pct2<=100))pct2=40;
         try{rv.setBackgroundColor_(dark(pct2/100));}catch(e){}
         try{rv.layer().setCornerRadius_(rs[1]/2);}catch(e){}
         try{rv.setClipsToBounds_(true);}catch(e){}
@@ -61,7 +61,7 @@ function apply(){
       var ln=cname(lv).toLowerCase();
       if(ls[0]>80&&ls[1]>30&&(ln.indexOf("background")>=0||ln.indexOf("search")>=0)){
         remember(lv);
-        var pct3=Number(pref("frostIntensity"));if(!(pct3>=0&&pct3<=100))pct3=65;
+        var pct3=Number(pref("frostIntensity"));if(!(pct3>=0&&pct3<=100))pct3=40;
         try{lv.setBackgroundColor_(dark(pct3/100));}catch(e){}
         faded++;}
       walk(lv,0,ls);}
@@ -85,7 +85,7 @@ function searchHook(clsName){
     var cs="";try{cs=String(c||"");}catch(e){}
     var sz=size(self);
     if(sz[0]>40&&sz[0]<400&&sz[1]>20&&sz[1]<90&&(cs.indexOf("1 1")>=0||cs.indexOf("systemBackground")>=0||cs.indexOf("white")>=0)){
-      var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=65;
+      var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
       searchGuard=true;try{orig(dark(pct/100));}catch(e){}searchGuard=false;
       try{self.layer().setCornerRadius_(sz[1]/2);}catch(e){}
       try{self.setClipsToBounds_(true);}catch(e){}
@@ -97,4 +97,4 @@ function searchHook(clsName){
 }
 ["SBSearchPillView","SBHSearchPillView","SBSpotlightPillView","SBSearchView","SBHLibrarySearchView","SBHLibrarySearchBarView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dock Frosted Blur 1.0.3 loaded");
+log("Dock Frosted Blur 1.0.4 loaded");
