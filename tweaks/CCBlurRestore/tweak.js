@@ -1,4 +1,4 @@
-// CC Blur Restore 1.0.6 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.0.7 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -82,7 +82,7 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
-function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, bgLarge, op) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
@@ -90,7 +90,22 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
 
-  if (n === "UIView" && full) {
+  if (n === "UIView" && parentName === "_CCUIBaseSliderContentView" &&
+      parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
+      size[1] > 10 && size[1] < parentSize[1] - 2) {
+    // Slider fill (probe: UIView 0,94.33,68,56.67 inside 68x151 content).
+    // Alpha only: no background paint, no corner radius (radius on this
+    // non-square fill is what made the volume pill oval in 1.0.5).
+    found++;
+    var fa = 1;
+    try { fa = Number(v.alpha()); } catch (e) {}
+    if (fa > 0.99) {
+      remember(v);
+      try { v.setAlpha_(0.78); faded++; } catch (e) {}
+    } else if (fa > 0 && savedEntry(v)) {
+      try { v.setAlpha_(0.78); } catch (e) {}
+    }
+  } else if (n === "UIView" && full) {
     found++;
     if (parentName === "CCUIRoundButton") {
       // State background (white/grey/blue). Lower alpha only, keep its colour
@@ -109,22 +124,26 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op) {
     }
   } else if (CONTAINERS[n]) {
     found++;
-    setBg(v, d === 0 ? bg : bgSoft);
+    // Wide roots (expanded cards/pills, music, connectivity) sit on a white
+    // base: 42% dark paint over white renders grey (video 2.0-4.5s), and a
+    // system reset renders white. Paint wide roots near-opaque dark instead.
+    // Small tiles keep the proven 1.0.4 translucent paint.
+    setBg(v, d === 0 ? (size[0] > 100 ? bgLarge : bg) : bgSoft);
     roundCorners(v, size);
   } else if (size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
     // Music module inner background (inside its container, deeper than 6).
     found++;
-    setBg(v, bg);
+    setBg(v, bgLarge);
     roundCorners(v, size);
   } else if (d === 0 && n !== "CCUIRoundButton") {
-    setBg(v, bg);
+    setBg(v, size[0] > 100 ? bgLarge : bg);
     roundCorners(v, size);
   }
 
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op);
+    walk(s[i], d + 1, n, size, bg, bgSoft, bgLarge, op);
   }
 }
 
@@ -138,6 +157,7 @@ function apply() {
   var op = pct / 100;
   var bg = dark(op);
   var bgSoft = dark(op * 0.5);
+  var bgLarge = dark(Math.max(op, 0.92));
   var classes = [
     "CCUIContentModuleContentContainerView",
     "CCUIContentModuleContainerView",
@@ -152,7 +172,7 @@ function apply() {
     try { list = views(classes[c]) || []; } catch (e) {}
     roots += list.length;
     for (var i = 0; i < list.length; i++) {
-      walk(list[i], 0, "", [0, 0], bg, bgSoft, op);
+      walk(list[i], 0, "", [0, 0], bg, bgSoft, bgLarge, op);
     }
   }
   var musicRoots = 0;
@@ -162,7 +182,7 @@ function apply() {
     var mlist = [];
     try { mlist = views(musicClasses[m]) || []; } catch (e) {}
     musicRoots += mlist.length;
-    for (var j = 0; j < mlist.length; j++) musicWalk(mlist[j], 0, bg);
+    for (var j = 0; j < mlist.length; j++) musicWalk(mlist[j], 0, bgLarge);
   }
   var now = Date.now();
   if (now - lastLog > 5000) {
@@ -179,12 +199,12 @@ function restore() {
   saved = [];
 }
 
-after(0.5, apply);
-every(0.5, apply);
+after(0.25, apply);
+every(0.25, apply);
 onPrefs(apply);
 onSwitch(function (on) {
   enabled = !!on;
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.0.6 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.0.7 loaded", device.model, "iOS", device.system);

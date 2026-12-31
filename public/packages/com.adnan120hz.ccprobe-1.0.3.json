@@ -1,0 +1,15 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Changes nothing. Logs the Control Center view tree (class, alpha, hidden) so the white material view can be identified on iOS 27 before applying any fix.",
+ "id": "com.adnan120hz.ccprobe",
+ "name": "CC Probe (log only)",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, open Control Center, then read the jinsb log. Disable after probing."
+  }
+ ],
+ "script": "// CC Probe 1.0.3 - log only. Dumps expanded/music/slider hierarchy with\n// alpha, hidden, frame, backgroundColor, cornerRadius, clips, subview count.\n// Enable, expand connectivity + music, wait 6s, send jinsb log. Then disable.\nfunction cname(v){try{return String(v.class()||\"?\");}catch(e){return \"?\";}}\nfunction bg(v){try{var b=v.backgroundColor();return b?String(b):\"nil\";}catch(e){return \"?\";}}\nfunction corner(v){try{return v.layer().cornerRadius();}catch(e){return \"?\";}}\nfunction clips(v){try{return v.clipsToBounds();}catch(e){return \"?\";}}\nfunction area(v){try{var p=String(v.frame()).split(\",\");return parseFloat(p[2])*parseFloat(p[3]);}catch(e){return 0;}}\nvar nodes=0;\nfunction dump(v,d,ind){\n  if(!v||d<0||nodes>240)return;\n  nodes++;\n  try{\n    var s=v.subviews()||[];\n    log(ind+cname(v)+\" a=\"+v.alpha()+\" hid=\"+v.isHidden()+\" f=\"+v.frame()+\n        \" bg=\"+bg(v)+\" r=\"+corner(v)+\" clip=\"+clips(v)+\" subs=\"+s.length);\n    for(var i=0;i<s.length;i++)dump(s[i],d-1,ind+\"  \");\n  }catch(e){log(ind+\"err \"+e);}\n}\nfunction largest(cls){\n  var list=[];try{list=views(cls)||[];}catch(e){}\n  log(\"CCProbe \"+cls+\" x\"+list.length);\n  var best=null,ba=-1;\n  for(var i=0;i<list.length;i++){var a=area(list[i]);if(a>ba){ba=a;best=list[i];}}\n  return best;\n}\nevery(6,function(){\n  nodes=0;\n  var c=largest(\"CCUIContentModuleContentContainerView\");\n  if(c)dump(c,8,\"C \");\n  var m=largest(\"MRUControlCenterView\");\n  if(m)dump(m,8,\"M \");\n  var s=largest(\"CCUIContinuousSliderView\");\n  if(s)dump(s,8,\"S \");\n  log(\"CCProbe done nodes=\"+nodes);\n});\nlog(\"CC Probe 1.0.3 loaded; expand connectivity/music, wait 6s, send log.\");\n",
+ "section": "Control Center",
+ "version": "1.0.3"
+}
