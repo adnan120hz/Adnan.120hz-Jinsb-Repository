@@ -15,3 +15,10 @@ lagi dan sisa cat <=1.2.2 dibersihkan (alpha 0). Session tetap satu
 lapis soft, connectivity/main tile (151pt) tidak berubah.
 
 Belum device-proven.
+
+## 1.2.4
+Main: volume fill putih atasnya oval fluid, brightness rata.
+Radius/clip kita kena ke fill UIView slider (termasuk MTMaterialView
+di dalamnya). 1.2.4: di dalam slider subtree tidak ada radius/clip,
+sisa radius lama dibersihkan; fill putih rata atas persis brightness.
+Lainnya tidak diubah.

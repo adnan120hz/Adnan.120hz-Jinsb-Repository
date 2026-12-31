@@ -1,4 +1,4 @@
-// CC Blur Restore 1.2.3 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.2.4 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -48,6 +48,11 @@ function roundCorners(v, size) {
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
 }
+function clearRadius(v) {
+  try { v.layer().setCornerRadius_(0); } catch (e) {}
+  try { v.layer().setMasksToBounds_(false); } catch (e) {}
+  try { v.setClipsToBounds_(false); } catch (e) {}
+}
 function isMusicBg(n) {
   var t = n.toLowerCase();
   return t.indexOf("mru") >= 0 || t.indexOf("media") >= 0 ||
@@ -60,6 +65,7 @@ function musicWalk(v, d, bg) {
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
+  if (n === "CCUIContinuousSliderView" || n === "_CCUIBaseSliderContentView") inSlider = true;
   if (d > 0 && size[0] > 100 && size[1] > 100 &&
       (n === "UIView" || isMusicBg(n))) {
     found++;
@@ -82,7 +88,7 @@ var CONTAINERS = {
   "MRUControlCenterView": 1
 };
 
-function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, inSlider) {
   if (!v || d > 10) return;
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
@@ -122,7 +128,9 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
       // (crossfade/backdrop/artwork frames) painted again showed
       // stacked overlay edges.
       setBg(v, bg);
-      roundCorners(v, size);
+      // Slider fill must stay flat on top like brightness; our radius
+      // made the volume fill top oval. No radius/clip inside slider.
+      if (inSlider) clearRadius(v); else roundCorners(v, size);
     }
   } else if (CONTAINERS[n]) {
     if (n === "CCUIContentModuleContainerView" && size[0] > 250) {
@@ -145,7 +153,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
     // + BackdropView (317x566, a=0) painted over session = stacked dark.
     found++;
     setBg(v, bg);
-    roundCorners(v, size);
+    if (inSlider) clearRadius(v); else roundCorners(v, size);
   } else if (d === 0 && n !== "CCUIRoundButton") {
     setBg(v, bg);
     roundCorners(v, size);
@@ -154,7 +162,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession) {
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession);
+    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession, inSlider);
   }
 }
 
@@ -210,7 +218,7 @@ function restore() {
   saved = [];
 }
 
-// Timing only (1.2.3): expanded music opens white, then turns dark
+// Timing only (1.2.4): expanded music opens white, then turns dark
 // translucent once the every(1) timer paints the new session view.
 // Trigger one debounced apply as soon as a container/session view
 // moves to a window, so the first frames are already painted.
@@ -247,4 +255,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.2.3 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.2.4 loaded", device.model, "iOS", device.system);
