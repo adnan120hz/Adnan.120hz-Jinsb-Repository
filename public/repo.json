@@ -35,17 +35,6 @@
    "section": "App Library",
    "sha256": "28a56149886deec2dc48586954ef5339f1474e96aab96a1970da1b640d396f2d",
    "version": "1.0.5"
-  },
-  {
-   "author": "Adnan (adnan120hz)",
-   "description": "Keeps the home indicator (gesture bar) always visible like iOS 18, instead of auto-hiding on iOS 26/27. Pill colour untouched.",
-   "file": "packages/com.adnan120hz.gesturebaralwayson-1.0.0.json",
-   "icon": "icons/gesture-bar-always-on.png",
-   "id": "com.adnan120hz.gesturebaralwayson",
-   "name": "Gesture Bar Always On",
-   "section": "Home Screen",
-   "sha256": "a0ad069c799f9865c607cce313039e708410643e8130a2d1b35d1b8f4bcb8095",
-   "version": "1.0.0"
   }
  ]
 }
