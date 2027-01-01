@@ -48,6 +48,11 @@ Learned from LSNguyen's repo.
 Black Dynamic Island, always on. Respring before Inject.
 Learned from LSNguyen's repo.
 
+### Dynamic Island Custom Photo — 1.0.0
+
+Import your own photo from Files: save it as `dynamic-island.jpg` in Documents, then respring before Inject. Wide 16:9 photo recommended, faces near the top.
+Learned from LSNguyen's repo.
+
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.

@@ -79,6 +79,17 @@
    "section": "Dynamic Island",
    "sha256": "f9394e3962c1f0f65b9fbbf5970c8f7eb63b458d8954c9c5542b45ff5e3c768a",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Import your own photo from Files: save it as dynamic-island.jpg in Documents, then respring before Inject. Wide 16:9 photo recommended, faces near the top. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislandcustomphoto-1.0.0.json",
+   "icon": "icons/dynamic-island-custom-photo.png",
+   "id": "com.adnan120hz.dynamicislandcustomphoto",
+   "name": "Dynamic Island Custom Photo",
+   "section": "Dynamic Island",
+   "sha256": "d9f9fb0703069620e3bf70413ee38d6d8f7e892a10796c4fb23754636c47633f",
+   "version": "1.0.0"
   }
  ]
 }
