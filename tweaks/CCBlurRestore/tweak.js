@@ -1,4 +1,4 @@
-// CC Blur Restore 1.5.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.5.2 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -54,8 +54,14 @@ function roundCorners(v, size) {
   // circle fit R=55px = 27.5pt at 2x; DND tile same fit.
   // Radius 28pt, wide-short capped 28 not pill. Circles and
   // tall sliders keep m/2.
-  var r = (size[0] > size[1] && size[1] > 50) ? Math.min(28, size[1] / 2)
-        : (m <= 80 ? m / 2 : 28);
+  // 1.5.2 measured ref corners: tile R=60px=30pt, DND R=53px=26.5pt,
+  // slider R=46px=23pt, circles m/2. Curve is CIRCULAR, not fluid/
+  // continuous: set cornerCurve circular explicitly (native CC
+  // layers are continuous, that was the fluid look Adnan rejected).
+  var r = (size[1] > size[0] * 1.5) ? 23
+        : (size[0] > size[1] && size[1] > 50) ? Math.min(27, size[1] / 2)
+        : (m <= 80 ? m / 2 : 30);
+  try { v.layer().setCornerCurve_("circular"); } catch (e) {}
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -94,7 +100,7 @@ var CONTAINERS = {
 };
 
 var visited = [];
-function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, inSlider) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, inSlider, inMusic) {
   if (!v || d > 10) return;
   if (visited.indexOf(v) >= 0) return; // roots overlap: walk once
   visited.push(v);
@@ -153,6 +159,14 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       } else if (a > 0 && savedEntry(v)) {
         try { v.setAlpha_(op); } catch (e) {}
       }
+    } else if (inMusic) {
+      // 1.5.2: main music tile was solid black, no blur (device shot:
+      // music lum ~21 vs connectivity ~44). Stacked paint: container
+      // + music-bg descendants + full-frame descendants each bg.
+      // One painted layer only (the music-bg entry below); inner
+      // full-frame views cleared so backdrop blur shows through.
+      setBg(v, dark(0));
+      roundCorners(v, size);
     } else if (!inSession) {
       // Inside expanded music session: no second surface. Session is
       // the one painted layer (log EXP0); full-frame descendants
@@ -166,6 +180,9 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
   } else if (CONTAINERS[n]) {
     if (n === "CCUIContentModuleContainerView" && size[0] > 250) {
       setBg(v, dark(0)); // clear leftover full-sheet paint from <=1.2.2
+    } else if (inMusic) {
+      setBg(v, dark(0));
+      roundCorners(v, size);
     } else if (!sheetAncestor && !inSession) {
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
@@ -178,7 +195,11 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     found++;
     setBg(v, bgSoft);
     inSession = true;
+  } else if (inMusic && !inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
+    setBg(v, dark(0));
+    roundCorners(v, size);
   } else if (!inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
+    inMusic = true;
     // Music module inner background (inside its container, deeper than 6).
     // Skipped inside expanded session: CrossfadeImageView (336, a=0.55)
     // + BackdropView (317x566, a=0) painted over session = stacked dark.
@@ -193,7 +214,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession, inSlider);
+    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession, inSlider, inMusic);
   }
 }
 
@@ -313,4 +334,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.5.1 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.5.2 loaded", device.model, "iOS", device.system);

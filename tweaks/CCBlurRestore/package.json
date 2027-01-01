@@ -24,9 +24,9 @@
   },
   {
    "kind": "note",
-   "title": "1.5.1: dark grey translucent like iOS 18 reference, not pure black. 28pt corners. Slider resets to 36; adjust to taste."
+   "title": "1.5.2: music tile translucent blur (one layer), circular corners 30/27/23pt like iOS 18 reference, not fluid. Colour unchanged."
   }
  ],
  "section": "Control Center",
- "version": "1.5.1"
+ "version": "1.5.2"
 }
