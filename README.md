@@ -25,6 +25,12 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 
 - **Frosted intensity** slider (default 40%)
 
+### Folder Frosted Blur — 1.0.0
+
+Frosted dark translucent folder background instead of white solid. Icons are untouched.
+
+- **Frosted intensity** slider (default 40%)
+
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.
