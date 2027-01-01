@@ -1,14 +1,39 @@
-// Dock Frosted Blur 1.0.9 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.10 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
-// Candidate roots from SpringBoard headers (SBDockView); NOT yet device
-// proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
+// Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
+// systemBackground > SBDockIconListView > icons. NO MTMaterialView /
+// feather-blur layer exists in the dock after Solarium off, so tint
+// alone shows sharp wallpaper (Adnan screenshot 2027-01-01, 1.0.9).
+// Fix 1.0.10: insert UIVisualEffectView (dark blur) at index 0 of
+// that UIView, behind icons, tint stays on the UIView itself.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0;
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
 function size(v){try{var p=String(v.frame()).split(",");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}
 function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;
   var a=1,b=null;try{a=Number(v.alpha());}catch(e){}try{b=v.backgroundColor();}catch(e){}
-  saved.push({v:v,a:a,b:b});}
+  saved.push({v:v,a:a,b:b,blur:null});}
+function entry(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return saved[i];return null;}
+function ensureBlur(v){
+  var e=entry(v);if(!e)return;
+  var sz=size(v);
+  if(e.blur){try{e.blur.setFrame_([0,0,sz[0],sz[1]]);}catch(err){}return;}
+  var subs=null;try{subs=v.subviews();}catch(err){}
+  if(subs)for(var i=0;i<subs.length;i++)if(cname(subs[i])==="UIVisualEffectView"){e.blur=subs[i];return;}
+  try{
+    var eff=cls("UIBlurEffect").effectWithStyle_(2);
+    var blur=cls("UIVisualEffectView").alloc().initWithEffect_(eff);
+    blur.setFrame_([0,0,sz[0],sz[1]]);
+    try{blur.setAutoresizingMask_(18);}catch(err){}
+    var r=0;try{r=Number(v.layer().cornerRadius());}catch(err){}
+    if(!(r>0))r=sz[1]*0.375;
+    try{blur.layer().setCornerRadius_(r);}catch(err){}
+    try{blur.setClipsToBounds_(true);}catch(err){}
+    try{blur.setUserInteractionEnabled_(false);}catch(err){}
+    v.insertSubview_atIndex_(blur,0);
+    e.blur=blur;
+  }catch(err){log("dock blur: "+err);}
+}
 function isBg(n){var t=n.toLowerCase();
   return t.indexOf("material")>=0||t.indexOf("backdrop")>=0||t.indexOf("platter")>=0||t.indexOf("background")>=0||t==="uiview";}
 function walk(v,depth,rootSize){
@@ -20,7 +45,8 @@ function walk(v,depth,rootSize){
     remember(v);
     var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
     try{v.setBackgroundColor_(dark(pct/100));}catch(e){}
-    try{v.setAlpha_(0.7+0.3*pct/100);}catch(e){}
+    if(n==="UIView"){ensureBlur(v);try{v.setAlpha_(1);}catch(e){}}
+    else try{v.setAlpha_(0.7+0.3*pct/100);}catch(e){}
     faded++;
   }
   var subs=null;try{subs=v.subviews();}catch(e){}
@@ -62,7 +88,9 @@ function apply(){
   var now=Date.now();
   if(now-lastLog>5000){lastLog=now;log("DockFrost roots="+roots+" faded="+faded);}
 }
-function restore(){for(var i=0;i<saved.length;i++){try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}
+function restore(){for(var i=0;i<saved.length;i++){
+  if(saved[i].blur){try{saved[i].blur.removeFromSuperview();}catch(e){}}
+  try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}
   try{saved[i].v.setBackgroundColor_(saved[i].b);}catch(e){}}saved=[];}
 onSwitch(function(on){enabled=on;if(on)apply();else restore();});
 try{onPrefs(function(){apply();});}catch(e){}
@@ -91,4 +119,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dock Frosted Blur 1.0.8 loaded");
+log("Dockbar iOS 18 UI 1.0.10 loaded");

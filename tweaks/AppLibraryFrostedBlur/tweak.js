@@ -1,4 +1,4 @@
-// App Library Frosted Blur 1.0.6 by Adnan (adnan120hz). All Rights Reserved.
+// App Library iOS 18 UI 1.0.7 by Adnan (adnan120hz). All Rights Reserved.
 // App Library search bar + category cards white solid after Solarium off.
 // Device-proven classes (probe log 489EDA4C): cards _SBHLibraryPodIconView
 // > UIView 162.67x162.67 r=27.65 bg systemBackgroundColor; search
@@ -116,4 +116,4 @@ try{hook("SBHSearchTextField","didMoveToWindow",function(self,orig){
   orig();if(enabled){roots++;paintWhite(self);}
 });}catch(e){log("AppLibrary search didMove hook: "+e);}
 after(0.1,apply);every(1,apply);
-log("App Library Frosted Blur 1.0.5 loaded");
+log("App Library iOS 18 UI 1.0.7 loaded");

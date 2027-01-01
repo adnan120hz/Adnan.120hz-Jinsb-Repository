@@ -16,25 +16,25 @@
   },
   {
    "author": "Adnan (adnan120hz)",
-   "description": "Frosted dark translucent dock and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.dockfrosted-1.0.9.json",
+   "description": "Frosted glass iOS 18 style dockbar and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
+   "file": "packages/com.adnan120hz.dockfrosted-1.0.10.json",
    "icon": "icons/dock-frosted-blur.png",
    "id": "com.adnan120hz.dockfrosted",
-   "name": "Dock Frosted Blur",
+   "name": "Dockbar iOS 18 UI",
    "section": "2. Dock",
-   "sha256": "e25645c8e813a1eeaac25b23a8458ffb993bf3ebcb16aaf4e4dc4f86d7afff13",
-   "version": "1.0.9"
+   "sha256": "62c3b8f21c3dd02865fd6f600abf28da4c697d92e5f515899c55b8a7ed7eae60",
+   "version": "1.0.10"
   },
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted dark translucent App Library search bar and category cards after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.6.json",
+   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.7.json",
    "icon": "icons/app-library-frosted-blur.png",
    "id": "com.adnan120hz.applibraryfrosted",
-   "name": "App Library Frosted Blur",
+   "name": "App Library iOS 18 UI",
    "section": "3. App Library",
-   "sha256": "be40a6c535df762d9db3eb31a3709445294c116e931c1b629d1e4b499de6b943",
-   "version": "1.0.6"
+   "sha256": "74cc64909e3cabad90faf523380d5a93913266b707186ddc19c5dc2d349bf3f6",
+   "version": "1.0.7"
   },
   {
    "author": "Adnan (adnan120hz)",
