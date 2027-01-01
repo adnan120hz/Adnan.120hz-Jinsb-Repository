@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Frosted blur for lock-screen notifications after Solarium off. Respring before Inject.",
+ "description": "Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.",
  "icon": "icons/notification-frosted-blur.png",
  "id": "com.adnan120hz.notificationfrosted",
  "name": "Notification Frosted Blur",
@@ -18,6 +18,11 @@
    "key": "note",
    "kind": "note",
    "title": "Respring before Inject."
+  },
+  {
+   "key": "beta",
+   "kind": "note",
+   "title": "Beta tested by xFestival."
   }
  ],
  "section": "Notifications",

@@ -28,7 +28,7 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 
 ### Notification Frosted Blur — 1.0.1
 
-Frosted blur for lock-screen notifications after Solarium off. Respring before Inject.
+Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.
 
 ### Dynamic Island Naruto — 1.0.1
 
