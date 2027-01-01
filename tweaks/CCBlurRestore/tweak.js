@@ -1,6 +1,4 @@
-// CC Blur Restore 1.6.2 by Adnan (adnan120hz) - GPL-3.0, original code.
-// 1.6.2 = 1.6.1 + slider white fill bottom corners follow radius;
-// default tile corner radius 23.
+// CC Blur Restore 1.6.0 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
@@ -10,7 +8,7 @@ var saved = [];
 var lastLog = 0;
 var found = 0;
 var faded = 0;
-var tileRadius = 23;
+var tileRadius = 28;
 
 function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
@@ -47,20 +45,8 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  // Brightness/volume slider stack is tall (probe: 68x151 module
-  // container > CCUIContinuousSliderView > _CCUIBaseSliderContentView
-  // x4 > fill UIView). 1.6.0 gave it m/2 = pill 34, so it ignored the
-  // corner radius slider. Tall views now take tileRadius, capped at
-  // half width (34 on the 68pt slider). Every painted layer in the
-  // stack gets the same radius + mask, so the white fill (radius 0,
-  // flat top) is clipped by its container to the exact same bottom
-  // corners: no black leftover, no oval top. Wide DND/Focus (151x68)
-  // and circles (68x68) keep m/2; square tiles keep tileRadius.
-  var r;
-  if (size[1] > size[0] * 1.5) r = Math.min(tileRadius, size[0] / 2);
-  else r = m <= 80 ? m / 2 : tileRadius;
+  var r = m <= 80 ? m / 2 : tileRadius;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
-  try { v.layer().setMaskedCorners_(15); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
 }
@@ -134,16 +120,9 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // MTMaterialView is full 151 tall offset -y. clearRadius set
     // clip/mask false every apply, so the white material rendered
     // full-pill no matter the fill frame: fill looked stuck white.
-    // Device photo 1.6.1 radius 23: fill kept native pill mask
-    // (r=34), so its bottom curve pulled away from the r=23
-    // container corners, leaving black corners (kepotong).
-    // Container clip cannot add fill back. Fix: fill layer radius
-    // = same tileRadius (cap half width), maskedCorners bottom
-    // only (MinXMaxY|MaxXMaxY = 4|8 = 12), top stays flat.
+    // Keep native clip/mask, radius 0 only (flat top).
     if (parentName === "_CCUIBaseSliderContentView" && size[0] >= 60) {
-      var fr = Math.min(tileRadius, size[0] / 2);
-      try { v.layer().setCornerRadius_(fr); } catch (e) {}
-      try { v.layer().setMaskedCorners_(12); } catch (e) {}
+      try { v.layer().setCornerRadius_(0); } catch (e) {}
       try { v.layer().setMasksToBounds_(true); } catch (e) {}
       try { v.setClipsToBounds_(true); } catch (e) {}
     }
@@ -217,7 +196,7 @@ function apply() {
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
   tileRadius = Number(pref("cornerRadius"));
-  if (isNaN(tileRadius)) tileRadius = 23;
+  if (isNaN(tileRadius)) tileRadius = 28;
   tileRadius = Math.max(0, Math.min(60, tileRadius));
   var op = pct / 100;
   var bg = dark(op);
@@ -327,4 +306,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.2 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.0 loaded", device.model, "iOS", device.system);
