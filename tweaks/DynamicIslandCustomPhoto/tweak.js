@@ -1,4 +1,4 @@
-// Dynamic Island Custom Photo 1.0.0 by Adnan (adnan120hz).
+// Dynamic Island Custom Photo 1.1.0 by Adnan (adnan120hz).
 // Original code. Learned from LSNguyen's repo:
 // root SBSystemApertureContainerView, hide the MagiciansCurtain black layer,
 // insert a new host view inside the container, re-apply on layout.
@@ -77,18 +77,35 @@ var PATHS=[
   "/var/mobile/dynamic-island.jpg",
   "/var/mobile/dynamic-island.png"
 ];
-var lastPath="";
+var lastPath="", cachedSource="", cachedImage=null;
 function photoImage(){
+  var src="";try{src=String(pref("photoSource")||"").replace(/^\s+|\s+$/g,"");}catch(e){}
+  if(src){
+    if(src===cachedSource&&cachedImage)return cachedImage;
+    try{
+      var img=null;
+      if(src.indexOf("http://")===0||src.indexOf("https://")===0){
+        var url=cls("NSURL").URLWithString_(src);
+        var data=cls("NSData").dataWithContentsOfURL_(url);
+        if(data)img=cls("UIImage").imageWithData_(data);
+      }else{
+        img=cls("UIImage").imageWithContentsOfFile_(src);
+      }
+      if(img){cachedSource=src;cachedImage=img;
+        log("CustomPhotoDI imported "+src);return img;}
+      log("CustomPhotoDI import failed "+src);
+    }catch(e){log("CustomPhotoDI import: "+e);}
+  }
   for(var i=0;i<PATHS.length;i++){
     try{
-      var img=cls("UIImage").imageWithContentsOfFile_(PATHS[i]);
-      if(img){if(lastPath!==PATHS[i]){lastPath=PATHS[i];
-        log("CustomPhotoDI loaded "+PATHS[i]);}return img;}
+      var img2=cls("UIImage").imageWithContentsOfFile_(PATHS[i]);
+      if(img2){if(lastPath!==PATHS[i]){lastPath=PATHS[i];
+        log("CustomPhotoDI loaded "+PATHS[i]);}return img2;}
     }catch(e){}
   }
   try{
-    var data=cls("NSData").alloc().initWithBase64EncodedString_options_(PHOTO_B64,0);
-    return cls("UIImage").imageWithData_(data);
+    var data2=cls("NSData").alloc().initWithBase64EncodedString_options_(PHOTO_B64,0);
+    return cls("UIImage").imageWithData_(data2);
   }catch(e){log("CustomPhotoDI photo: "+e);return null;}
 }
 var IMG=null;

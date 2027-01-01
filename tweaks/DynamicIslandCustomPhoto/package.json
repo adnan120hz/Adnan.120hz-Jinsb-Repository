@@ -1,10 +1,16 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Import your own photo from Files: save it as dynamic-island.jpg in Documents, then respring before Inject. Wide 16:9 photo recommended, faces near the top. Learned from LSNguyen's repo.",
+ "description": "Import your own photo: open Settings and paste an image URL or file path, then respring before Inject. Wide 16:9 photo recommended, faces near the top. Learned from LSNguyen's repo.",
  "icon": "icons/dynamic-island-custom-photo.png",
  "id": "com.adnan120hz.dynamicislandcustomphoto",
  "name": "Dynamic Island Custom Photo",
  "prefs": [
+  {
+   "default": "",
+   "key": "photoSource",
+   "kind": "text",
+   "title": "Import Photo \u2014 paste image URL or file path"
+  },
   {
    "default": 100,
    "key": "photoOpacity",
@@ -17,9 +23,9 @@
   {
    "key": "note",
    "kind": "note",
-   "title": "Save your photo as dynamic-island.jpg in Documents (Files), then respring before Inject. Wide 16:9 recommended."
+   "title": "Paste a direct image link (ends .jpg/.png) above, then respring before Inject. Wide 16:9 recommended."
   }
  ],
  "section": "Dynamic Island",
- "version": "1.0.0"
+ "version": "1.1.0"
 }

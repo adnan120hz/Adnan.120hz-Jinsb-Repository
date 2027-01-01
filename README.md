@@ -48,9 +48,9 @@ Learned from LSNguyen's repo.
 Black Dynamic Island, always on. Respring before Inject.
 Learned from LSNguyen's repo.
 
-### Dynamic Island Custom Photo — 1.0.0
+### Dynamic Island Custom Photo — 1.1.0
 
-Import your own photo from Files: save it as `dynamic-island.jpg` in Documents, then respring before Inject. Wide 16:9 photo recommended, faces near the top.
+Import your own photo: open Settings and paste an image URL or file path, then respring before Inject. Wide 16:9 photo recommended, faces near the top.
 Learned from LSNguyen's repo.
 
 ## Add this source in jinsb
