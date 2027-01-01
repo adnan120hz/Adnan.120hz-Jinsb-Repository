@@ -1,4 +1,4 @@
-// CC Blur Restore 1.7.8 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.7.9 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
@@ -17,7 +17,7 @@ function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
 }
 function dark(a) {
-  // 1.7.8 frosted glass: milky white tint instead of near-black
+  // 1.7.9 frosted glass: milky white tint instead of near-black
   // transparent paint, same alpha/geometry/render paths as 1.6.5.
   try { return cls("UIColor").colorWithWhite_alpha_(0.12, a); }
   catch (e) { return null; }
@@ -188,11 +188,12 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
         // Active Wi-Fi/Low Power/etc: keep original colour at full
         // alpha, do not fade toward black. Undo earlier fade.
         if (a > 0 && a < 0.99) { try { v.setAlpha_(1); } catch (e) {} }
-      } else if (a > 0.99) {
+      } else {
+        // Frosted glow inside the circle: milky tint instead of
+        // plain transparent fade (shadow glow was clipped).
         remember(v);
-        try { v.setAlpha_(op); faded++; } catch (e) {}
-      } else if (a > 0 && savedEntry(v)) {
-        try { v.setAlpha_(op); } catch (e) {}
+        try { v.setAlpha_(1); } catch (e) {}
+        try { v.setBackgroundColor_(cls("UIColor").colorWithWhite_alpha_(0.55, 0.28)); faded++; } catch (e) {}
       }
       sliderGlow(v);
     } else if (!inSession) {
@@ -410,4 +411,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.7.8 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.7.9 loaded", device.model, "iOS", device.system);
