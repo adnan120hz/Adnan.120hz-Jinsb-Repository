@@ -25,11 +25,12 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 
 - **Frosted intensity** slider (default 40%)
 
-### Folder Frosted Blur — 1.0.0
+### iOS 26 Battery — 1.0.0
 
-Frosted dark translucent folder background instead of white solid. Icons are untouched.
+iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and charging / Low Power / low battery colours. Inspired by Battery26 by LSNguyen — original code, no code copied.
 
-- **Frosted intensity** slider (default 40%)
+- **Show % inside battery** switch
+- **Icon colour**: Auto / White / Black
 
 ## Add this source in jinsb
 
@@ -46,7 +47,7 @@ Do not use these tweaks together with overlapping SpringBoard tweaks such as **C
 
 ## Credits
 
-Original code by Adnan. Inspired by LSNguyen's idea for fixing the white Control Center — no code copied. jinsb itself is by 34306; this repository is not affiliated with it.
+Original code by Adnan. Inspired by LSNguyen's idea for fixing the white Control Center and Battery26 — no code copied. jinsb itself is by 34306; this repository is not affiliated with it.
 
 ## License
 

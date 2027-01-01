@@ -38,13 +38,13 @@
   },
   {
    "author": "Adnan (adnan120hz)",
-   "description": "Frosted dark translucent folder background after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.folderfrosted-1.0.0.json",
-   "icon": "icons/folder-frosted-blur.png",
-   "id": "com.adnan120hz.folderfrosted",
-   "name": "Folder Frosted Blur",
-   "section": "Folder",
-   "sha256": "2e5237e61da8180fe79422d319f8efe76bebb88b2dafb19755bcbc03cb18b78d",
+   "description": "iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, charging / Low Power / low battery colours. Inspired by Battery26 by LSNguyen.",
+   "file": "packages/com.adnan120hz.ios26battery-1.0.0.json",
+   "icon": "icons/ios26-battery.png",
+   "id": "com.adnan120hz.ios26battery",
+   "name": "iOS 26 Battery",
+   "section": "Status Bar",
+   "sha256": "a08dfe2103cfadf46bd862c8ea2552d4ec7ce39941f3c68ef1fa516e464feb35",
    "version": "1.0.0"
   }
  ]
