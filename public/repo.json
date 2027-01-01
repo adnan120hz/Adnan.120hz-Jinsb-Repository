@@ -17,13 +17,13 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted glass iOS 18 style dockbar and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.dockfrosted-1.0.15.json",
+   "file": "packages/com.adnan120hz.dockfrosted-1.0.16.json",
    "icon": "icons/dock-frosted-blur.png",
    "id": "com.adnan120hz.dockfrosted",
    "name": "Dockbar iOS 18 UI",
    "section": "2. Dock",
-   "sha256": "a09a26adf05fbc96f0c9fbeadcffdcc6efe4a9f22f3824c2064f9053ff9b914f",
-   "version": "1.0.15"
+   "sha256": "380c598408a66f7cef87baf852dbe7522b590718ac942e70f3fd07940b7e2d0e",
+   "version": "1.0.16"
   },
   {
    "author": "Adnan (adnan120hz)",

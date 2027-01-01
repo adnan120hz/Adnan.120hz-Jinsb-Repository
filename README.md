@@ -13,11 +13,11 @@ Dark translucent Control Center tiles instead of solid white, with the real blur
 - **Dark glass opacity** slider
 - **Tile corner radius** slider, so the tiles and the brightness/volume sliders follow your chosen corner
 
-### Dockbar iOS 18 UI — 1.0.15
+### Dockbar iOS 18 UI — 1.0.16
 
 Frosted dark translucent Dock and Home Screen search pill instead of white solid. Icons are untouched.
 
-- **Frosted intensity** slider (default 25%)
+- **Frosted intensity** slider (default 15%)
 
 ### App Library iOS 18 UI — 1.0.7
 
