@@ -14,7 +14,7 @@
    "title": "Dark glass opacity %"
   },
   {
-   "default": 28,
+   "default": 23,
    "key": "cornerRadius",
    "kind": "slider",
    "max": 60,
@@ -33,9 +33,9 @@
   },
   {
    "kind": "note",
-   "title": "Tile corner radius 28 = original tile look. Brightness/volume follow the same radius (max 34). Dark glass: start at 25, then 12, then 0. Turning the tweak off restores the original alpha."
+   "title": "Tile corner radius default 23. Brightness/volume follow the same radius (max 34). Dark glass: start at 25, then 12, then 0. Turning the tweak off restores the original alpha."
   }
  ],
  "section": "Control Center",
- "version": "1.6.1"
+ "version": "1.6.2"
 }

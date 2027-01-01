@@ -1,5 +1,6 @@
-// CC Blur Restore 1.6.1 by Adnan (adnan120hz) - GPL-3.0, original code.
-// 1.6.1 = 1.6.0 + brightness/volume sliders follow the corner radius.
+// CC Blur Restore 1.6.2 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.6.2 = 1.6.1 + slider white fill bottom corners follow radius;
+// default tile corner radius 23.
 // 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
@@ -9,7 +10,7 @@ var saved = [];
 var lastLog = 0;
 var found = 0;
 var faded = 0;
-var tileRadius = 28;
+var tileRadius = 23;
 
 function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
@@ -59,6 +60,7 @@ function roundCorners(v, size) {
   if (size[1] > size[0] * 1.5) r = Math.min(tileRadius, size[0] / 2);
   else r = m <= 80 ? m / 2 : tileRadius;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
+  try { v.layer().setMaskedCorners_(15); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
 }
@@ -132,10 +134,16 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // MTMaterialView is full 151 tall offset -y. clearRadius set
     // clip/mask false every apply, so the white material rendered
     // full-pill no matter the fill frame: fill looked stuck white.
-    // Keep native clip/mask, radius 0 only (flat top). Bottom
-    // corners come from the container mask (tileRadius, 1.6.1).
+    // Device photo 1.6.1 radius 23: fill kept native pill mask
+    // (r=34), so its bottom curve pulled away from the r=23
+    // container corners, leaving black corners (kepotong).
+    // Container clip cannot add fill back. Fix: fill layer radius
+    // = same tileRadius (cap half width), maskedCorners bottom
+    // only (MinXMaxY|MaxXMaxY = 4|8 = 12), top stays flat.
     if (parentName === "_CCUIBaseSliderContentView" && size[0] >= 60) {
-      try { v.layer().setCornerRadius_(0); } catch (e) {}
+      var fr = Math.min(tileRadius, size[0] / 2);
+      try { v.layer().setCornerRadius_(fr); } catch (e) {}
+      try { v.layer().setMaskedCorners_(12); } catch (e) {}
       try { v.layer().setMasksToBounds_(true); } catch (e) {}
       try { v.setClipsToBounds_(true); } catch (e) {}
     }
@@ -209,7 +217,7 @@ function apply() {
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
   tileRadius = Number(pref("cornerRadius"));
-  if (isNaN(tileRadius)) tileRadius = 28;
+  if (isNaN(tileRadius)) tileRadius = 23;
   tileRadius = Math.max(0, Math.min(60, tileRadius));
   var op = pct / 100;
   var bg = dark(op);
@@ -319,4 +327,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.1 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.2 loaded", device.model, "iOS", device.system);
