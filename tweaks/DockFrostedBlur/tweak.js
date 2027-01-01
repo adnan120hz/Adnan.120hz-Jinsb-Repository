@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.16 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.17 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -33,6 +33,10 @@
 // vs 0.217) and tint color white 0.12 -> 0.25 via dockTint().
 // Blur alpha 1 (1.0.13 frost) kept; default 25 -> 15. Search
 // pill unchanged: still dark() white 0.12 at pct/100.
+// 1.0.17: Adnan 23:12 WIB reduce black by exactly 30%.
+// Dock tint alpha pct/600 -> pct/600*0.7 (saved 65: 0.108 ->
+// 0.0758; default 15: 0.025 -> 0.0175). Tint color white 0.25,
+// default 15, blur alpha 1 frost, slider, search pill unchanged.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
@@ -94,8 +98,8 @@ function ensureBlur(host){
       cv.addSubview_(tint);}catch(err){log("dock blur: tint "+err);tint=null;}
   }
   e.tint=tint;
-  if(tint){try{tint.setFrame_([0,0,sz[0],sz[1]]);tint.setBackgroundColor_(dockTint(pct/600));tint.setAlpha_(1);tint.setHidden_(false);}catch(err){}}
-  else{try{host.setBackgroundColor_(dockTint(pct/600));}catch(err){}}
+  if(tint){try{tint.setFrame_([0,0,sz[0],sz[1]]);tint.setBackgroundColor_(dockTint(pct/600*0.7));tint.setAlpha_(1);tint.setHidden_(false);}catch(err){}}
+  else{try{host.setBackgroundColor_(dockTint(pct/600*0.7));}catch(err){}}
   return blur;
 }
 function applyDock(){
@@ -127,7 +131,7 @@ function applyDock(){
     var zi=-1,zc=0,subs=null;try{subs=host.v.subviews();}catch(e){}
     if(subs){zc=subs.length;for(var z=0;z<subs.length;z++)if(subs[z]===blur)zi=z;}
     var names=[];for(var d=0;d<cands.length;d++)names.push(cands[d].n+"@"+cands[d].depth+" "+Math.round(cands[d].w)+"x"+Math.round(cands[d].h));
-    var state="host="+host.n+" "+Math.round(host.w)+"x"+Math.round(host.h)+" blurZ="+zi+"/"+zc+" tintAlpha="+(pctVal()/600)+" cands=["+names.join(",")+"]";
+    var state="host="+host.n+" "+Math.round(host.w)+"x"+Math.round(host.h)+" blurZ="+zi+"/"+zc+" tintAlpha="+(pctVal()/600*0.7)+" cands=["+names.join(",")+"]";
     if(state!==lastState){lastState=state;log("dock blur: "+state);}
   }
 }
@@ -188,4 +192,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dockbar iOS 18 UI 1.0.16 loaded");
+log("Dockbar iOS 18 UI 1.0.17 loaded");
