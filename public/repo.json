@@ -57,6 +57,17 @@
    "section": "Dynamic Island",
    "sha256": "5a38c40f1a8b43ebbe2987440a90e867b90721010957751e70e6a943b8ba5871",
    "version": "1.0.1"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Doraemon, Nobita and Shizuka photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislanddoraemon-1.0.0.json",
+   "icon": "icons/dynamic-island-doraemon.png",
+   "id": "com.adnan120hz.dynamicislanddoraemon",
+   "name": "Dynamic Island Doraemon",
+   "section": "Dynamic Island",
+   "sha256": "fb703a23e976ad1d2c257f98ba2489577549b1d30704faa3d0a0d211f461d74d",
+   "version": "1.0.0"
   }
  ]
 }

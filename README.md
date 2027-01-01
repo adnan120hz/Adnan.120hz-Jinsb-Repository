@@ -38,6 +38,11 @@ Naruto photo inside the Dynamic Island, always on. Respring before Inject.
 Photo credit: https://share.google/lBSzq1CBAxlK7s8Hn
 Learned from LSNguyen's repo.
 
+### Dynamic Island Doraemon — 1.0.0
+
+Doraemon, Nobita and Shizuka photo inside the Dynamic Island, always on. Respring before Inject.
+Learned from LSNguyen's repo.
+
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.
