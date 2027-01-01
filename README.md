@@ -52,6 +52,10 @@ Learned from LSNguyen's repo.
 
 One Piece photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
 
+### Dynamic Island Pokemon — 1.0.0
+
+Pokemon photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+
 ### Dynamic Island Custom Photo — 1.1.1
 
 Paste an image URL or file path in Settings, then respring before Inject. jinsb has no photo picker, so send your photo to Adnan for a ready-made tweak. Wide 16:9 recommended.
