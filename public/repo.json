@@ -17,24 +17,24 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted dark translucent dock and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.dockfrosted-1.0.8.json",
+   "file": "packages/com.adnan120hz.dockfrosted-1.0.9.json",
    "icon": "icons/dock-frosted-blur.png",
    "id": "com.adnan120hz.dockfrosted",
    "name": "Dock Frosted Blur",
    "section": "2. Dock",
-   "sha256": "fcee55e314efa8af5b53bd83047c4c62aa64b8e892913ea8f2d177de0acad0cb",
-   "version": "1.0.8"
+   "sha256": "e25645c8e813a1eeaac25b23a8458ffb993bf3ebcb16aaf4e4dc4f86d7afff13",
+   "version": "1.0.9"
   },
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted dark translucent App Library search bar and category cards after Solarium is disabled, instead of white solid. Icons untouched.",
-   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.5.json",
+   "file": "packages/com.adnan120hz.applibraryfrosted-1.0.6.json",
    "icon": "icons/app-library-frosted-blur.png",
    "id": "com.adnan120hz.applibraryfrosted",
    "name": "App Library Frosted Blur",
    "section": "3. App Library",
-   "sha256": "cea0a6e81cc1d7d39080988528cb728842914d4ad5be06b627edc022d0b50480",
-   "version": "1.0.5"
+   "sha256": "be40a6c535df762d9db3eb31a3709445294c116e931c1b629d1e4b499de6b943",
+   "version": "1.0.6"
   },
   {
    "author": "Adnan (adnan120hz)",

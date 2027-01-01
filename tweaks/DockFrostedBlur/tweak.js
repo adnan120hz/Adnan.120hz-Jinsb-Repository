@@ -1,10 +1,10 @@
-// Dock Frosted Blur 1.0.8 by Adnan (adnan120hz). All Rights Reserved.
+// Dock Frosted Blur 1.0.9 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Candidate roots from SpringBoard headers (SBDockView); NOT yet device
 // proven on iOS 27 - log prints roots/faded, Dock Probe dumps the tree.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0;
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
-function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}
+function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
 function size(v){try{var p=String(v.frame()).split(",");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}
 function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;
   var a=1,b=null;try{a=Number(v.alpha());}catch(e){}try{b=v.backgroundColor();}catch(e){}
