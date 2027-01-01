@@ -178,6 +178,17 @@
    "section": "Dynamic Island",
    "sha256": "6e44ec40a20021fa596b18931c7d4c8a462050f42b098e88e02e87db0e6096ac",
    "version": "1.0.1"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Log only, changes nothing. Dumps notification view layers to find why blur is gone after Solarium off. Enable, lock phone with a notification visible, wait 2s, send jinsb log, disable after.",
+   "file": "packages/com.adnan120hz.notificationprobe-1.0.0.json",
+   "icon": "icons/notification-probe.png",
+   "id": "com.adnan120hz.notificationprobe",
+   "name": "Notification Probe (log only)",
+   "section": "Notifications",
+   "sha256": "fe761f88bed2e76d8a1b5760818dfbacc38116043a4c603e887d3ef84f1fbb81",
+   "version": "1.0.0"
   }
  ]
 }

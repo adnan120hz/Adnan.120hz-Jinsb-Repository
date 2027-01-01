@@ -1,0 +1,17 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Log only, changes nothing. Dumps notification view layers to find why blur is gone after Solarium off. Enable, lock phone with a notification visible, wait 2s, send jinsb log, disable after.",
+ "icon": "icons/notification-probe.png",
+ "id": "com.adnan120hz.notificationprobe",
+ "name": "Notification Probe (log only)",
+ "prefs": [
+  {
+   "key": "note",
+   "kind": "note",
+   "title": "Enable, lock phone with a notification visible, wait 2s, unlock, send jinsb log, disable after."
+  }
+ ],
+ "script": "// Notification Probe 1.0.0 - log only, changes nothing.\n// Solarium off makes lock-screen notifications solid black with no\n// blur (device screenshot 2027-01-01). This probe dumps the view\n// subtree of notification platter classes so the exact background\n// layer can be identified before any fix is written.\n// Enable, lock the phone with a notification visible, wait 2s,\n// unlock, send jinsb log, disable after.\nfunction cname(v){try{return String(v.class()||\"?\");}catch(e){return \"?\";}}\nfunction bg(v){try{var b=v.backgroundColor();return b?String(b):\"nil\";}catch(e){return \"?\";}}\nfunction lbg(v){try{var b=v.layer().backgroundColor();return b?String(b):\"nil\";}catch(e){return \"?\";}}\nfunction describe(v){\n  var s=[];try{s=v.subviews()||[];}catch(e){}\n  var t=\"\";try{var x=v.text();if(x)t=' text=\"'+String(x).substring(0,40)+'\"';}catch(e){}\n  return cname(v)+\" f=\"+v.frame()+\" a=\"+v.alpha()+\" hid=\"+v.isHidden()+\n    \" bg=\"+bg(v)+\" lbg=\"+lbg(v)+\" r=\"+v.layer().cornerRadius()+\n    \" clip=\"+v.clipsToBounds()+\" subs=\"+s.length+t;\n}\nvar printed=0;\nfunction dump(v,d,ind){\n  if(!v||d<0||printed>400)return;\n  try{\n    printed++;log(ind+describe(v));\n    var s=v.subviews()||[];\n    for(var i=0;i<s.length;i++)dump(s[i],d-1,ind+\"  \");\n  }catch(e){log(ind+\"err \"+e);}\n}\nvar CLASSES=[\n  \"NCNotificationShortLookView\",\n  \"NCNotificationLongLookView\",\n  \"NCNotificationListCell\",\n  \"PLPlatterView\",\n  \"NCNotificationViewControllerView\",\n  \"NCNotificationListView\",\n  \"CSNotificationAdjunctListViewController\",\n  \"NCNotificationStructuredListViewController\"\n];\nvar lastSig=\"\";\nfunction scan(){\n  var found=[];\n  for(var c=0;c<CLASSES.length;c++){\n    var list=[];try{list=views(CLASSES[c])||[];}catch(e){}\n    for(var i=0;i<list.length;i++)found.push({cls:CLASSES[c],view:list[i]});\n  }\n  if(!found.length){if(lastSig){log(\"NotifProbe gone\");lastSig=\"\";}return;}\n  var sig=\"\";\n  for(var j=0;j<found.length;j++)sig+=found[j].cls+\"|\"+found[j].view.frame()+\"|\"+bg(found[j].view)+\";;\";\n  if(sig===lastSig)return;\n  lastSig=sig;printed=0;\n  log(\"NotifProbe ===== BEGIN hits=\"+found.length+\" =====\");\n  for(var k=0;k<found.length;k++){\n    log(\"NotifProbe ROOT \"+found[k].cls);\n    dump(found[k].view,8,\"NotifProbe \");\n    var cur=found[k].view;\n    for(var d=0;d<6;d++){\n      try{cur=cur.superview();}catch(e){cur=null;}\n      if(!cur)break;\n      log(\"NotifProbe up\"+(d+1)+\" \"+describe(cur));\n    }\n  }\n  log(\"NotifProbe ===== END printed=\"+printed+\" =====\");\n}\nevery(2,scan);\nafter(0.5,scan);\nlog(\"Notification Probe 1.0.0 loaded; lock phone with notification visible, wait 2s, send log, disable after.\");\n",
+ "section": "Notifications",
+ "version": "1.0.0"
+}
