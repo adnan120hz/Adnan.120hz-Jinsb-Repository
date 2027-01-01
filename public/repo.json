@@ -46,6 +46,17 @@
    "section": "Status Bar",
    "sha256": "6e13781938a7f167d425ed4fc4ea94f34711b8d5ced82dc97820ad6708ba5d1d",
    "version": "1.0.1"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Naruto photo inside the Dynamic Island, always on. Respring before Inject. Photo credit: https://share.google/lBSzq1CBAxlK7s8Hn \u2014 mechanism learned with LSNguyen permission.",
+   "file": "packages/com.adnan120hz.dynamicislandnaruto-1.0.0.json",
+   "icon": "icons/dynamic-island-naruto.png",
+   "id": "com.adnan120hz.dynamicislandnaruto",
+   "name": "Dynamic Island Naruto (Always On Dynamic Island)",
+   "section": "Dynamic Island",
+   "sha256": "903de4de295e751a6f1cf1a8c12966ea970eb7514f770387f4648e38173ba032",
+   "version": "1.0.0"
   }
  ]
 }
