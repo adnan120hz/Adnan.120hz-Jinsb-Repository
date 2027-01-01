@@ -1,4 +1,5 @@
-// CC Blur Restore 1.6.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.6.3 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
 // 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
@@ -45,8 +46,14 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : tileRadius;
+  // Brightness/volume slider stack is tall (68x151): 1.6.0 gave it
+  // m/2 = pill 34, ignoring the corner radius slider. Tall views now
+  // take tileRadius, capped at half width. All else as 1.6.0.
+  var r;
+  if (size[1] > size[0] * 1.5) r = Math.min(tileRadius, size[0] / 2);
+  else r = m <= 80 ? m / 2 : tileRadius;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
+  try { v.layer().setMaskedCorners_(15); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
 }
@@ -120,9 +127,14 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // MTMaterialView is full 151 tall offset -y. clearRadius set
     // clip/mask false every apply, so the white material rendered
     // full-pill no matter the fill frame: fill looked stuck white.
-    // Keep native clip/mask, radius 0 only (flat top).
+    // Keep native clip/mask. Fill bottom corners take the same
+    // tileRadius (cap half width), maskedCorners bottom only
+    // (4|8 = 12), top stays flat: at radius 23 the native pill
+    // fill mask (r=34) left black corners under the fill.
     if (parentName === "_CCUIBaseSliderContentView" && size[0] >= 60) {
-      try { v.layer().setCornerRadius_(0); } catch (e) {}
+      var fr = Math.min(tileRadius, size[0] / 2);
+      try { v.layer().setCornerRadius_(fr); } catch (e) {}
+      try { v.layer().setMaskedCorners_(12); } catch (e) {}
       try { v.layer().setMasksToBounds_(true); } catch (e) {}
       try { v.setClipsToBounds_(true); } catch (e) {}
     }
@@ -306,4 +318,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.0 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.3 loaded", device.model, "iOS", device.system);
