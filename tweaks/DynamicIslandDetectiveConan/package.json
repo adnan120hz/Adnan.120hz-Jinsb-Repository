@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Detective Conan photo inside the Dynamic Island, always on. Respring before Inject.",
+ "description": "Detective Conan photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)",
  "icon": "icons/dynamic-island-detective-conan.png",
  "id": "com.adnan120hz.dynamicislanddetectiveconan",
  "name": "Dynamic Island Detective Conan",
@@ -17,7 +17,7 @@
   {
    "key": "note",
    "kind": "note",
-   "title": "Respring before Inject."
+   "title": "(Make sure to remove this tweak before applying another tweak at the same time.)"
   }
  ],
  "section": "Dynamic Island",

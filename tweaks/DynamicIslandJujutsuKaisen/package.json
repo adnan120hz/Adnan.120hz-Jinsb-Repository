@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Jujutsu Kaisen photo inside the Dynamic Island, always on. Respring before Inject.",
+ "description": "Jujutsu Kaisen photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)",
  "icon": "icons/dynamic-island-jujutsu-kaisen.png",
  "id": "com.adnan120hz.dynamicislandjujutsukaisen",
  "name": "Dynamic Island Jujutsu Kaisen",
@@ -17,7 +17,7 @@
   {
    "key": "note",
    "kind": "note",
-   "title": "Respring before Inject."
+   "title": "(Make sure to remove this tweak before applying another tweak at the same time.)"
   }
  ],
  "section": "Dynamic Island",

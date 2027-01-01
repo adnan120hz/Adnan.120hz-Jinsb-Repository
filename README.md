@@ -28,49 +28,49 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 
 ### Notification Frosted Blur — 1.0.2
 
-Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.
+Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Naruto — 1.0.1
 
-Naruto photo inside the Dynamic Island, always on. Respring before Inject.
+Naruto photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 Photo credit: https://share.google/lBSzq1CBAxlK7s8Hn
 ### Dynamic Island Doraemon — 1.0.0
 
-Doraemon, Nobita and Shizuka photo inside the Dynamic Island, always on. Respring before Inject.
+Doraemon, Nobita and Shizuka photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 ### Always Show Dynamic Island — 1.0.0
 
-Black Dynamic Island, always on. Respring before Inject.
+Black Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 ### Dynamic Island One Piece — 1.0.0
 
-One Piece photo inside the Dynamic Island, always on. Respring before Inject.
+One Piece photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Pokemon — 1.0.0
 
-Pokemon photo inside the Dynamic Island, always on. Respring before Inject.
+Pokemon photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Dragon Ball — 1.0.0
 
-Dragon Ball photo inside the Dynamic Island, always on. Respring before Inject.
+Dragon Ball photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Detective Conan — 1.0.0
 
-Detective Conan photo inside the Dynamic Island, always on. Respring before Inject.
+Detective Conan photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Shinchan — 1.0.0
 
-Shinchan photo inside the Dynamic Island, always on. Respring before Inject.
+Shinchan photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Upin Ipin — 1.0.0
 
-Upin Ipin photo inside the Dynamic Island, always on. Respring before Inject. Photo credit: https://share.google/Z68IYaPVyNIRoVR9j.
+Upin Ipin photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.) Photo credit: https://share.google/Z68IYaPVyNIRoVR9j.
 
 ### Dynamic Island Demon Slayer — 1.0.0
 
-Demon Slayer photo inside the Dynamic Island, always on. Respring before Inject.
+Demon Slayer photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Jujutsu Kaisen — 1.0.0
 
-Jujutsu Kaisen photo inside the Dynamic Island, always on. Respring before Inject.
+Jujutsu Kaisen photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)
 
 ### Dynamic Island Credits — 1.0.1
 

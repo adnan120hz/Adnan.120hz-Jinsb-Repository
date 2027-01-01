@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Shinchan photo inside the Dynamic Island, always on. Respring before Inject.",
+ "description": "Shinchan photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)",
  "icon": "icons/dynamic-island-shinchan.png",
  "id": "com.adnan120hz.dynamicislandshinchan",
  "name": "Dynamic Island Shinchan",
@@ -17,7 +17,7 @@
   {
    "key": "note",
    "kind": "note",
-   "title": "Respring before Inject."
+   "title": "(Make sure to remove this tweak before applying another tweak at the same time.)"
   }
  ],
  "section": "Dynamic Island",
