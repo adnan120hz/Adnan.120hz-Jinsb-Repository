@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Frosted glass Control Center tiles after Solarium is disabled: milky translucent material with a light edge over the real blurred backdrop. Glyphs untouched.",
+ "description": "Frosted glass Control Center tiles after Solarium is disabled: milky translucent material over the real blurred backdrop, no border. Glyphs untouched.",
  "id": "com.adnan120hz.ccblurrestore",
  "name": "CC Blur Restore",
  "prefs": [
@@ -37,5 +37,5 @@
   }
  ],
  "section": "1. Control Center",
- "version": "1.7.0"
+ "version": "1.7.1"
 }
