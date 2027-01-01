@@ -1,6 +1,6 @@
-// iOS 26 Battery 1.0.0 by Adnan (adnan120hz). All Rights Reserved.
-// Original code. Inspired by Battery26 by LSNguyen -- credit stays, no code
-// copied (that repo has no license).
+// iOS 26 Battery 1.0.0 -- Battery26 by LSNguyen.
+// Ported for this repository with LSNguyen credit kept; original code,
+// no code copied (that repo has no license).
 // iOS 27 status bar battery is flat; the classic _UIBatteryView frame/pin
 // are driven by body/pin alpha + percentage properties. Restore those so
 // the iOS 26 style frame, cap, level and % inside come back. Charging /

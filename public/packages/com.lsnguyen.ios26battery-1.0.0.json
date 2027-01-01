@@ -1,0 +1,33 @@
+{
+ "author": "LSNguyen",
+ "description": "iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, charging / Low Power / low battery colours. Inspired by Battery26 by LSNguyen.",
+ "icon": "icons/ios26-battery.png",
+ "id": "com.lsnguyen.ios26battery",
+ "name": "iOS 26 Battery",
+ "prefs": [
+  {
+   "default": true,
+   "key": "showPercent",
+   "kind": "switch",
+   "title": "Show % inside battery"
+  },
+  {
+   "default": "Auto",
+   "key": "colorMode",
+   "kind": "choice",
+   "options": [
+    "Auto",
+    "White",
+    "Black"
+   ],
+   "title": "Icon colour"
+  },
+  {
+   "kind": "note",
+   "title": "Battery26 by LSNguyen."
+  }
+ ],
+ "script": "// iOS 26 Battery 1.0.0 -- Battery26 by LSNguyen.\n// Ported for this repository with LSNguyen credit kept; original code,\n// no code copied (that repo has no license).\n// iOS 27 status bar battery is flat; the classic _UIBatteryView frame/pin\n// are driven by body/pin alpha + percentage properties. Restore those so\n// the iOS 26 style frame, cap, level and % inside come back. Charging /\n// Low Power / low battery colours stay system-driven in Auto mode.\n// First battery view seen is dumped to the log once (class, frame, charge,\n// charging, saver, alphas) so the mechanism is verified from device log.\nvar enabled=true, lastLog=0, found=0, dumped=false, guard=false;\nfunction cname(v){try{return String(v.class()||\"\");}catch(e){return \"\";}}\nfunction get(v,sel){try{return v[sel]();}catch(e){return \"?\";}}\nfunction color(name){\n  try{\n    if(name===\"White\")return cls(\"UIColor\").whiteColor();\n    if(name===\"Black\")return cls(\"UIColor\").blackColor();\n  }catch(e){}\n  return null;\n}\nfunction dumpOnce(v){\n  if(dumped)return;\n  dumped=true;\n  log(\"===== BEGIN BATTERY =====\");\n  log(cname(v)+\" f=\"+v.frame());\n  log(\"chargePercent=\"+get(v,\"chargePercent\")+\" chargingState=\"+get(v,\"chargingState\")+\n      \" saverModeActive=\"+get(v,\"saverModeActive\")+\" lowBattery=\"+get(v,\"lowBattery\"));\n  log(\"showsPercentage=\"+get(v,\"showsPercentage\")+\" bodyColorAlpha=\"+get(v,\"bodyColorAlpha\")+\n      \" pinColorAlpha=\"+get(v,\"pinColorAlpha\"));\n  log(\"bodyColor=\"+get(v,\"bodyColor\")+\" pinColor=\"+get(v,\"pinColor\")+\" fillColor=\"+get(v,\"fillColor\"));\n  var subs=null;try{subs=v.subviews();}catch(e){}\n  if(subs)for(var i=0;i<subs.length&&i<20;i++){\n    var s=subs[i];\n    log(\"  \"+cname(s)+\" f=\"+s.frame()+\" bg=\"+get(s,\"backgroundColor\"));\n  }\n  log(\"===== END BATTERY =====\");\n}\nfunction applyOne(v){\n  if(!v)return;\n  dumpOnce(v);\n  var show=true;\n  try{show=pref(\"showPercent\")!==false;}catch(e){}\n  var mode=\"Auto\";\n  try{mode=String(pref(\"colorMode\")||\"Auto\");}catch(e){}\n  try{v.setShowsPercentage_(show);}catch(e){}\n  try{v.setBodyColorAlpha_(1);}catch(e){}\n  try{v.setPinColorAlpha_(1);}catch(e){}\n  try{v.setShowsInlineChargingIndicator_(true);}catch(e){}\n  var c=color(mode);\n  if(c){\n    try{v.setBodyColor_(c);}catch(e){}\n    try{v.setPinColor_(c);}catch(e){}\n    try{v.setFillColor_(c);}catch(e){}\n  }\n  try{v.setNeedsDisplay();}catch(e){}\n  found++;\n}\nfunction apply(){\n  if(!enabled||guard)return;\n  guard=true;found=0;\n  var list=null;try{list=views(\"_UIBatteryView\");}catch(e){}\n  if(list)for(var i=0;i<list.length;i++)applyOne(list[i]);\n  guard=false;\n  var now=Date.now();\n  if(now-lastLog>5000){lastLog=now;log(\"IOS26Battery found=\"+found);}\n}\nonSwitch(function(on){enabled=on;if(on)apply();});\ntry{onPrefs(function(){apply();});}catch(e){}\ntry{hook(\"_UIBatteryView\",\"didMoveToWindow\",function(self,orig){\n  orig();if(enabled)applyOne(self);\n});}catch(e){log(\"Battery didMove hook: \"+e);}\ntry{hook(\"_UIBatteryView\",\"layoutSubviews\",function(self,orig){\n  orig();if(enabled&&!guard){guard=true;applyOne(self);guard=false;}\n});}catch(e){log(\"Battery layout hook: \"+e);}\ntry{hook(\"_UIBatteryView\",\"setChargePercent:\",function(self,orig,p){\n  orig(p);if(enabled&&!guard){guard=true;applyOne(self);guard=false;}\n});}catch(e){log(\"Battery charge hook: \"+e);}\nafter(0.1,apply);every(2,apply);\nlog(\"iOS 26 Battery 1.0.0 loaded\");\n",
+ "section": "Status Bar",
+ "version": "1.0.0"
+}
