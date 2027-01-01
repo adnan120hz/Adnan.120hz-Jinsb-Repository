@@ -6,7 +6,7 @@ TikTok [@adnan.120hz](https://www.tiktok.com/@adnan.120hz) · GitHub [adnan120hz
 
 ## Tweaks
 
-### iOS 18 Control Center — 1.7.12
+### iOS 18 Control Center — 1.7.11
 
 Dark translucent Control Center tiles instead of solid white, with the real blurred backdrop showing through. Glyphs and content are untouched.
 

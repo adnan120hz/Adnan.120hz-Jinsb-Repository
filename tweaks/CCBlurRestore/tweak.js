@@ -1,6 +1,4 @@
-// CC Blur Restore 1.7.12 by Adnan (adnan120hz) - GPL-3.0, original code.
-// 1.7.12 = 1.7.11 + slider material radius re-applied in its own
-// layout (drag rounded->square glitch fix). Look unchanged.
+// CC Blur Restore 1.7.11 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
@@ -405,48 +403,6 @@ for (var sh = 0; sh < SLIDER_HOOK_CLASSES.length; sh++) {
   })(SLIDER_HOOK_CLASSES[sh]);
 }
 
-// Drag glitch (1.7.12): 1.7.11 approved, but dragging brightness/
-// volume briefly showed rounded (native pill r=34), then square/
-// fitted again a moment later. The 1.6.5 hook runs on the slider
-// parents; UIKit lays out parents before children, so the fill
-// MTMaterialView's own layout pass runs after that hook and resets
-// its cornerRadius to native pill. Nothing corrected it until the
-// every(1) apply timer -- exactly the rounded-then-fitted delay.
-// Fix: re-apply the same radius after the material's own
-// layoutSubviews, guarded to materials inside a slider ancestor
-// (superview chain, max 5) with width >= 60, same values as walk().
-// Materials elsewhere (music, notifications) are untouched.
-var lastMaterialLog = 0;
-function inSliderAncestor(v) {
-  var cur = v;
-  for (var i = 0; i < 5; i++) {
-    try { cur = cur.superview(); } catch (e) { return false; }
-    if (!cur) return false;
-    var n = cname(cur);
-    if (n === "CCUIContinuousSliderView" ||
-        n === "_CCUIBaseSliderContentView") return true;
-  }
-  return false;
-}
-try {
-  hook("MTMaterialView", "layoutSubviews", function (self, orig) {
-    orig();
-    if (!enabled || inSliderLayoutHook) return;
-    var size = frameSize(self);
-    if (size[0] < 60 || !inSliderAncestor(self)) return;
-    var mr = Math.min(tileRadius, size[0] / 2);
-    try { self.layer().setCornerRadius_(mr); } catch (e) {}
-    try { self.layer().setMaskedCorners_(15); } catch (e) {}
-    try { self.layer().setMasksToBounds_(true); } catch (e) {}
-    try { self.setClipsToBounds_(true); } catch (e) {}
-    var now = Date.now();
-    if (now - lastMaterialLog > 5000) {
-      lastMaterialLog = now;
-      log("CCBlur slider material layout r=" + mr + " w=" + size[0]);
-    }
-  });
-} catch (e) { log("CCBlur material layout hook skip " + e); }
-
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -455,4 +411,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.7.12 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.7.11 loaded", device.model, "iOS", device.system);
