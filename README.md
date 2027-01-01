@@ -32,10 +32,6 @@ iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and chargi
 - **Show % inside battery** switch
 - **Icon colour**: Auto / White / Black
 
-### Always Show Dynamic Island — 1.0.0
-
-Keep the Dynamic Island pill always visible, even when idle. For Dynamic Island enabled via MobileGestalt (e.g. iPhone 14). Original code.
-
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.

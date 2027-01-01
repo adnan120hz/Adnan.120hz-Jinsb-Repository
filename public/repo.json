@@ -46,17 +46,6 @@
    "section": "Status Bar",
    "sha256": "6e13781938a7f167d425ed4fc4ea94f34711b8d5ced82dc97820ad6708ba5d1d",
    "version": "1.0.1"
-  },
-  {
-   "author": "Adnan (adnan120hz)",
-   "description": "Keep the Dynamic Island pill always visible, even when idle. For Dynamic Island enabled via MobileGestalt. Original code.",
-   "file": "packages/com.adnan120hz.alwaysshowdynamicisland-1.0.0.json",
-   "icon": "icons/always-show-dynamic-island.png",
-   "id": "com.adnan120hz.alwaysshowdynamicisland",
-   "name": "Always Show Dynamic Island",
-   "section": "Dynamic Island",
-   "sha256": "0fe7526d7158037da2a94bd9497964f9759ec84031d274ddc131a29af435626d",
-   "version": "1.0.0"
   }
  ]
 }
