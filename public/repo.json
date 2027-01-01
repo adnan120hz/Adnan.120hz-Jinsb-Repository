@@ -46,6 +46,17 @@
    "section": "Status Bar",
    "sha256": "6e13781938a7f167d425ed4fc4ea94f34711b8d5ced82dc97820ad6708ba5d1d",
    "version": "1.0.1"
+  },
+  {
+   "author": "DAN9 (original) \u00b7 LSNguyen (jinsb port)",
+   "description": "Liquid Glass for Dynamic Island, based on the original by DAN9. Respring before Inject, turn off ShimaStyle. Ported by LSNguyen, shared with permission.",
+   "file": "packages/com.lsnguyen.liquidisland-12.1.0.json",
+   "icon": "icons/liquid-island.png",
+   "id": "com.lsnguyen.liquidisland",
+   "name": "LiquidIsland",
+   "section": "Status Bar",
+   "sha256": "4e4d4165d957d074aa7e501f18adfaa8aec79ae7874dcc367417f3fc2e5e1ef5",
+   "version": "12.1.0"
   }
  ]
 }

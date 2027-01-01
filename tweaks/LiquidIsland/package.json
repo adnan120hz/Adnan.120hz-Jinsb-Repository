@@ -1,0 +1,69 @@
+{
+ "author": "DAN9 (original) \u00b7 LSNguyen (jinsb port)",
+ "description": "Liquid Glass for Dynamic Island, based on the original by DAN9. Respring before Inject, turn off ShimaStyle. Ported by LSNguyen, shared with permission.",
+ "icon": "icons/liquid-island.png",
+ "id": "com.lsnguyen.liquidisland",
+ "name": "LiquidIsland",
+ "prefs": [
+  {
+   "default": true,
+   "key": "Enabled",
+   "kind": "switch",
+   "title": "Enable Liquid Island"
+  },
+  {
+   "default": 98,
+   "key": "TransparencyPercent",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "step": 1,
+   "title": "Transparency % (0 darkest \u2022 100 most transparent)"
+  },
+  {
+   "default": 0.03,
+   "key": "GradientIdle",
+   "kind": "slider",
+   "max": 1,
+   "min": 0,
+   "step": 0.01,
+   "title": "Black Gradient Height \u2022 Idle State"
+  },
+  {
+   "default": 0.08,
+   "key": "GradientCompact",
+   "kind": "slider",
+   "max": 1,
+   "min": 0,
+   "step": 0.01,
+   "title": "Black Gradient Height \u2022 Compact State"
+  },
+  {
+   "default": 0.06,
+   "key": "GradientExpanded",
+   "kind": "slider",
+   "max": 1,
+   "min": 0,
+   "step": 0.01,
+   "title": "Black Gradient Height \u2022 Expanded State"
+  },
+  {
+   "default": true,
+   "key": "sensorCap",
+   "kind": "switch",
+   "title": "Gi\u1eef vi\u00ean \u0111en che camera (t\u1ef1 \u0111o k\u00edch th\u01b0\u1edbc \u0111\u1ea3o)"
+  },
+  {
+   "default": "Nh\u01b0 b\u1ea3n g\u1ed1c",
+   "key": "glassMode",
+   "kind": "choice",
+   "options": [
+    "Nh\u01b0 b\u1ea3n g\u1ed1c",
+    "L\u1edbp k\u00ednh ri\u00eang"
+   ],
+   "title": "C\u00e1ch g\u1eafn k\u00ednh"
+  }
+ ],
+ "section": "Status Bar",
+ "version": "12.1.0"
+}
