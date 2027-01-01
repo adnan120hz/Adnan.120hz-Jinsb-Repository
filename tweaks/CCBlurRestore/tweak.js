@@ -1,4 +1,5 @@
-// CC Blur Restore 1.3.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.6.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -7,6 +8,7 @@ var saved = [];
 var lastLog = 0;
 var found = 0;
 var faded = 0;
+var tileRadius = 28;
 
 function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
@@ -43,7 +45,7 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : 28;
+  var r = m <= 80 ? m / 2 : tileRadius;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -193,6 +195,9 @@ function apply() {
   var pct = Number(pref("materialAlpha"));
   if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
+  tileRadius = Number(pref("cornerRadius"));
+  if (isNaN(tileRadius)) tileRadius = 28;
+  tileRadius = Math.max(0, Math.min(60, tileRadius));
   var op = pct / 100;
   var bg = dark(op);
   var bgSoft = dark(op * 0.5);
@@ -301,4 +306,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.3.2 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.0 loaded", device.model, "iOS", device.system);
