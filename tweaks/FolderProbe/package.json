@@ -1,1 +1,0 @@
-{"author":"Adnan (adnan120hz)","description":"Changes nothing. Dumps folder view hierarchy: class/frame/alpha/bg/cornerRadius.","id":"com.adnan120hz.folderprobe","name":"Folder Probe (log only)","prefs":[{"kind":"note","title":"Enable, open a folder, wait 3s, send jinsb log. Disable after."}],"section":"Folder","version":"1.0.0"}
