@@ -189,6 +189,17 @@
    "section": "Notifications",
    "sha256": "6f27d926a7f92a675aebd39f7cba51f5bd4e06881ec339aaeed0c7358877df81",
    "version": "1.0.1"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Log only, changes nothing. Dumps lock-screen clock area layers to find the grey glitch box. Enable, lock phone, wait 2s, send jinsb log, disable after.",
+   "file": "packages/com.adnan120hz.notificationprobe-1.1.0.json",
+   "icon": "icons/notification-probe.png",
+   "id": "com.adnan120hz.notificationprobe",
+   "name": "Notification Probe (log only)",
+   "section": "Notifications",
+   "sha256": "e9e2dfd80cbbe97a46f2429e9393c52cb5e01303e5e726e1a0c575308523a8d9",
+   "version": "1.1.0"
   }
  ]
 }

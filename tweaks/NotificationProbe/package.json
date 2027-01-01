@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Log only, changes nothing. Dumps notification view layers to find why blur is gone after Solarium off. Enable, lock phone with a notification visible, wait 2s, send jinsb log, disable after.",
+ "description": "Log only, changes nothing. Dumps lock-screen clock area layers to find the grey glitch box. Enable, lock phone, wait 2s, send jinsb log, disable after.",
  "icon": "icons/notification-probe.png",
  "id": "com.adnan120hz.notificationprobe",
  "name": "Notification Probe (log only)",
@@ -8,9 +8,9 @@
   {
    "key": "note",
    "kind": "note",
-   "title": "Enable, lock phone with a notification visible, wait 2s, unlock, send jinsb log, disable after."
+   "title": "Enable, lock phone, wait 2s, unlock, send jinsb log, disable after."
   }
  ],
  "section": "Notifications",
- "version": "1.0.0"
+ "version": "1.1.0"
 }
