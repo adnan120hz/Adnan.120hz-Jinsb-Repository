@@ -1,0 +1,15 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Keep the Dynamic Island pill always visible, even when idle. For Dynamic Island enabled via MobileGestalt. Original code.",
+ "icon": "icons/always-show-dynamic-island.png",
+ "id": "com.adnan120hz.alwaysshowdynamicisland",
+ "name": "Always Show Dynamic Island",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, then check the Dynamic Island. If it still hides, send the jinsb log."
+  }
+ ],
+ "section": "Dynamic Island",
+ "version": "1.0.0"
+}

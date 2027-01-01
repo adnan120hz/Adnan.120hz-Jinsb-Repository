@@ -1,0 +1,15 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Changes nothing. Dumps Dynamic Island / system aperture hierarchy: class/frame/alpha/hidden/bg.",
+ "id": "com.adnan120hz.dynamicislandprobe",
+ "name": "Dynamic Island Probe (log only)",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, wait 3s idle, send jinsb log. Disable after."
+  }
+ ],
+ "script": "// Dynamic Island Probe 1.0.0 - log only, changes nothing.\nvar seen={};\nvar CANDIDATES=[\"SBSystemApertureView\",\"SBSystemApertureContainerView\",\n  \"SBDynamicIslandView\",\"SBSystemApertureElementView\",\"_SBSystemApertureView\",\n  \"SBSAContainerView\",\"SBSystemApertureWindow\",\"SBRootFolderView\"];\nfunction cname(v){try{return String(v.class()||\"\");}catch(e){return \"\";}}\nfunction get(v,sel){try{return v[sel]();}catch(e){return \"?\";}}\nfunction dump(v,depth,lines){\n  if(!v||depth>7||lines.length>260)return;\n  lines.push(new Array(depth+1).join(\"  \")+cname(v)+\" f=\"+v.frame()+\n    \" a=\"+get(v,\"alpha\")+\" hidden=\"+get(v,\"isHidden\")+\" bg=\"+get(v,\"backgroundColor\"));\n  var subs=null;try{subs=v.subviews();}catch(e){}\n  if(subs)for(var i=0;i<subs.length;i++)dump(subs[i],depth+1,lines);\n}\nfunction scan(){\n  for(var k=0;k<CANDIDATES.length;k++){\n    var list=null;try{list=views(CANDIDATES[k]);}catch(e){}\n    var count=list?list.length:0;\n    log(\"ISLANDPROBE \"+CANDIDATES[k]+\" count=\"+count);\n    if(list)for(var i=0;i<list.length&&i<2;i++){\n      var key=CANDIDATES[k]+\"|\"+String(list[i].frame())+\"|\"+get(list[i],\"alpha\")+\"|\"+get(list[i],\"isHidden\");\n      if(seen[key])continue;\n      seen[key]=1;\n      var lines=[];dump(list[i],0,lines);\n      log(\"===== BEGIN ISLAND PROBE \"+CANDIDATES[k]+\" =====\");\n      for(var j=0;j<lines.length;j++)log(lines[j]);\n      log(\"===== END ISLAND PROBE \"+CANDIDATES[k]+\" =====\");\n    }\n  }\n}\nafter(0.5,scan);every(3,scan);\nlog(\"Dynamic Island Probe 1.0.0 loaded; wait 3s idle, send log, disable after.\");\n",
+ "section": "Dynamic Island",
+ "version": "1.0.0"
+}
