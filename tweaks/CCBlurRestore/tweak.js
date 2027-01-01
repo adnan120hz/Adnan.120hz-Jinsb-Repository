@@ -1,4 +1,4 @@
-// CC Blur Restore 1.5.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.5.1 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -12,11 +12,14 @@ function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
 }
 function dark(a) {
-  // 1.5.0 reference audit (828x1792): backdrop lum 52-62, tile
-  // interior lum 23-34, no bright rim (edge 50->23 in <3px).
-  // Pure black paint at the same alpha: stacked layers at pct 42
-  // give lum ~26 like the reference, translucency/blur unchanged.
-  try { return cls("UIColor").colorWithWhite_alpha_(0, a); }
+  // 1.5.1 re-audit reference (828x1792): backdrop lum ~49-62,
+  // tile interior 23-34, music 33->27 gradient, slider top ~57:
+  // dark GREY translucent, backdrop blur still shows through,
+  // not pure black. Pure-black paint was too pekat. Paint back
+  // to white 0.08 (1.3.2 approved) + default pct 36: stacked
+  // layers eff ~0.66 -> tile lum ~32 over 55 backdrop, blur
+  // gradient visible like reference.
+  try { return cls("UIColor").colorWithWhite_alpha_(0.08, a); }
   catch (e) { return null; }
 }
 function frameSize(v) {
@@ -47,11 +50,12 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  // 1.5.0 measured: 306px tile corner fits R~60px = 30pt at 2x;
-  // wide-short tile (151x68 DND) same 30pt, not pill 34. Circles
-  // and tall sliders keep m/2.
-  var r = (size[0] > size[1] && size[1] > 50) ? Math.min(30, size[1] / 2)
-        : (m <= 80 ? m / 2 : 30);
+  // 1.5.1 measured: tile left x=92 top y=312, corner boundary
+  // circle fit R=55px = 27.5pt at 2x; DND tile same fit.
+  // Radius 28pt, wide-short capped 28 not pill. Circles and
+  // tall sliders keep m/2.
+  var r = (size[0] > size[1] && size[1] > 50) ? Math.min(28, size[1] / 2)
+        : (m <= 80 ? m / 2 : 28);
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -198,8 +202,8 @@ function apply() {
   found = 0;
   faded = 0;
   visited = [];
-  var pct = Number(pref("materialAlpha150"));
-  if (isNaN(pct)) pct = 42;
+  var pct = Number(pref("materialAlpha151"));
+  if (isNaN(pct)) pct = 36;
   pct = Math.max(0, Math.min(95, pct));
   var op = pct / 100;
   var bg = dark(op);
@@ -275,8 +279,8 @@ for (var h = 0; h < HOOK_CLASSES.length; h++) {
 // No other branch, slider, or colour is changed from 1.3.0.
 var inSessionBgHook = false;
 function sessionSoftBg() {
-  var pct = Number(pref("materialAlpha150"));
-  if (isNaN(pct)) pct = 42;
+  var pct = Number(pref("materialAlpha151"));
+  if (isNaN(pct)) pct = 36;
   pct = Math.max(0, Math.min(95, pct));
   return dark((pct / 100) * 0.5);
 }
@@ -309,4 +313,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.5.0 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.5.1 loaded", device.model, "iOS", device.system);

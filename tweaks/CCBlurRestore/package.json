@@ -5,8 +5,8 @@
  "name": "CC Blur Restore",
  "prefs": [
   {
-   "default": 42,
-   "key": "materialAlpha150",
+   "default": 36,
+   "key": "materialAlpha151",
    "kind": "slider",
    "max": 100,
    "min": 0,
@@ -24,9 +24,9 @@
   },
   {
    "kind": "note",
-   "title": "1.5.0 matches the iOS 18 reference: deep black tiles, 30pt corners. Slider resets to 42; adjust to taste."
+   "title": "1.5.1: dark grey translucent like iOS 18 reference, not pure black. 28pt corners. Slider resets to 36; adjust to taste."
   }
  ],
  "section": "Control Center",
- "version": "1.5.0"
+ "version": "1.5.1"
 }
