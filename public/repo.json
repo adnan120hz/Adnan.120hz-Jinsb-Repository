@@ -5,14 +5,14 @@
  "packages": [
   {
    "author": "Adnan (adnan120hz)",
-   "description": "Dark translucent Control Center tiles after Solarium is disabled: fades the plain full-frame background views inside round buttons, module containers and sliders so the real blurred backdrop shows through. Glyphs untouched.",
-   "file": "packages/com.adnan120hz.ccblurrestore-1.6.5.json",
+   "description": "Frosted glass Control Center tiles after Solarium is disabled: milky translucent material with a light edge over the real blurred backdrop. Glyphs untouched.",
+   "file": "packages/com.adnan120hz.ccblurrestore-1.7.0.json",
    "icon": "icons/ios18-control-center.png",
    "id": "com.adnan120hz.ccblurrestore",
    "name": "iOS 18 Control Center",
    "section": "1. Control Center",
-   "sha256": "6bedcd26188d2e4494d7ecd223818fab63614de2d4539a4573bc5639779ba06b",
-   "version": "1.6.5"
+   "sha256": "fcd41d25b74a54deee0a9346e9ec97e8e2be2c2eb98aeff0cb0b10820f1d7211",
+   "version": "1.7.0"
   },
   {
    "author": "Adnan (adnan120hz)",

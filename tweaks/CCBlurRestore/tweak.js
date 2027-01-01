@@ -1,4 +1,4 @@
-// CC Blur Restore 1.6.5 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.7.0 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
@@ -17,8 +17,17 @@ function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
 }
 function dark(a) {
-  try { return cls("UIColor").colorWithWhite_alpha_(0.08, a); }
+  // 1.7.0 frosted glass: milky white tint instead of near-black
+  // transparent paint, same alpha/geometry/render paths as 1.6.5.
+  try { return cls("UIColor").colorWithWhite_alpha_(0.45, a); }
   catch (e) { return null; }
+}
+function frostEdge(v) {
+  try {
+    var c = cls("UIColor").colorWithWhite_alpha_(1, 0.22);
+    v.layer().setBorderWidth_(0.5);
+    v.layer().setBorderColor_(c.CGColor());
+  } catch (e) {}
 }
 function frameSize(v) {
   try {
@@ -58,6 +67,7 @@ function roundCorners(v, size) {
   try { v.layer().setMaskedCorners_(15); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
+  frostEdge(v);
 }
 function clearRadius(v) {
   try { v.layer().setCornerRadius_(0); } catch (e) {}
@@ -389,4 +399,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.5 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.7.0 loaded", device.model, "iOS", device.system);

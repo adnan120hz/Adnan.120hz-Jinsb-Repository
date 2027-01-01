@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Dark translucent Control Center tiles after Solarium is disabled: fades the plain full-frame background views inside round buttons, module containers and sliders so the real blurred backdrop shows through. Glyphs untouched.",
+ "description": "Frosted glass Control Center tiles after Solarium is disabled: milky translucent material with a light edge over the real blurred backdrop. Glyphs untouched.",
  "id": "com.adnan120hz.ccblurrestore",
  "name": "CC Blur Restore",
  "prefs": [
@@ -11,7 +11,7 @@
    "max": 100,
    "min": 0,
    "step": 1,
-   "title": "Dark glass opacity %"
+   "title": "Frosted glass opacity %"
   },
   {
    "default": 28,
@@ -37,5 +37,5 @@
   }
  ],
  "section": "1. Control Center",
- "version": "1.6.5"
+ "version": "1.7.0"
 }
