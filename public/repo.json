@@ -82,17 +82,6 @@
   },
   {
    "author": "Adnan (adnan120hz)",
-   "description": "Paste an image URL or file path in Settings, then respring before Inject. jinsb has no photo picker, so send your photo to Adnan for a ready-made tweak. Wide 16:9 recommended.",
-   "file": "packages/com.adnan120hz.dynamicislandcustomphoto-1.1.1.json",
-   "icon": "icons/dynamic-island-custom-photo.png",
-   "id": "com.adnan120hz.dynamicislandcustomphoto",
-   "name": "Dynamic Island Custom Photo",
-   "section": "5. Dynamic Island",
-   "sha256": "2d4b4d4c8a6717fd043026dfa3adef8abe4a4063b78b7b7842034b95f9df4d01",
-   "version": "1.1.1"
-  },
-  {
-   "author": "Adnan (adnan120hz)",
    "description": "One Piece photo inside the Dynamic Island, always on. (Make sure to remove this tweak before applying another tweak at the same time.)",
    "file": "packages/com.adnan120hz.dynamicislandonepiece-1.0.0.json",
    "icon": "icons/dynamic-island-one-piece.png",

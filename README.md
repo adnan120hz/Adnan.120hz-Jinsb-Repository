@@ -76,28 +76,3 @@ Jujutsu Kaisen photo inside the Dynamic Island, always on. (Make sure to remove 
 
 Credits and photo sources for the Dynamic Island tweaks. Open Settings to read them, including LSNguyen's repo used for learning only: https://github.com/nguyenls3005-cell/repo
 
-### Dynamic Island Custom Photo — 1.1.1
-
-Paste an image URL or file path in Settings, then respring before Inject. jinsb has no photo picker, so send your photo to Adnan for a ready-made tweak. Wide 16:9 recommended.
-## Add this source in jinsb
-
-1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.
-2. In jinsb, open the **Sources** tab and add this address:
-
-   `https://raw.githubusercontent.com/adnan120hz/Adnan.120hz-Jinsb-Repository/main/public/`
-
-3. Install the tweaks you want and enable them.
-
-## Compatibility warning
-
-Do not use these tweaks together with overlapping SpringBoard tweaks such as **Cyanide** or **Lara F2**. Tested on device: with Cyanide these tweaks do not take effect, and with Lara F2 the device resprings. Pick one set at a time — disable the other tweaks first.
-
-## Credits
-
-Original code by Adnan. LSNguyen: white Control Center fix idea. jinsb itself is by 34306; this repository is not affiliated with it.
-
-## License
-
-Proprietary — Copyright (c) 2026 Adnan (adnan120hz), All Rights Reserved. No copying, modification, redistribution, or derivative works without prior written permission.
-
-Use at your own risk!
