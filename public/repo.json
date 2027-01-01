@@ -38,6 +38,17 @@
   },
   {
    "author": "Adnan (adnan120hz)",
+   "description": "Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.",
+   "file": "packages/com.adnan120hz.notificationfrosted-1.0.2.json",
+   "icon": "icons/notification-frosted-blur.png",
+   "id": "com.adnan120hz.notificationfrosted",
+   "name": "Notification Frosted Blur",
+   "section": "Notifications",
+   "sha256": "5a0dcc74d7ef51e646460d3cf6088d5d97bcd70b4d43d023410994bb5a6c4991",
+   "version": "1.0.2"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
    "description": "Naruto photo inside the Dynamic Island, always on. Respring before Inject. Photo credit: https://share.google/lBSzq1CBAxlK7s8Hn.",
    "file": "packages/com.adnan120hz.dynamicislandnaruto-1.0.1.json",
    "icon": "icons/dynamic-island-naruto.png",
@@ -178,17 +189,6 @@
    "section": "Dynamic Island",
    "sha256": "6e44ec40a20021fa596b18931c7d4c8a462050f42b098e88e02e87db0e6096ac",
    "version": "1.0.1"
-  },
-  {
-   "author": "Adnan (adnan120hz)",
-   "description": "Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.",
-   "file": "packages/com.adnan120hz.notificationfrosted-1.0.2.json",
-   "icon": "icons/notification-frosted-blur.png",
-   "id": "com.adnan120hz.notificationfrosted",
-   "name": "Notification Frosted Blur",
-   "section": "Notifications",
-   "sha256": "5a0dcc74d7ef51e646460d3cf6088d5d97bcd70b4d43d023410994bb5a6c4991",
-   "version": "1.0.2"
   }
  ]
 }
