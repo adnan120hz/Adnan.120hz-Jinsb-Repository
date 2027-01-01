@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.14 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.15 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -23,6 +23,8 @@
 // asked less black density + slightly less frost. 1.0.14: tint
 // alpha pct/200 -> pct/300 (65: 0.325->0.217, 40: 0.20->0.133),
 // blur view alpha 1 -> 0.85. Render/mechanism/search pill same.
+// 1.0.15: Adnan reversed frost only (22:47 WIB) -> blur alpha
+// back to 1 exactly as 1.0.13; tint pct/300 kept (less black).
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
@@ -66,7 +68,7 @@ function ensureBlur(host){
     }catch(err){log("dock blur: create "+err);return null;}
   }
   e.blur=blur;
-  try{blur.setFrame_([0,0,sz[0],sz[1]]);blur.setHidden_(false);blur.setAlpha_(0.85);}catch(err){}
+  try{blur.setFrame_([0,0,sz[0],sz[1]]);blur.setHidden_(false);blur.setAlpha_(1);}catch(err){}
   // Tint overlay inside blur contentView: above backdrop, below icons,
   // alpha low. Slider controls this tint only, never the blur itself.
   var tint=e.tint,cv=null;
@@ -177,4 +179,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dockbar iOS 18 UI 1.0.14 loaded");
+log("Dockbar iOS 18 UI 1.0.15 loaded");
