@@ -1,4 +1,5 @@
-// CC Blur Restore 1.6.3 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.6.4 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
 // 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
@@ -135,6 +136,23 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       var fr = Math.min(tileRadius, size[0] / 2);
       try { v.layer().setCornerRadius_(fr); } catch (e) {}
       try { v.layer().setMaskedCorners_(12); } catch (e) {}
+      try { v.layer().setMasksToBounds_(true); } catch (e) {}
+      try { v.setClipsToBounds_(true); } catch (e) {}
+    }
+  } else if (n === "MTMaterialView" && inSlider) {
+    // Probe log: white fill shape is this material (68x151, native
+    // r=34 pill, offset -y inside the fill UIView). The fill view is
+    // only a rectangular clip (r=0, mask=true): giving the clip
+    // r=23 (1.6.3) cannot ADD white into the corners, intersection
+    // with the r=34 material curve is unchanged, black corners
+    // stayed. The material itself must take tileRadius so its
+    // bottom curve matches the container and white fills full to
+    // the bottom corners; top curve sits above the fill frame, so
+    // the visible top stays flat.
+    if (size[0] >= 60) {
+      var mr = Math.min(tileRadius, size[0] / 2);
+      try { v.layer().setCornerRadius_(mr); } catch (e) {}
+      try { v.layer().setMaskedCorners_(15); } catch (e) {}
       try { v.layer().setMasksToBounds_(true); } catch (e) {}
       try { v.setClipsToBounds_(true); } catch (e) {}
     }
@@ -318,4 +336,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.3 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.4 loaded", device.model, "iOS", device.system);
