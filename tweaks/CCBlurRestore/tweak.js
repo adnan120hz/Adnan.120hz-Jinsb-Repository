@@ -1,4 +1,4 @@
-// CC Blur Restore 1.7.3 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.7.4 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
@@ -17,18 +17,24 @@ function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
 }
 function dark(a) {
-  // 1.7.3 frosted glass: milky white tint instead of near-black
+  // 1.7.4 frosted glass: milky white tint instead of near-black
   // transparent paint, same alpha/geometry/render paths as 1.6.5.
   try { return cls("UIColor").colorWithWhite_alpha_(0.12, a); }
   catch (e) { return null; }
 }
 function frostEdge(v) {
-  // iOS 18 highlight: hairline light edge, very subtle (not the
-  // strong 1.7.0 border).
+  // Highlight is glow, not border: clear any border left by
+  // 1.7.0/1.7.3. Glow lives on the slider only (sliderGlow).
+  try { v.layer().setBorderWidth_(0); } catch (e) {}
+}
+function sliderGlow(v) {
   try {
-    var c = cls("UIColor").colorWithWhite_alpha_(1, 0.07);
-    v.layer().setBorderWidth_(0.5);
-    v.layer().setBorderColor_(c.CGColor());
+    var c = cls("UIColor").colorWithWhite_alpha_(1, 1);
+    v.layer().setShadowColor_(c.CGColor());
+    v.layer().setShadowOpacity_(0.35);
+    v.layer().setShadowRadius_(18);
+    v.layer().setShadowOffset_({width: 0, height: 0});
+    v.layer().setMasksToBounds_(false);
   } catch (e) {}
 }
 function frameSize(v) {
@@ -203,6 +209,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
       roundCorners(v, size);
+      if (n === "CCUIContinuousSliderView" || n === "_CCUIBaseSliderContentView") sliderGlow(v);
     }
   } else if (sheet && n.indexOf("MediaControlsModuleSessionView") >= 0) {
     // Clean probe EXP0: session 317x566, bg systemBackground alpha=0,
@@ -401,4 +408,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.7.3 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.7.4 loaded", device.model, "iOS", device.system);
