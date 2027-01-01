@@ -1,0 +1,53 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Credits, photo sources, and beta testers. Open Settings to read them.",
+ "icon": "icons/dynamic-island-credits.png",
+ "id": "com.adnan120hz.dynamicislandcredits",
+ "name": "Credits",
+ "prefs": [
+  {
+   "default": true,
+   "key": "showCredits",
+   "kind": "switch",
+   "title": "Credits below"
+  },
+  {
+   "key": "note0",
+   "kind": "note",
+   "title": "Tweaks by Adnan (adnan120hz)."
+  },
+  {
+   "key": "note1",
+   "kind": "note",
+   "title": "Beta tested by xFestival (Notification Frosted Blur)."
+  },
+  {
+   "key": "note2",
+   "kind": "note",
+   "title": "Naruto photo source: https://share.google/lBSzq1CBAxlK7s8Hn"
+  },
+  {
+   "key": "note3",
+   "kind": "note",
+   "title": "Upin Ipin photo source: https://share.google/Z68IYaPVyNIRoVR9j"
+  },
+  {
+   "key": "note4",
+   "kind": "note",
+   "title": "Other photos were generated for this repo."
+  },
+  {
+   "key": "note5",
+   "kind": "note",
+   "title": "Mechanism learned from LSNguyen's repo (learning only, no code copied): https://github.com/nguyenls3005-cell/repo"
+  },
+  {
+   "key": "note6",
+   "kind": "note",
+   "title": "LSNguyen jinsb source: https://raw.githubusercontent.com/nguyenls3005-cell/repo/main/public/"
+  }
+ ],
+ "script": "// Dynamic Island Credits 1.0.2 by Adnan (adnan120hz). Info only, changes nothing.\nlog(\"Dynamic Island Credits: info only\");\n",
+ "section": "Credits",
+ "version": "1.0.2"
+}
