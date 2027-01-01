@@ -123,6 +123,17 @@
    "section": "Dynamic Island",
    "sha256": "6758ed9e3fb7832c775a2f4b110780ba2228e16b9cc27c3770f5500e5f8d602d",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Detective Conan photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislanddetectiveconan-1.0.0.json",
+   "icon": "icons/dynamic-island-detective-conan.png",
+   "id": "com.adnan120hz.dynamicislanddetectiveconan",
+   "name": "Dynamic Island Detective Conan",
+   "section": "Dynamic Island",
+   "sha256": "eb0798ea239bd1ae36b20441752d84627b61df4e78a512bfa489b76fee8a41e4",
+   "version": "1.0.0"
   }
  ]
 }
