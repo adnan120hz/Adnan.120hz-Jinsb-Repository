@@ -167,6 +167,17 @@
    "section": "Dynamic Island",
    "sha256": "729e1fbf620bda13d75c2d25f9e13ac2ddf563d1b36caddcb19296e7a8f527b2",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Jujutsu Kaisen photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislandjujutsukaisen-1.0.0.json",
+   "icon": "icons/dynamic-island-jujutsu-kaisen.png",
+   "id": "com.adnan120hz.dynamicislandjujutsukaisen",
+   "name": "Dynamic Island Jujutsu Kaisen",
+   "section": "Dynamic Island",
+   "sha256": "31abcc329eca81409b9bc37aeadc838b5fd9e186bc5477047b41f40806c2261d",
+   "version": "1.0.0"
   }
  ]
 }
