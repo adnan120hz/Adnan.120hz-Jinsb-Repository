@@ -25,9 +25,9 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 
 - **Frosted intensity** slider (default 40%)
 
-### iOS 26 Battery — 1.0.0
+### iOS 26 Battery — 1.0.1
 
-iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and charging / Low Power / low battery colours. Inspired by Battery26 by LSNguyen — original code, no code copied.
+iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and charging / Low Power / low battery colours. Battery26 by LSNguyen, ported with permission and credit.
 
 - **Show % inside battery** switch
 - **Icon colour**: Auto / White / Black
@@ -47,7 +47,7 @@ Do not use these tweaks together with overlapping SpringBoard tweaks such as **C
 
 ## Credits
 
-Original code by Adnan. Inspired by LSNguyen's idea for fixing the white Control Center and Battery26 — no code copied. jinsb itself is by 34306; this repository is not affiliated with it.
+Original code by Adnan. LSNguyen: white Control Center fix idea, and Battery26 ported with permission. jinsb itself is by 34306; this repository is not affiliated with it.
 
 ## License
 

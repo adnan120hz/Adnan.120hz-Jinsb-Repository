@@ -38,14 +38,14 @@
   },
   {
    "author": "LSNguyen",
-   "description": "iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, charging / Low Power / low battery colours. Inspired by Battery26 by LSNguyen.",
-   "file": "packages/com.lsnguyen.ios26battery-1.0.0.json",
+   "description": "iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, charging / Low Power / low battery colours. Battery26 by LSNguyen, ported with permission.",
+   "file": "packages/com.lsnguyen.ios26battery-1.0.1.json",
    "icon": "icons/ios26-battery.png",
    "id": "com.lsnguyen.ios26battery",
    "name": "iOS 26 Battery",
    "section": "Status Bar",
-   "sha256": "552785dd80a683fa94efef79a626c8ba3283fef25b27d446f204237351a0167f",
-   "version": "1.0.0"
+   "sha256": "6e13781938a7f167d425ed4fc4ea94f34711b8d5ced82dc97820ad6708ba5d1d",
+   "version": "1.0.1"
   }
  ]
 }
