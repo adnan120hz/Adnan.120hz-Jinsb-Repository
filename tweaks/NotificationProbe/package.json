@@ -11,6 +11,6 @@
    "title": "Enable, lock phone, wait 2s, unlock, send jinsb log, disable after."
   }
  ],
- "section": "Notifications",
+ "section": "4. Notifications",
  "version": "1.2.0"
 }

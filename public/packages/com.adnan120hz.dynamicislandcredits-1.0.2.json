@@ -48,6 +48,6 @@
   }
  ],
  "script": "// Dynamic Island Credits 1.0.2 by Adnan (adnan120hz). Info only, changes nothing.\nlog(\"Dynamic Island Credits: info only\");\n",
- "section": "Credits",
+ "section": "6. Credits",
  "version": "1.0.2"
 }
