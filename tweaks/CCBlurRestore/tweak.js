@@ -1,5 +1,4 @@
-// CC Blur Restore 1.6.6 by Adnan (adnan120hz) - GPL-3.0, original code.
-// 1.6.6 = 1.6.5 + CALayer radius clamp (drag flicker fix).
+// CC Blur Restore 1.6.5 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
@@ -382,64 +381,6 @@ for (var sh = 0; sh < SLIDER_HOOK_CLASSES.length; sh++) {
   })(SLIDER_HOOK_CLASSES[sh]);
 }
 
-// Flicker only (1.6.6): 1.6.5 drag mostly neat, but a few frames
-// (~2.4s/4.7s/7.1s in Adnan's video) black corners flashed back
-// at the slider bottom, then normal. That reset does not go
-// through slider layoutSubviews (1.6.5 hook would have caught it
-// in the same pass): native sets the fill material layer radius
-// back to 34 directly (value animation / layer path) between
-// layout passes. Clamp at the CALayer setter itself, so no path
-// can put the slider material/fill radius back above tileRadius.
-// Narrow: only MTMaterialView layers sized like the slider fill
-// (68x151) and the fill UIView under _CCUIBaseSliderContentView.
-var inLayerRadiusHook = false;
-function sliderLayerKind(layer) {
-  try {
-    var d = layer.delegate();
-    if (!d) return "";
-    var n = cname(d);
-    var b = String(layer.bounds()).split(",");
-    if (b.length !== 4) return "";
-    var w = parseFloat(b[2]), h = parseFloat(b[3]);
-    if (n === "MTMaterialView" && w >= 60 && w <= 80 && h > w * 1.5)
-      return "material";
-    if (n === "UIView" && w >= 60 && w <= 80) {
-      var sup = d.superview();
-      if (sup && cname(sup) === "_CCUIBaseSliderContentView") return "fill";
-    }
-  } catch (e) {}
-  return "";
-}
-try {
-  hook("CALayer", "setCornerRadius:", function (self, orig, r) {
-    if (enabled && !inLayerRadiusHook && Number(r) > tileRadius &&
-        sliderLayerKind(self)) {
-      var b = String(self.bounds()).split(",");
-      var cap = Math.min(tileRadius, parseFloat(b[2]) / 2);
-      inLayerRadiusHook = true;
-      try { orig(cap); } catch (e) { orig(r); }
-      inLayerRadiusHook = false;
-      return;
-    }
-    orig(r);
-  });
-} catch (e) { log("CCBlur layer radius hook skip " + e); }
-try {
-  hook("CALayer", "setMaskedCorners:", function (self, orig, m) {
-    if (enabled && !inLayerRadiusHook) {
-      var kind = sliderLayerKind(self);
-      var want = kind === "material" ? 15 : kind === "fill" ? 12 : 0;
-      if (want && Number(m) !== want) {
-        inLayerRadiusHook = true;
-        try { orig(want); } catch (e) { orig(m); }
-        inLayerRadiusHook = false;
-        return;
-      }
-    }
-    orig(m);
-  });
-} catch (e) { log("CCBlur layer masked hook skip " + e); }
-
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -448,4 +389,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.6 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.5 loaded", device.model, "iOS", device.system);
