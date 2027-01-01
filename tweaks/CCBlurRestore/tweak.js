@@ -1,4 +1,5 @@
-// CC Blur Restore 1.6.0 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.6.1 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.6.1 = 1.6.0 + brightness/volume sliders follow the corner radius.
 // 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
@@ -45,7 +46,18 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  var r = m <= 80 ? m / 2 : tileRadius;
+  // Brightness/volume slider stack is tall (probe: 68x151 module
+  // container > CCUIContinuousSliderView > _CCUIBaseSliderContentView
+  // x4 > fill UIView). 1.6.0 gave it m/2 = pill 34, so it ignored the
+  // corner radius slider. Tall views now take tileRadius, capped at
+  // half width (34 on the 68pt slider). Every painted layer in the
+  // stack gets the same radius + mask, so the white fill (radius 0,
+  // flat top) is clipped by its container to the exact same bottom
+  // corners: no black leftover, no oval top. Wide DND/Focus (151x68)
+  // and circles (68x68) keep m/2; square tiles keep tileRadius.
+  var r;
+  if (size[1] > size[0] * 1.5) r = Math.min(tileRadius, size[0] / 2);
+  else r = m <= 80 ? m / 2 : tileRadius;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -120,7 +132,8 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     // MTMaterialView is full 151 tall offset -y. clearRadius set
     // clip/mask false every apply, so the white material rendered
     // full-pill no matter the fill frame: fill looked stuck white.
-    // Keep native clip/mask, radius 0 only (flat top).
+    // Keep native clip/mask, radius 0 only (flat top). Bottom
+    // corners come from the container mask (tileRadius, 1.6.1).
     if (parentName === "_CCUIBaseSliderContentView" && size[0] >= 60) {
       try { v.layer().setCornerRadius_(0); } catch (e) {}
       try { v.layer().setMasksToBounds_(true); } catch (e) {}
@@ -306,4 +319,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.0 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.1 loaded", device.model, "iOS", device.system);
