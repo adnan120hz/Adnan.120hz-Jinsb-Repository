@@ -90,6 +90,17 @@
    "section": "Dynamic Island",
    "sha256": "d4c6e1bed3bc38d6930e04d6b6e17aa0e08cfd2bdc2b48dd6f12bf3f13c8a430",
    "version": "1.1.1"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "One Piece photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislandonepiece-1.0.0.json",
+   "icon": "icons/dynamic-island-one-piece.png",
+   "id": "com.adnan120hz.dynamicislandonepiece",
+   "name": "Dynamic Island One Piece",
+   "section": "Dynamic Island",
+   "sha256": "bb148db277c74ca0bf63ac26ddea5eff42f8cce528d860f9dbcfe38af6e5ef98",
+   "version": "1.0.0"
   }
  ]
 }
