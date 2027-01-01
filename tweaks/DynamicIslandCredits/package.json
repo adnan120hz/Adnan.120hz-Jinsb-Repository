@@ -6,6 +6,12 @@
  "name": "Dynamic Island Credits",
  "prefs": [
   {
+   "default": true,
+   "key": "showCredits",
+   "kind": "switch",
+   "title": "Credits below"
+  },
+  {
    "key": "note0",
    "kind": "note",
    "title": "Dynamic Island photo tweaks by Adnan (adnan120hz)."
@@ -37,5 +43,5 @@
   }
  ],
  "section": "Dynamic Island",
- "version": "1.0.0"
+ "version": "1.0.1"
 }

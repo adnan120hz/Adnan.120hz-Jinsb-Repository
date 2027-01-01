@@ -68,7 +68,7 @@ Demon Slayer photo inside the Dynamic Island, always on. Respring before Inject.
 
 Jujutsu Kaisen photo inside the Dynamic Island, always on. Respring before Inject.
 
-### Dynamic Island Credits — 1.0.0
+### Dynamic Island Credits — 1.0.1
 
 Credits and photo sources for the Dynamic Island tweaks. Open Settings to read them, including LSNguyen's repo used for learning only: https://github.com/nguyenls3005-cell/repo
 
