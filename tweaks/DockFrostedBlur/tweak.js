@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.10 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.11 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -6,6 +6,11 @@
 // alone shows sharp wallpaper (Adnan screenshot 2027-01-01, 1.0.9).
 // Fix 1.0.10: insert UIVisualEffectView (dark blur) at index 0 of
 // that UIView, behind icons, tint stays on the UIView itself.
+// Bug 1.0.10 (device log 2027-01-01 22:37, no blur visible, no error):
+// walk() recursed into the inserted blur subtree and painted its
+// _UIVisualEffectBackdropView (isBg matches "backdrop") with tint +
+// alpha, killing the blur. Fix 1.0.11: never walk/paint any
+// VisualEffect subtree; log blur insertion state once.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0;
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
@@ -17,9 +22,11 @@ function entry(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return saved[
 function ensureBlur(v){
   var e=entry(v);if(!e)return;
   var sz=size(v);
-  if(e.blur){try{e.blur.setFrame_([0,0,sz[0],sz[1]]);}catch(err){}return;}
+  if(e.blur){try{e.blur.setFrame_([0,0,sz[0],sz[1]]);e.blur.setHidden_(false);e.blur.setAlpha_(1);}catch(err){}return;}
   var subs=null;try{subs=v.subviews();}catch(err){}
-  if(subs)for(var i=0;i<subs.length;i++)if(cname(subs[i])==="UIVisualEffectView"){e.blur=subs[i];return;}
+  if(subs)for(var i=0;i<subs.length;i++)if(cname(subs[i])==="UIVisualEffectView"){e.blur=subs[i];
+    try{e.blur.setFrame_([0,0,sz[0],sz[1]]);e.blur.setHidden_(false);e.blur.setAlpha_(1);}catch(err){}
+    log("dock blur: existing frame="+sz[0]+"x"+sz[1]+" superview="+cname(v));return;}
   try{
     var eff=cls("UIBlurEffect").effectWithStyle_(2);
     var blur=cls("UIVisualEffectView").alloc().initWithEffect_(eff);
@@ -32,6 +39,7 @@ function ensureBlur(v){
     try{blur.setUserInteractionEnabled_(false);}catch(err){}
     v.insertSubview_atIndex_(blur,0);
     e.blur=blur;
+    log("dock blur: inserted frame="+sz[0]+"x"+sz[1]+" superview="+cname(v)+" effect="+(eff?"ok":"nil")+" blur="+(blur?"ok":"nil"));
   }catch(err){log("dock blur: "+err);}
 }
 function isBg(n){var t=n.toLowerCase();
@@ -39,6 +47,7 @@ function isBg(n){var t=n.toLowerCase();
 function walk(v,depth,rootSize){
   if(!v||depth>6)return;
   var n=cname(v);
+  if(n.indexOf("VisualEffect")>=0)return;
   if(n.indexOf("SBIconView")>=0||n.indexOf("SBIconImageView")>=0)return;
   var s=size(v);
   if(depth>0&&isBg(n)&&s[0]>=rootSize[0]*0.8&&s[1]>=rootSize[1]*0.8){
@@ -119,4 +128,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dockbar iOS 18 UI 1.0.10 loaded");
+log("Dockbar iOS 18 UI 1.0.11 loaded");
