@@ -1,0 +1,25 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "Demon Slayer photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+ "icon": "icons/dynamic-island-demon-slayer.png",
+ "id": "com.adnan120hz.dynamicislanddemonslayer",
+ "name": "Dynamic Island Demon Slayer",
+ "prefs": [
+  {
+   "default": 100,
+   "key": "photoOpacity",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "step": 1,
+   "title": "Photo Opacity %"
+  },
+  {
+   "key": "note",
+   "kind": "note",
+   "title": "Respring before Inject."
+  }
+ ],
+ "section": "Dynamic Island",
+ "version": "1.0.0"
+}

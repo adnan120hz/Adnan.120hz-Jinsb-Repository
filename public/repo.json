@@ -156,6 +156,17 @@
    "section": "Dynamic Island",
    "sha256": "e1e8c51209060a12a6b7b5515dcd87fb8cdade51f5c42df5e71d42f9b834b35d",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Demon Slayer photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislanddemonslayer-1.0.0.json",
+   "icon": "icons/dynamic-island-demon-slayer.png",
+   "id": "com.adnan120hz.dynamicislanddemonslayer",
+   "name": "Dynamic Island Demon Slayer",
+   "section": "Dynamic Island",
+   "sha256": "729e1fbf620bda13d75c2d25f9e13ac2ddf563d1b36caddcb19296e7a8f527b2",
+   "version": "1.0.0"
   }
  ]
 }
