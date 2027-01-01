@@ -1,5 +1,5 @@
-// Dynamic Island Naruto (Always On Dynamic Island) 1.0.0 by Adnan (adnan120hz).
-// Original code. Mechanism learned with LSNguyen permission from his repo:
+// Dynamic Island Naruto 1.0.1 by Adnan (adnan120hz).
+// Original code. Learned from LSNguyen's repo:
 // root SBSystemApertureContainerView, hide the MagiciansCurtain black layer,
 // insert a new host view inside the container, re-apply on layout.
 // Here the host shows a Naruto photo instead of liquid glass.

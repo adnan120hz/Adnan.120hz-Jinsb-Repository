@@ -32,11 +32,11 @@ iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and chargi
 - **Show % inside battery** switch
 - **Icon colour**: Auto / White / Black
 
-### Dynamic Island Naruto (Always On Dynamic Island) — 1.0.0
+### Dynamic Island Naruto — 1.0.1
 
 Naruto photo inside the Dynamic Island, always on. Respring before Inject.
 Photo credit: https://share.google/lBSzq1CBAxlK7s8Hn
-Mechanism learned with LSNguyen permission.
+Learned from LSNguyen's repo.
 
 ## Add this source in jinsb
 
