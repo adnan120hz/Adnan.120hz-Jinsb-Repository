@@ -43,6 +43,11 @@ Learned from LSNguyen's repo.
 Doraemon, Nobita and Shizuka photo inside the Dynamic Island, always on. Respring before Inject.
 Learned from LSNguyen's repo.
 
+### Always Show Dynamic Island — 1.0.0
+
+Black Dynamic Island, always on. Respring before Inject.
+Learned from LSNguyen's repo.
+
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.

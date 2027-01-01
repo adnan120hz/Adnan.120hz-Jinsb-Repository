@@ -68,6 +68,17 @@
    "section": "Dynamic Island",
    "sha256": "fb703a23e976ad1d2c257f98ba2489577549b1d30704faa3d0a0d211f461d74d",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Black Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.alwaysshowdynamicisland-1.0.0.json",
+   "icon": "icons/always-show-dynamic-island.png",
+   "id": "com.adnan120hz.alwaysshowdynamicisland",
+   "name": "Always Show Dynamic Island",
+   "section": "Dynamic Island",
+   "sha256": "f9394e3962c1f0f65b9fbbf5970c8f7eb63b458d8954c9c5542b45ff5e3c768a",
+   "version": "1.0.0"
   }
  ]
 }
