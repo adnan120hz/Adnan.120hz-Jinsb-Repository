@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Black Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+ "description": "Black Dynamic Island, always on. Respring before Inject.",
  "icon": "icons/always-show-dynamic-island.png",
  "id": "com.adnan120hz.alwaysshowdynamicisland",
  "name": "Always Show Dynamic Island",

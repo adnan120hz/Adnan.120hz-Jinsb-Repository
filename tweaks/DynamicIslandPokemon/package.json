@@ -1,6 +1,6 @@
 {
  "author": "Adnan (adnan120hz)",
- "description": "Pokemon photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+ "description": "Pokemon photo inside the Dynamic Island, always on. Respring before Inject.",
  "icon": "icons/dynamic-island-pokemon.png",
  "id": "com.adnan120hz.dynamicislandpokemon",
  "name": "Dynamic Island Pokemon",

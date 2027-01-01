@@ -25,66 +25,56 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 
 - **Frosted intensity** slider (default 40%)
 
-### iOS 26 Battery — 1.0.1
-
-iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and charging / Low Power / low battery colours. Battery26 by LSNguyen, ported with permission and credit.
-
-- **Show % inside battery** switch
-- **Icon colour**: Auto / White / Black
 
 ### Dynamic Island Naruto — 1.0.1
 
 Naruto photo inside the Dynamic Island, always on. Respring before Inject.
 Photo credit: https://share.google/lBSzq1CBAxlK7s8Hn
-Learned from LSNguyen's repo.
-
 ### Dynamic Island Doraemon — 1.0.0
 
 Doraemon, Nobita and Shizuka photo inside the Dynamic Island, always on. Respring before Inject.
-Learned from LSNguyen's repo.
-
 ### Always Show Dynamic Island — 1.0.0
 
 Black Dynamic Island, always on. Respring before Inject.
-Learned from LSNguyen's repo.
-
 ### Dynamic Island One Piece — 1.0.0
 
-One Piece photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+One Piece photo inside the Dynamic Island, always on. Respring before Inject.
 
 ### Dynamic Island Pokemon — 1.0.0
 
-Pokemon photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+Pokemon photo inside the Dynamic Island, always on. Respring before Inject.
 
 ### Dynamic Island Dragon Ball — 1.0.0
 
-Dragon Ball photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+Dragon Ball photo inside the Dynamic Island, always on. Respring before Inject.
 
 ### Dynamic Island Detective Conan — 1.0.0
 
-Detective Conan photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+Detective Conan photo inside the Dynamic Island, always on. Respring before Inject.
 
 ### Dynamic Island Shinchan — 1.0.0
 
-Shinchan photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+Shinchan photo inside the Dynamic Island, always on. Respring before Inject.
 
 ### Dynamic Island Upin Ipin — 1.0.0
 
-Upin Ipin photo inside the Dynamic Island, always on. Respring before Inject. Photo credit: https://share.google/Z68IYaPVyNIRoVR9j — Learned from LSNguyen's repo.
+Upin Ipin photo inside the Dynamic Island, always on. Respring before Inject. Photo credit: https://share.google/Z68IYaPVyNIRoVR9j.
 
 ### Dynamic Island Demon Slayer — 1.0.0
 
-Demon Slayer photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+Demon Slayer photo inside the Dynamic Island, always on. Respring before Inject.
 
 ### Dynamic Island Jujutsu Kaisen — 1.0.0
 
-Jujutsu Kaisen photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.
+Jujutsu Kaisen photo inside the Dynamic Island, always on. Respring before Inject.
+
+### Dynamic Island Credits — 1.0.0
+
+Credits and photo sources for the Dynamic Island tweaks. Open Settings to read them, including LSNguyen's repo used for learning only: https://github.com/nguyenls3005-cell/repo
 
 ### Dynamic Island Custom Photo — 1.1.1
 
 Paste an image URL or file path in Settings, then respring before Inject. jinsb has no photo picker, so send your photo to Adnan for a ready-made tweak. Wide 16:9 recommended.
-Learned from LSNguyen's repo.
-
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.
@@ -100,7 +90,7 @@ Do not use these tweaks together with overlapping SpringBoard tweaks such as **C
 
 ## Credits
 
-Original code by Adnan. LSNguyen: white Control Center fix idea, and Battery26 ported with permission. jinsb itself is by 34306; this repository is not affiliated with it.
+Original code by Adnan. LSNguyen: white Control Center fix idea. jinsb itself is by 34306; this repository is not affiliated with it.
 
 ## License
 
