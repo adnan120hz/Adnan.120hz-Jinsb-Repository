@@ -17,7 +17,7 @@ Dark translucent Control Center tiles instead of solid white, with the real blur
 
 Frosted dark translucent Dock and Home Screen search pill instead of white solid. Icons are untouched.
 
-- **Frosted intensity** slider (default 40%)
+- **Frosted intensity** slider (default 25%)
 
 ### App Library iOS 18 UI — 1.0.7
 

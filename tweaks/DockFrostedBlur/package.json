@@ -6,7 +6,7 @@
  "name": "Dockbar iOS 18 UI",
  "prefs": [
   {
-   "default": 40,
+   "default": 25,
    "key": "frostIntensity",
    "kind": "slider",
    "max": 100,

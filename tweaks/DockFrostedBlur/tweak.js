@@ -24,13 +24,15 @@
 // alpha pct/200 -> pct/300 (65: 0.325->0.217, 40: 0.20->0.133),
 // blur view alpha 1 -> 0.85. Render/mechanism/search pill same.
 // 1.0.15: Adnan reversed frost only (22:47 WIB) -> blur alpha
-// back to 1 exactly as 1.0.13; tint pct/300 kept (less black).
+// back to 1 exactly as 1.0.13; tint pct/300 kept (less black);
+// default frostIntensity 40 -> 25 (bawaan less black, slider
+// still customizable; saved prefs override default).
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
 function clearC(){try{return cls("UIColor").clearColor();}catch(e){return null;}}
 function size(v){try{var p=String(v.frame()).split(",");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}
-function pctVal(){var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;return pct;}
+function pctVal(){var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=25;return pct;}
 function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return saved[i];
   var a=1,b=null;try{a=Number(v.alpha());}catch(e){}try{b=v.backgroundColor();}catch(e){}
   var e={v:v,a:a,b:b,blur:null,tint:null};saved.push(e);return e;}
@@ -129,7 +131,7 @@ function scanPill(v,depth){
   if(n==="MTMaterialView"||n==="SBFFeatherBlurView"||n==="SBSearchBackdropView")return;
   if((n==="_UIPageControlContentView"||n==="SBHSearchPillView")&&sz[0]>40&&sz[0]<160&&sz[1]>20&&sz[1]<60){
     roots++;remember(v);
-    var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
+    var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=25;
     try{v.setBackgroundColor_(dark(pct/100));}catch(e){}
     try{v.layer().setCornerRadius_(sz[1]/2);}catch(e){}
     try{v.setClipsToBounds_(true);}catch(e){}
@@ -167,7 +169,7 @@ function searchHook(clsName){
     var cs="";try{cs=String(c||"");}catch(e){}
     var sz=size(self);
     if(sz[0]>40&&sz[0]<400&&sz[1]>20&&sz[1]<90&&(cs.indexOf("1 1")>=0||cs.indexOf("systemBackground")>=0||cs.indexOf("white")>=0)){
-      var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
+      var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=25;
       searchGuard=true;try{orig(dark(pct/100));}catch(e){}searchGuard=false;
       try{self.layer().setCornerRadius_(sz[1]/2);}catch(e){}
       try{self.setClipsToBounds_(true);}catch(e){}
