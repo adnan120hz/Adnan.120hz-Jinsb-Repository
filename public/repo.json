@@ -1,7 +1,7 @@
 {
- "description": "iOS 18 style fixes for iOS 27 with Solarium (Liquid Glass) disabled. By Adnan.",
+ "description": "jinsb tweaks fixing the broken white UI on iOS 27 after Solarium (Liquid Glass) is disabled. By Adnan.",
  "icon": "icon.png",
- "name": "Adnan.120hz CC Fix",
+ "name": "Adnan.120hz Jinsb Repository",
  "packages": [
   {
    "author": "Adnan (adnan120hz)",

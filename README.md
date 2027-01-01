@@ -1,49 +1,49 @@
-# Adnan.120hz CC Fix — jinsb source
+# Adnan.120hz Jinsb Repository
 
-Control Center blur restore for **iOS 27.0–27.2.1** with **Solarium (Liquid Glass) disabled**, as a tweak source for [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306).
+jinsb tweaks by **Adnan** that fix the broken white UI on **iOS 27.0–27.2.1** after **Solarium (Liquid Glass)** is disabled, bringing back an iOS 18-style look.
 
-By **Adnan** — TikTok [@adnan.120hz](https://www.tiktok.com/@adnan.120hz) · GitHub [adnan120hz](https://github.com/adnan120hz)
+TikTok [@adnan.120hz](https://www.tiktok.com/@adnan.120hz) · GitHub [adnan120hz](https://github.com/adnan120hz)
 
-## The problem
+## Tweaks
 
-With Solarium off, Control Center tiles render as solid white: the tile material view falls back to an opaque white recipe. Recolouring `backgroundColor` cannot fix it, because that colour sits **under** the material layer.
+### iOS 18 Control Center — 1.6.5
 
-## The fix (CC Blur Restore)
+Dark translucent Control Center tiles instead of solid white, with the real blurred backdrop showing through. Glyphs and content are untouched.
 
-Fade **only the material view** (`MTMaterialView`) inside each Control Center module. Control Center's own backdrop is already blurred and dark, so the tile becomes dark translucent with the real blur showing through. Glyphs, slider fills and content are never touched. The original alpha is saved and restored when the tweak is switched off.
+- **Dark glass opacity** slider
+- **Tile corner radius** slider, so the tiles and the brightness/volume sliders follow your chosen corner
 
-Original code by Adnan, proprietary — All Rights Reserved. Inspired by LSNguyen's SolariumCCFix idea — no code copied (that repo has no license).
+### Dock Frosted Blur — 1.0.8
 
-Also included: **CC Probe**, a log-only tweak that dumps the Control Center view tree so the white material view can be identified on your exact iOS build before trusting any fix.
+Frosted dark translucent Dock and Home Screen search pill instead of white solid. Icons are untouched.
+
+- **Frosted intensity** slider (default 40%)
+
+### App Library Frosted Blur — 1.0.5
+
+Frosted dark translucent App Library search bar and category cards instead of white solid. Icons are untouched.
+
+- **Frosted intensity** slider (default 40%)
 
 ## Add this source in jinsb
 
-1. Install jinsb directly (not LiveContainer — it must keep `arm64e`).
+1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.
 2. In jinsb, open the **Sources** tab and add this address:
 
-   `https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/main/public/`
+   `https://raw.githubusercontent.com/adnan120hz/Adnan.120hz-Jinsb-Repository/main/public/`
 
-   If jinsb asks for the repo file directly, use:
+3. Install the tweaks you want and enable them.
 
-   `https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/main/public/repo.json`
+## Compatibility warning
 
-3. Install **CC Blur Restore**, enable it, open Control Center.
+Do not use these tweaks together with overlapping SpringBoard tweaks such as **Cyanide** or **Lara F2**. Tested on device: with Cyanide these tweaks do not take effect, and with Lara F2 the device resprings. Pick one set at a time — disable the other tweaks first.
 
-## Test steps (one variable at a time, screenshot each)
+## Credits
 
-1. Optional but recommended: enable **CC Probe** first, open Control Center, check the jinsb log for `MTMaterialView` lines, then disable it.
-2. CC Blur Restore with **Material alpha = 25**. Screenshot.
-3. Alpha **12**. Screenshot.
-4. Alpha **0**. Screenshot.
-5. Check: expanded connectivity/music modules, brightness/volume slider drag, edit mode, Dark Mode on/off, bright and dark wallpaper.
-6. Switch the tweak **off** — tiles must return to their original state without a respring.
-
-Pass = dark translucent tiles, blur visible, glyphs crisp, no white ghost, clean restore.
-
-## Honest status
-
-Not yet device-proven. Class names come from known Control Center headers and must be verified on iOS 27 (that is what CC Probe is for). If tiles stay white, send the probe log — do not guess.
+Original code by Adnan. Inspired by LSNguyen's idea for fixing the white Control Center — no code copied. jinsb itself is by 34306; this repository is not affiliated with it.
 
 ## License
 
-Proprietary — Copyright (c) 2026 Adnan (adnan120hz), All Rights Reserved. No copying, modification, redistribution, or derivative works without prior written permission. jinsb itself is by 34306; this source is not affiliated with it.
+Proprietary — Copyright (c) 2026 Adnan (adnan120hz), All Rights Reserved. No copying, modification, redistribution, or derivative works without prior written permission.
+
+Use at your own risk!
