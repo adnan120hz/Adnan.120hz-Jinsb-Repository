@@ -112,6 +112,17 @@
    "section": "Dynamic Island",
    "sha256": "14ad4cfc9e9f4058b124f0b2966c6350fb0ac90eb433701c78e50f0c8fbc7a4f",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Dragon Ball photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislanddragonball-1.0.0.json",
+   "icon": "icons/dynamic-island-dragon-ball.png",
+   "id": "com.adnan120hz.dynamicislanddragonball",
+   "name": "Dynamic Island Dragon Ball",
+   "section": "Dynamic Island",
+   "sha256": "6758ed9e3fb7832c775a2f4b110780ba2228e16b9cc27c3770f5500e5f8d602d",
+   "version": "1.0.0"
   }
  ]
 }
