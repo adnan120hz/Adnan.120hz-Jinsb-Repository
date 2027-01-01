@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.13 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.14 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -19,6 +19,10 @@
 // so nothing covers the blur. Host bg clear; blur index 0 under
 // icons; tint overlay INSIDE blur.contentView, alpha pct/200,
 // slider controls tint only. Log proves host/blur z/candidates.
+// 1.0.13 device-approved "nice work" 2027-01-01 22:43 WIB; Adnan
+// asked less black density + slightly less frost. 1.0.14: tint
+// alpha pct/200 -> pct/300 (65: 0.325->0.217, 40: 0.20->0.133),
+// blur view alpha 1 -> 0.85. Render/mechanism/search pill same.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
@@ -62,7 +66,7 @@ function ensureBlur(host){
     }catch(err){log("dock blur: create "+err);return null;}
   }
   e.blur=blur;
-  try{blur.setFrame_([0,0,sz[0],sz[1]]);blur.setHidden_(false);blur.setAlpha_(1);}catch(err){}
+  try{blur.setFrame_([0,0,sz[0],sz[1]]);blur.setHidden_(false);blur.setAlpha_(0.85);}catch(err){}
   // Tint overlay inside blur contentView: above backdrop, below icons,
   // alpha low. Slider controls this tint only, never the blur itself.
   var tint=e.tint,cv=null;
@@ -79,8 +83,8 @@ function ensureBlur(host){
       cv.addSubview_(tint);}catch(err){log("dock blur: tint "+err);tint=null;}
   }
   e.tint=tint;
-  if(tint){try{tint.setFrame_([0,0,sz[0],sz[1]]);tint.setBackgroundColor_(dark(pct/200));tint.setAlpha_(1);tint.setHidden_(false);}catch(err){}}
-  else{try{host.setBackgroundColor_(dark(pct/200));}catch(err){}}
+  if(tint){try{tint.setFrame_([0,0,sz[0],sz[1]]);tint.setBackgroundColor_(dark(pct/300));tint.setAlpha_(1);tint.setHidden_(false);}catch(err){}}
+  else{try{host.setBackgroundColor_(dark(pct/300));}catch(err){}}
   return blur;
 }
 function applyDock(){
@@ -112,7 +116,7 @@ function applyDock(){
     var zi=-1,zc=0,subs=null;try{subs=host.v.subviews();}catch(e){}
     if(subs){zc=subs.length;for(var z=0;z<subs.length;z++)if(subs[z]===blur)zi=z;}
     var names=[];for(var d=0;d<cands.length;d++)names.push(cands[d].n+"@"+cands[d].depth+" "+Math.round(cands[d].w)+"x"+Math.round(cands[d].h));
-    var state="host="+host.n+" "+Math.round(host.w)+"x"+Math.round(host.h)+" blurZ="+zi+"/"+zc+" tintAlpha="+(pctVal()/200)+" cands=["+names.join(",")+"]";
+    var state="host="+host.n+" "+Math.round(host.w)+"x"+Math.round(host.h)+" blurZ="+zi+"/"+zc+" tintAlpha="+(pctVal()/300)+" cands=["+names.join(",")+"]";
     if(state!==lastState){lastState=state;log("dock blur: "+state);}
   }
 }
@@ -173,4 +177,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dockbar iOS 18 UI 1.0.13 loaded");
+log("Dockbar iOS 18 UI 1.0.14 loaded");
