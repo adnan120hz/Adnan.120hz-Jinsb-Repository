@@ -134,6 +134,17 @@
    "section": "Dynamic Island",
    "sha256": "eb0798ea239bd1ae36b20441752d84627b61df4e78a512bfa489b76fee8a41e4",
    "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
+   "description": "Shinchan photo inside the Dynamic Island, always on. Respring before Inject. Learned from LSNguyen's repo.",
+   "file": "packages/com.adnan120hz.dynamicislandshinchan-1.0.0.json",
+   "icon": "icons/dynamic-island-shinchan.png",
+   "id": "com.adnan120hz.dynamicislandshinchan",
+   "name": "Dynamic Island Shinchan",
+   "section": "Dynamic Island",
+   "sha256": "94860a4bd24df81e4dd7fcb889b05af0c4149d25bf56a20a832665211b30f7fe",
+   "version": "1.0.0"
   }
  ]
 }
