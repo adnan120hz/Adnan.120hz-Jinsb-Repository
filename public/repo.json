@@ -182,13 +182,13 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted blur for lock-screen notifications after Solarium off. Respring before Inject.",
-   "file": "packages/com.adnan120hz.notificationfrosted-1.0.0.json",
+   "file": "packages/com.adnan120hz.notificationfrosted-1.0.1.json",
    "icon": "icons/notification-frosted-blur.png",
    "id": "com.adnan120hz.notificationfrosted",
    "name": "Notification Frosted Blur",
    "section": "Notifications",
-   "sha256": "07cf6325f38322dd9fd8c215088be4f3827d608148f47e741335bee1c957c8fa",
-   "version": "1.0.0"
+   "sha256": "f43f4ec9d8220a362239d641a10d984e3502633c591902c2d91a5997102a6b41",
+   "version": "1.0.1"
   }
  ]
 }

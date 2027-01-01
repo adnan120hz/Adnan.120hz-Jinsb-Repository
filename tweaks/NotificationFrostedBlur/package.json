@@ -6,13 +6,13 @@
  "name": "Notification Frosted Blur",
  "prefs": [
   {
-   "default": 40,
+   "default": 30,
    "key": "frostIntensity",
    "kind": "slider",
    "max": 100,
    "min": 0,
    "step": 1,
-   "title": "Frosted intensity %"
+   "title": "Blur intensity %"
   },
   {
    "key": "note",
@@ -21,5 +21,5 @@
   }
  ],
  "section": "Notifications",
- "version": "1.0.0"
+ "version": "1.0.1"
 }

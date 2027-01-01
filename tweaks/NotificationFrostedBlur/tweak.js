@@ -1,4 +1,4 @@
-// Notification Frosted Blur 1.0.0 by Adnan (adnan120hz).
+// Notification Frosted Blur 1.0.1 by Adnan (adnan120hz).
 // Log-proven 2027-01-01: NCPlatterView children are UIVisualEffectView,
 // MTMaterialView (hidden, alpha 0), UIVisualEffectView, and
 // PLPlatterCustomContentView with solid systemBackgroundColor r=23.5.
@@ -8,7 +8,7 @@
 var enabled=true, saved=[], lastLog=0, roots=0, fixed=0;
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}
-function pct(){var p=Number(pref("frostIntensity"));return (p>=0&&p<=100)?p:40;}
+function pct(){var p=Number(pref("frostIntensity"));return (p>=0&&p<=100)?p:30;}
 function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;
   var a=1,h=false,b=null;
   try{a=Number(v.alpha());}catch(e){}
@@ -53,4 +53,4 @@ try{hook("PLPlatterCustomContentView","setBackgroundColor:",function(self,orig,c
 });}catch(e){log("notif hook: "+e);}
 try{hook("NCPlatterView","layoutSubviews",function(self,orig){orig();after(0.02,apply);});}catch(e){}
 after(0.1,apply);every(1,apply);
-log("Notification Frosted Blur 1.0.0 loaded");
+log("Notification Frosted Blur 1.0.1 loaded");
