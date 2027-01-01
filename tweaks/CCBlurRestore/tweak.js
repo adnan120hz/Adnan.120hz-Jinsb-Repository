@@ -1,4 +1,4 @@
-// CC Blur Restore 1.7.7 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.7.8 by Adnan (adnan120hz) - GPL-3.0, original code.
 // 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
@@ -17,7 +17,7 @@ function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
 }
 function dark(a) {
-  // 1.7.7 frosted glass: milky white tint instead of near-black
+  // 1.7.8 frosted glass: milky white tint instead of near-black
   // transparent paint, same alpha/geometry/render paths as 1.6.5.
   try { return cls("UIColor").colorWithWhite_alpha_(0.12, a); }
   catch (e) { return null; }
@@ -118,6 +118,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
   var n = cname(v);
   if (n === "UIImageView" || n === "UILabel" || n === "CCUICAPackageView") return;
   var size = frameSize(v);
+  if (n === "CCUIRoundButton") sliderGlow(v);
   if (n === "CCUIContinuousSliderView" || n === "_CCUIBaseSliderContentView") inSlider = true;
   var full = parentSize[0] > 0 && Math.abs(size[0] - parentSize[0]) < 2 &&
              Math.abs(size[1] - parentSize[1]) < 2;
@@ -409,4 +410,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.7.7 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.7.8 loaded", device.model, "iOS", device.system);
