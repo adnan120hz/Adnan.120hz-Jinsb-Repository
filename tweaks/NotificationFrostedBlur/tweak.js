@@ -1,4 +1,4 @@
-// Notification Frosted Blur 1.0.1 by Adnan (adnan120hz).
+// Notification Frosted Blur 1.0.2 by Adnan (adnan120hz).
 // Log-proven 2027-01-01: NCPlatterView children are UIVisualEffectView,
 // MTMaterialView (hidden, alpha 0), UIVisualEffectView, and
 // PLPlatterCustomContentView with solid systemBackgroundColor r=23.5.
@@ -15,11 +15,22 @@ function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;
   try{h=v.isHidden();}catch(e){}
   try{b=v.backgroundColor();}catch(e){}
   saved.push({v:v,a:a,h:h,b:b});}
+function hasSpacer(v,d){
+  if(!v||d<0)return false;
+  if(cname(v)==="CSProminentUISpacerView")return true;
+  var s=null;try{s=v.subviews();}catch(e){}
+  if(s)for(var i=0;i<s.length;i++)if(hasSpacer(s[i],d-1))return true;
+  return false;
+}
 function apply(){
   if(!enabled)return;
   roots=0;fixed=0;
   var list=null;try{list=views("NCPlatterView");}catch(e){}
   if(list)for(var i=0;i<list.length;i++){
+    // Clock platter (CSProminentUISpacerView inside NCPlatterView)
+    // must stay untouched: painting it made the grey glitch box
+    // behind the lock-screen clock (log-proven 2027-01-01).
+    if(hasSpacer(list[i],4))continue;
     roots++;
     var subs=null;try{subs=list[i].subviews();}catch(e){}
     if(!subs)continue;
@@ -53,4 +64,4 @@ try{hook("PLPlatterCustomContentView","setBackgroundColor:",function(self,orig,c
 });}catch(e){log("notif hook: "+e);}
 try{hook("NCPlatterView","layoutSubviews",function(self,orig){orig();after(0.02,apply);});}catch(e){}
 after(0.1,apply);every(1,apply);
-log("Notification Frosted Blur 1.0.1 loaded");
+log("Notification Frosted Blur 1.0.2 loaded");

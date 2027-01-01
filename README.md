@@ -26,7 +26,7 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 - **Frosted intensity** slider (default 40%)
 
 
-### Notification Frosted Blur — 1.0.1
+### Notification Frosted Blur — 1.0.2
 
 Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.
 
