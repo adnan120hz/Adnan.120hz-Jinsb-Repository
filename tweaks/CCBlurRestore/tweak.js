@@ -1,4 +1,5 @@
-// CC Blur Restore 1.6.4 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.6.5 by Adnan (adnan120hz) - GPL-3.0, original code.
+// 1.6.5 = 1.6.4 + slider radius re-applied in slider layout (drag fix).
 // 1.6.4 = 1.6.3 + slider fill material radius follows corner radius.
 // 1.6.3 = 1.6.0 + brightness/volume slider corners follow radius only.
 // 1.6.0 = 1.3.2 + custom tile corner radius slider (default 28 = 1.3.2).
@@ -328,6 +329,58 @@ try {
     });
 } catch (e) { log("CCBlur session bg hook skip " + e); }
 
+// Drag only (1.6.5): 1.6.4 approved at rest, but while dragging
+// brightness/volume the white pill snapped back to native r=34
+// (black corners under the fill), normal again on release. Native
+// slider layout resets the fill material cornerRadius on every
+// layout pass during the drag; apply() only runs on the 1s timer,
+// so it lost until the drag stopped. Hook layoutSubviews on the
+// slider classes ONLY: after orig() (native reset done), re-apply
+// the exact 1.6.4 radius to this slider's own subtree (material +
+// fill clip + tall stack). No full walk, no paint, nothing else.
+var inSliderLayoutHook = false;
+function reapplySliderRadius(v, d, parentName) {
+  if (!v || d > 6) return;
+  var n = cname(v);
+  var size = frameSize(v);
+  if (n === "MTMaterialView" && size[0] >= 60) {
+    var mr = Math.min(tileRadius, size[0] / 2);
+    try { v.layer().setCornerRadius_(mr); } catch (e) {}
+    try { v.layer().setMaskedCorners_(15); } catch (e) {}
+    try { v.layer().setMasksToBounds_(true); } catch (e) {}
+    try { v.setClipsToBounds_(true); } catch (e) {}
+  } else if (n === "UIView" && parentName === "_CCUIBaseSliderContentView" &&
+             size[0] >= 60) {
+    var fr = Math.min(tileRadius, size[0] / 2);
+    try { v.layer().setCornerRadius_(fr); } catch (e) {}
+    try { v.layer().setMaskedCorners_(12); } catch (e) {}
+    try { v.layer().setMasksToBounds_(true); } catch (e) {}
+    try { v.setClipsToBounds_(true); } catch (e) {}
+  } else if (size[1] > size[0] * 1.5 && size[0] >= 60) {
+    roundCorners(v, size);
+  }
+  var s = [];
+  try { s = v.subviews() || []; } catch (e) {}
+  for (var i = 0; i < s.length; i++) reapplySliderRadius(s[i], d + 1, n);
+}
+var SLIDER_HOOK_CLASSES = [
+  "CCUIContinuousSliderView",
+  "_CCUIBaseSliderContentView"
+];
+for (var sh = 0; sh < SLIDER_HOOK_CLASSES.length; sh++) {
+  (function (name) {
+    try {
+      hook(name, "layoutSubviews", function (self, orig) {
+        orig();
+        if (!enabled || inSliderLayoutHook) return;
+        inSliderLayoutHook = true;
+        try { reapplySliderRadius(self, 0, ""); } catch (e) {}
+        inSliderLayoutHook = false;
+      });
+    } catch (e) { log("CCBlur slider layout hook skip " + name + " " + e); }
+  })(SLIDER_HOOK_CLASSES[sh]);
+}
+
 after(0.5, apply);
 every(1, apply);
 onPrefs(apply);
@@ -336,4 +389,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.6.4 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.6.5 loaded", device.model, "iOS", device.system);
