@@ -1,4 +1,4 @@
-// Notification Probe 1.1.0 - log only, changes nothing.
+// Notification Probe 1.2.0 - log only, changes nothing.
 // Solarium off makes lock-screen notifications solid black with no
 // blur (device screenshot 2027-01-01). This probe dumps the view
 // subtree of notification platter classes so the exact background
@@ -25,14 +25,12 @@ function dump(v,d,ind){
   }catch(e){log(ind+"err "+e);}
 }
 var CLASSES=[
-  "CSMainPageView",
-  "CSProminentDisplayView",
-  "CSProminentTimeView",
-  "SBFLockScreenDateView",
-  "CSDateView",
-  "CSProminentSubtitleDateView",
+  "CSCoverSheetContentsContainerView",
+  "CSProminentUISpacerView",
   "CSAdjunctListView",
-  "CSNotificationAdjunctListView"
+  "CSNotificationAdjunctListView",
+  "CSProminentDisplayViewController",
+  "CSMainPageContentViewController"
 ];
 var lastSig="";
 function scan(){
@@ -49,7 +47,7 @@ function scan(){
   log("NotifProbe ===== BEGIN hits="+found.length+" =====");
   for(var k=0;k<found.length;k++){
     log("NotifProbe ROOT "+found[k].cls);
-    dump(found[k].view,8,"NotifProbe ");
+    dump(found[k].view,10,"NotifProbe ");
     var cur=found[k].view;
     for(var d=0;d<6;d++){
       try{cur=cur.superview();}catch(e){cur=null;}
@@ -61,4 +59,4 @@ function scan(){
 }
 every(2,scan);
 after(0.5,scan);
-log("Notification Probe 1.1.0 loaded; lock phone with notification visible, wait 2s, send log, disable after.");
+log("Notification Probe 1.2.0 loaded; lock phone with notification visible, wait 2s, send log, disable after.");
