@@ -17,3 +17,11 @@ Order Adnan 2027-01-01: render 1.4.3 rusak, balik ke 1.3.2, satu byte ga ada yan
   (name di package tetap "CC Blur Restore", prefs original ikut balik).
 - Dock 1.0.8 + App Library 1.0.5 tidak disentuh, probe tetap hide.
 - node --check lolos.
+
+## Restore ulang 2027-01-01 (setelah 1.5.3)
+- Order Adnan: restore all code ke v1.3.2, janji lihat per byte.
+- Listing balik menunjuk package original 1.3.2, 1.5.0-1.5.3 keluar dari listing.
+- Package sha256 2768d73e6a79b1b5963e2c2d299201a4444ee576e29fba1e9212c99038083003,
+  script sha256 d9df88cdbfa0425119e6a6139f9476a79e705a04e661a6d8f52a409c16ff47d2.
+- Regenerasi package dari source = byte-identical, diff nol.
+- Dock 1.0.8 + App Library 1.0.5 tidak diubah.

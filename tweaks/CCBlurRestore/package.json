@@ -5,8 +5,8 @@
  "name": "CC Blur Restore",
  "prefs": [
   {
-   "default": 36,
-   "key": "materialAlpha151",
+   "default": 42,
+   "key": "materialAlpha",
    "kind": "slider",
    "max": 100,
    "min": 0,
@@ -24,9 +24,9 @@
   },
   {
    "kind": "note",
-   "title": "1.5.3: kotak circular R30 only on big tiles; slider/DND/circle pill continuous R=half, slider container matches white fill exactly. Colour + music blur unchanged."
+   "title": "Start at 25, then 12, then 0. Screenshot each step. Turning the tweak off restores the original alpha."
   }
  ],
  "section": "Control Center",
- "version": "1.5.3"
+ "version": "1.3.2"
 }

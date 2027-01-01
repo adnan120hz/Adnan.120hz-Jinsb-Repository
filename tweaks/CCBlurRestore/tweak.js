@@ -1,4 +1,4 @@
-// CC Blur Restore 1.5.3 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.3.1 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -12,13 +12,6 @@ function cname(v) {
   try { return String(v.class() || ""); } catch (e) { return ""; }
 }
 function dark(a) {
-  // 1.5.1 re-audit reference (828x1792): backdrop lum ~49-62,
-  // tile interior 23-34, music 33->27 gradient, slider top ~57:
-  // dark GREY translucent, backdrop blur still shows through,
-  // not pure black. Pure-black paint was too pekat. Paint back
-  // to white 0.08 (1.3.2 approved) + default pct 36: stacked
-  // layers eff ~0.66 -> tile lum ~32 over 55 backdrop, blur
-  // gradient visible like reference.
   try { return cls("UIColor").colorWithWhite_alpha_(0.08, a); }
   catch (e) { return null; }
 }
@@ -50,22 +43,7 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  // 1.5.3 measured in pt from iOS 18 reference (828x1792 = 414x896pt):
-  // grid unit 68pt, gap 17pt, margin 46pt.
-  // - Big tile 153x153pt (68+17+68): corner left-edge insets fit a
-  //   CIRCLE R=30pt exactly (y160 inset15, y166 inset7.5, y172
-  //   inset3.5). This is the only "kotak" part: circular R30.
-  // - Slider 68x153pt: top/bottom insets wider than a circle,
-  //   pill R=34pt (=width/2) CONTINUOUS curve. Fill white bottom
-  //   follows the same pill. 1.5.2 forced slider R23 circular, so
-  //   the black container corners stuck out past the pill fill
-  //   (device shot: black sisa at bottom corners). Container must
-  //   match fill exactly: R=m/2 continuous.
-  // - DND/Focus 153x69pt: pill R=34.5pt (=height/2) continuous,
-  //   not R27 circular. Circle 68pt diameter: R=m/2 continuous.
-  var bigTile = m > 80 && Math.abs(size[0] - size[1]) < 4;
-  var r = bigTile ? 30 : m / 2;
-  try { v.layer().setCornerCurve_(bigTile ? "circular" : "continuous"); } catch (e) {}
+  var r = m <= 80 ? m / 2 : 28;
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -104,7 +82,7 @@ var CONTAINERS = {
 };
 
 var visited = [];
-function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, inSlider, inMusic) {
+function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, inSlider) {
   if (!v || d > 10) return;
   if (visited.indexOf(v) >= 0) return; // roots overlap: walk once
   visited.push(v);
@@ -163,14 +141,6 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
       } else if (a > 0 && savedEntry(v)) {
         try { v.setAlpha_(op); } catch (e) {}
       }
-    } else if (inMusic) {
-      // 1.5.2: main music tile was solid black, no blur (device shot:
-      // music lum ~21 vs connectivity ~44). Stacked paint: container
-      // + music-bg descendants + full-frame descendants each bg.
-      // One painted layer only (the music-bg entry below); inner
-      // full-frame views cleared so backdrop blur shows through.
-      setBg(v, dark(0));
-      roundCorners(v, size);
     } else if (!inSession) {
       // Inside expanded music session: no second surface. Session is
       // the one painted layer (log EXP0); full-frame descendants
@@ -184,9 +154,6 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
   } else if (CONTAINERS[n]) {
     if (n === "CCUIContentModuleContainerView" && size[0] > 250) {
       setBg(v, dark(0)); // clear leftover full-sheet paint from <=1.2.2
-    } else if (inMusic) {
-      setBg(v, dark(0));
-      roundCorners(v, size);
     } else if (!sheetAncestor && !inSession) {
       found++;
       setBg(v, d === 0 ? bg : bgSoft);
@@ -199,11 +166,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
     found++;
     setBg(v, bgSoft);
     inSession = true;
-  } else if (inMusic && !inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
-    setBg(v, dark(0));
-    roundCorners(v, size);
   } else if (!inSession && !inSlider && size[0] > 100 && size[1] > 100 && isMusicBg(n)) {
-    inMusic = true;
     // Music module inner background (inside its container, deeper than 6).
     // Skipped inside expanded session: CrossfadeImageView (336, a=0.55)
     // + BackdropView (317x566, a=0) painted over session = stacked dark.
@@ -218,7 +181,7 @@ function walk(v, d, parentName, parentSize, bg, bgSoft, op, sheet, inSession, in
   var s = [];
   try { s = v.subviews() || []; } catch (e) {}
   for (var i = 0; i < s.length; i++) {
-    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession, inSlider, inMusic);
+    walk(s[i], d + 1, n, size, bg, bgSoft, op, sheet, inSession, inSlider);
   }
 }
 
@@ -227,8 +190,8 @@ function apply() {
   found = 0;
   faded = 0;
   visited = [];
-  var pct = Number(pref("materialAlpha151"));
-  if (isNaN(pct)) pct = 36;
+  var pct = Number(pref("materialAlpha"));
+  if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
   var op = pct / 100;
   var bg = dark(op);
@@ -304,8 +267,8 @@ for (var h = 0; h < HOOK_CLASSES.length; h++) {
 // No other branch, slider, or colour is changed from 1.3.0.
 var inSessionBgHook = false;
 function sessionSoftBg() {
-  var pct = Number(pref("materialAlpha151"));
-  if (isNaN(pct)) pct = 36;
+  var pct = Number(pref("materialAlpha"));
+  if (isNaN(pct)) pct = 42;
   pct = Math.max(0, Math.min(95, pct));
   return dark((pct / 100) * 0.5);
 }
@@ -338,4 +301,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.5.3 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.3.2 loaded", device.model, "iOS", device.system);
