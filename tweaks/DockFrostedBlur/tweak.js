@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.11 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.12 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -11,6 +11,11 @@
 // _UIVisualEffectBackdropView (isBg matches "backdrop") with tint +
 // alpha, killing the blur. Fix 1.0.11: never walk/paint any
 // VisualEffect subtree; log blur insertion state once.
+// 1.0.12: blur present on device but solid black (Adnan 22:38 WIB,
+// frostIntensity=65 -> tint alpha 0.65 over dark blur drowned frost).
+// CC approved look runs materialAlpha=20 on his device. Scale dock
+// tint alpha = pct/200: default 40 -> 0.20 (same as his CC), his
+// 65 -> 0.325. Search pill (no blur layer) keeps pct/100.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0;
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
@@ -53,9 +58,10 @@ function walk(v,depth,rootSize){
   if(depth>0&&isBg(n)&&s[0]>=rootSize[0]*0.8&&s[1]>=rootSize[1]*0.8){
     remember(v);
     var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
-    try{v.setBackgroundColor_(dark(pct/100));}catch(e){}
-    if(n==="UIView"){ensureBlur(v);try{v.setAlpha_(1);}catch(e){}}
-    else try{v.setAlpha_(0.7+0.3*pct/100);}catch(e){}
+    if(n==="UIView"){try{v.setBackgroundColor_(dark(pct/200));}catch(e){}
+      ensureBlur(v);try{v.setAlpha_(1);}catch(e){}}
+    else{try{v.setBackgroundColor_(dark(pct/100));}catch(e){}
+      try{v.setAlpha_(0.7+0.3*pct/100);}catch(e){}}
     faded++;
   }
   var subs=null;try{subs=v.subviews();}catch(e){}
@@ -128,4 +134,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dockbar iOS 18 UI 1.0.11 loaded");
+log("Dockbar iOS 18 UI 1.0.12 loaded");
