@@ -32,10 +32,6 @@ iOS 26 style battery icon on iOS 27: frame with cap, level, % inside, and chargi
 - **Show % inside battery** switch
 - **Icon colour**: Auto / White / Black
 
-### LiquidIsland — 12.1.0
-
-Liquid Glass for Dynamic Island, based on the original by DAN9, ported to jinsb by LSNguyen and shared with permission. Respring before Inject, turn off ShimaStyle.
-
 ## Add this source in jinsb
 
 1. Install [jinsb](https://github.com/34306/jinsb) by Huy Nguyen (34306) directly — not through LiveContainer, it must keep `arm64e`.
