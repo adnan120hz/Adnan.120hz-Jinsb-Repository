@@ -6,7 +6,7 @@
  "prefs": [
   {
    "default": 42,
-   "key": "materialAlpha",
+   "key": "materialAlpha150",
    "kind": "slider",
    "max": 100,
    "min": 0,
@@ -24,9 +24,9 @@
   },
   {
    "kind": "note",
-   "title": "Start at 25, then 12, then 0. Screenshot each step. Turning the tweak off restores the original alpha."
+   "title": "1.5.0 matches the iOS 18 reference: deep black tiles, 30pt corners. Slider resets to 42; adjust to taste."
   }
  ],
  "section": "Control Center",
- "version": "1.3.2"
+ "version": "1.5.0"
 }
