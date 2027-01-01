@@ -6,13 +6,13 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Frosted glass Control Center tiles after Solarium is disabled: dark milky material, glow around the brightness/volume sliders only, no border. Glyphs untouched.",
-   "file": "packages/com.adnan120hz.ccblurrestore-1.7.5.json",
+   "file": "packages/com.adnan120hz.ccblurrestore-1.7.6.json",
    "icon": "icons/ios18-control-center.png",
    "id": "com.adnan120hz.ccblurrestore",
    "name": "iOS 18 Control Center",
    "section": "1. Control Center",
-   "sha256": "1312cb17341a823b2a7fd9017dfe21292bae69a546cf2fa960710f8041431d83",
-   "version": "1.7.5"
+   "sha256": "8410491fe68265704f1392336f194a65feffbb5f948dbe63bee15fdf8d36ab23",
+   "version": "1.7.6"
   },
   {
    "author": "Adnan (adnan120hz)",
