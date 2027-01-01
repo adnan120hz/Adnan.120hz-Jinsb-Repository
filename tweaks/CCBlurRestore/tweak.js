@@ -1,4 +1,4 @@
-// CC Blur Restore 1.5.2 by Adnan (adnan120hz) - GPL-3.0, original code.
+// CC Blur Restore 1.5.3 by Adnan (adnan120hz) - GPL-3.0, original code.
 // Device probe (iPhone14,7 iOS 27.0.1): no MTMaterialView in CC tree.
 // White = plain UIView full-frame state backgrounds inside CCUIRoundButton,
 // plus module container / slider content backgrounds. Glyphs untouched.
@@ -50,18 +50,22 @@ function roundCorners(v, size) {
   // keep the 1.0.2 dark background, just clip it to the tile shape.
   var m = Math.min(size[0], size[1]);
   if (!(m > 0)) return;
-  // 1.5.1 measured: tile left x=92 top y=312, corner boundary
-  // circle fit R=55px = 27.5pt at 2x; DND tile same fit.
-  // Radius 28pt, wide-short capped 28 not pill. Circles and
-  // tall sliders keep m/2.
-  // 1.5.2 measured ref corners: tile R=60px=30pt, DND R=53px=26.5pt,
-  // slider R=46px=23pt, circles m/2. Curve is CIRCULAR, not fluid/
-  // continuous: set cornerCurve circular explicitly (native CC
-  // layers are continuous, that was the fluid look Adnan rejected).
-  var r = (size[1] > size[0] * 1.5) ? 23
-        : (size[0] > size[1] && size[1] > 50) ? Math.min(27, size[1] / 2)
-        : (m <= 80 ? m / 2 : 30);
-  try { v.layer().setCornerCurve_("circular"); } catch (e) {}
+  // 1.5.3 measured in pt from iOS 18 reference (828x1792 = 414x896pt):
+  // grid unit 68pt, gap 17pt, margin 46pt.
+  // - Big tile 153x153pt (68+17+68): corner left-edge insets fit a
+  //   CIRCLE R=30pt exactly (y160 inset15, y166 inset7.5, y172
+  //   inset3.5). This is the only "kotak" part: circular R30.
+  // - Slider 68x153pt: top/bottom insets wider than a circle,
+  //   pill R=34pt (=width/2) CONTINUOUS curve. Fill white bottom
+  //   follows the same pill. 1.5.2 forced slider R23 circular, so
+  //   the black container corners stuck out past the pill fill
+  //   (device shot: black sisa at bottom corners). Container must
+  //   match fill exactly: R=m/2 continuous.
+  // - DND/Focus 153x69pt: pill R=34.5pt (=height/2) continuous,
+  //   not R27 circular. Circle 68pt diameter: R=m/2 continuous.
+  var bigTile = m > 80 && Math.abs(size[0] - size[1]) < 4;
+  var r = bigTile ? 30 : m / 2;
+  try { v.layer().setCornerCurve_(bigTile ? "circular" : "continuous"); } catch (e) {}
   try { v.layer().setCornerRadius_(r); } catch (e) {}
   try { v.layer().setMasksToBounds_(true); } catch (e) {}
   try { v.setClipsToBounds_(true); } catch (e) {}
@@ -334,4 +338,4 @@ onSwitch(function (on) {
   if (on) apply(); else restore();
   log("CC Blur Restore " + (on ? "on" : "off"));
 });
-log("CC Blur Restore 1.5.2 loaded", device.model, "iOS", device.system);
+log("CC Blur Restore 1.5.3 loaded", device.model, "iOS", device.system);

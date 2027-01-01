@@ -24,9 +24,9 @@
   },
   {
    "kind": "note",
-   "title": "1.5.2: music tile translucent blur (one layer), circular corners 30/27/23pt like iOS 18 reference, not fluid. Colour unchanged."
+   "title": "1.5.3: kotak circular R30 only on big tiles; slider/DND/circle pill continuous R=half, slider container matches white fill exactly. Colour + music blur unchanged."
   }
  ],
  "section": "Control Center",
- "version": "1.5.2"
+ "version": "1.5.3"
 }
