@@ -1,4 +1,4 @@
-// Dynamic Island Custom Photo 1.1.0 by Adnan (adnan120hz).
+// Dynamic Island Custom Photo 1.1.1 by Adnan (adnan120hz).
 // Original code. Learned from LSNguyen's repo:
 // root SBSystemApertureContainerView, hide the MagiciansCurtain black layer,
 // insert a new host view inside the container, re-apply on layout.
