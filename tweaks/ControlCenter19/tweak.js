@@ -1,15 +1,15 @@
-// iOS 19 Control Center 1.0.0 by Adnan (adnan120hz) - original code.
+// iOS 19 Control Center 1.0.1 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by meowfox (https://jinsb.meowfox.net);
-// no meowfox code inside. Frosted material, system native rounded
-// corner preserved (no forced iOS 18 corner).
+// no meowfox code inside. Based on iOS 18 Control Center 2.0.2;
+// frosted material kept, corner follows system native rounded shape.
 // 2.0.0 failed on device (no change): it called the original glass
 // configuration first, then inserted a panel behind the white cover
-// and never darkened the overlay. 2.0.1 intercepts at the source:
+// and never darkened the overlay. 2.0.2 intercepts at the source:
 // glass is never configured on our surfaces, host background channel
 // is cleared before the panel goes in, overlay gets dark material.
 // SAFETY: hook-only + one-shot refresh after presentation. No timer
 // loop, no census, no tree walk (probe census preceded a respring).
-var active = false;
+var active = true;
 var updating = false;
 var TILE_TAG = 12021;
 var CUSTOM_TAG = 12022;
@@ -38,15 +38,6 @@ function boundsOf(v) {
   } catch (e) {}
   return [0, 0, 0, 0];
 }
-function frameOf(v) {
-  try {
-    var f = v.frame();
-    if (f && f.length === 4) return [Number(f[0]), Number(f[1]), Number(f[2]), Number(f[3])];
-    var p = String(f).split(",");
-    if (p.length === 4) return [parseFloat(p[0]), parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3])];
-  } catch (e) {}
-  return boundsOf(v);
-}
 function prefOn(key) {
   if (!active) return false;
   try {
@@ -55,16 +46,12 @@ function prefOn(key) {
   } catch (e) {}
   return true;
 }
-function nativeRadius(host, w, h) {
+function radiusFor(w, h) {
   var m = Math.min(w, h);
   if (!(m > 0)) return 0;
-  try {
-    var r = Number(host.layer().cornerRadius());
-    if (r > 0) return Math.min(r, m / 2);
-  } catch (e) {}
-  return h > w * 1.5 || m <= 80 ? m / 2 : m * 0.2;
+  if (h > w * 1.5 && w <= 80) return w / 2; // slider pill, system
+  return m <= 80 ? m / 2 : m * 0.2; // system native rounded tile
 }
-function radiusFor(w, h, host) { return nativeRadius(host, w, h); }
 function blur(style) {
   if (!blurCache[style]) {
     try { blurCache[style] = cls("UIBlurEffect").effectWithStyle_(style); }
@@ -232,7 +219,7 @@ function applySurface(host, tag, key) {
   if (rect[2] > 250 && tag === TILE_TAG) return; // expanded sheet
   var radius = tag === CUSTOM_TAG && Math.min(rect[2], rect[3]) <= 80
     ? Math.min(rect[2], rect[3]) / 2
-    : radiusFor(rect[2], rect[3], host);
+    : radiusFor(rect[2], rect[3]);
   if (isKind(host, "UIVisualEffectView")) {
     swapMaterial(host, key, "effect");
   } else {
@@ -240,6 +227,14 @@ function applySurface(host, tag, key) {
     ensurePanel(host, tag, radius);
   }
   clipHost(host, radius);
+  try {
+    var subs = host.subviews() || [];
+    for (var i = 0; i < subs.length; i++) {
+      var sn = cname(subs[i]);
+      if (sn.indexOf("MaterialView") >= 0 || sn.indexOf("VisualEffectView") >= 0 ||
+          sn.indexOf("BackgroundView") >= 0) clipHost(subs[i], radius);
+    }
+  } catch (e) {}
 }
 function applyTile(view) {
   var own = false;
@@ -248,18 +243,65 @@ function applyTile(view) {
   applySurface(view, TILE_TAG, "tiles");
   counts.tile++;
 }
+
+// Expanded media: background view carries filters/crossfade, so a
+// background swap alone renders as a giant white sheet when expanded
+// (device 2.0.1). Sibling dark blur panel above the background view,
+// below session content, only while expanded; collapsed keeps the
+// approved swap. Original implementation.
+function applyMedia(bg) {
+  if (!bg || !prefOn("custom")) return;
+  var rect = boundsOf(bg);
+  var parent = null;
+  try { parent = bg.superview(); } catch (e) {}
+  if (!parent) return;
+  var expanded = rect[2] >= 200 && rect[3] >= 300;
+  if (!expanded) {
+    removePanel(parent, MEDIA_TAG);
+    swapMaterial(bg, "custom", "background");
+    clipHost(bg, radiusFor(rect[2], rect[3]));
+    return;
+  }
+  var panel = findTagged(parent, MEDIA_TAG);
+  if (!panel) {
+    try {
+      panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(2));
+    } catch (e) { return; }
+    try { panel.setTag_(MEDIA_TAG); } catch (e) {}
+    try { panel.setUserInteractionEnabled_(false); } catch (e) {}
+    try { panel.setAutoresizingMask_(18); } catch (e) {}
+    try {
+      var tint = cls("UIView").alloc().initWithFrame_(rect);
+      var black = cls("UIColor").colorWithWhite_alpha_(0, 0.42);
+      tint.setBackgroundColor_(black);
+      tint.setAutoresizingMask_(18);
+      tint.setUserInteractionEnabled_(false);
+      panel.contentView().addSubview_(tint);
+    } catch (e) {}
+    try { parent.insertSubview_aboveSubview_(panel, bg); }
+    catch (e) {
+      try { parent.insertSubview_atIndex_(panel, 1); } catch (e2) { return; }
+    }
+    try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
+  }
+  var frame = null;
+  try { frame = bg.frame(); } catch (e) {}
+  try { panel.setFrame_(frame || rect); } catch (e) {}
+  try { panel.layer().setCornerRadius_(radiusFor(rect[2], rect[3])); } catch (e) {}
+  clipHost(panel, radiusFor(rect[2], rect[3]));
+  clipHost(bg, radiusFor(rect[2], rect[3]));
+  counts.custom++;
+  inspect("media expanded panel " + Math.round(rect[2]) + "x" + Math.round(rect[3]));
+}
 function applyPlatter(view) {
   if (!view) return;
   var n = cname(view);
   if (n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
-    var mrect = boundsOf(view);
-    if (mrect[2] >= 200 && mrect[3] >= 300) applyMediaBackground(view);
-    else { swapMaterial(view, "custom", "background");
-      clipHost(view, radiusFor(mrect[2], mrect[3], view)); }
+    applyMedia(view);
   } else if (n === "_CCUIBaseSliderContentView") {
     swapMaterial(view, "custom", "background");
     var rect = boundsOf(view);
-    clipHost(view, radiusFor(rect[2], rect[3], view));
+    clipHost(view, radiusFor(rect[2], rect[3]));
   } else {
     applySurface(view, CUSTOM_TAG, "custom");
   }
@@ -274,123 +316,6 @@ function sliderGlow(v) {
     v.layer().setShadowOffset_({ width: 0, height: 0 });
     v.layer().setMasksToBounds_(false);
   } catch (e) {}
-}
-// Brightness/volume: custom corner on slider host + elastic content
-// only. Fill/glyph subviews are never clipped or swapped (clipping
-// them in 2.0.5 made giant white fill + lost glyph). No glow here:
-// sliderGlow set masksToBounds=false after clipHost, undoing corner.
-function applySlider(slider, count) {
-  if (!slider || !prefOn("custom")) return;
-  try {
-    var elastic = slider.elasticContentView();
-    if (!elastic) return;
-    swapMaterial(elastic, "custom", "background");
-    var rect = boundsOf(elastic);
-    if (!(rect[2] > 0 && rect[3] > 0)) return;
-    var radius = rect[2] / 2;
-    clipHost(elastic, radius);
-    clipHost(slider, radius);
-    if (count) counts.slider++;
-  } catch (e) {}
-}
-// Slider bottom fill: white shape is MTMaterialView (native r=34
-// pill) inside fill UIView (child of _CCUIBaseSliderContentView).
-// 2.0.9 failed: only CCUIBaseSliderView layout was hooked; native
-// _CCUIBaseSliderContentView layout runs after parent layout and
-// resets fill radius to pill, undoing fix. 1.7.11 proved hooking
-// CCUIContinuousSliderView + _CCUIBaseSliderContentView, depth 6,
-// parent-name check. Same here. Only fill UIView (masked bottom
-// 12) + its material (masked 15); glyph untouched, no clip-all.
-function setFillRadius(view, radius, masked) {
-  var before = -1;
-  try { before = Number(view.layer().cornerRadius()); } catch (e) {}
-  try { view.layer().setCornerRadius_(radius); } catch (e) {}
-  try { view.layer().setCornerCurve_("circular"); } catch (e) {}
-  try { view.layer().setMaskedCorners_(masked); } catch (e) {}
-  try { view.layer().setMasksToBounds_(true); } catch (e) {}
-  try { view.setClipsToBounds_(true); } catch (e) {}
-  if (before !== radius) {
-    var after = -1;
-    try { after = Number(view.layer().cornerRadius()); } catch (e) {}
-    inspect("slider fill " + cname(view) + " radius " + before +
-      " -> " + after + " want=" + radius + " masked=" + masked);
-  }
-}
-function fixSliderFill(view, depth, radius, parentName) {
-  if (!view || depth > 6) return;
-  var n = cname(view);
-  var rect = boundsOf(view);
-  if (rect[2] >= 60) {
-    if (n === "MTMaterialView") { setFillRadius(view, radius, 15); return; }
-    if (n === "UIView" && parentName === "_CCUIBaseSliderContentView") {
-      setFillRadius(view, radius, 12);
-    }
-  }
-  try {
-    var subs = view.subviews() || [];
-    for (var i = 0; i < subs.length; i++) {
-      fixSliderFill(subs[i], depth + 1, radius, n);
-    }
-  } catch (e) {}
-}
-// Expanded music: Swift background (filters/crossfade, opaque fill)
-// is white sheet. Alpha it 0, sibling factory-material panel
-// (recipe 8, same as collapsed tile) above it, below session
-// content. Blur16 alone was grey; factory + tint is frosted dark.
-function applyMediaBackground(view) {
-  if (!view || !prefOn("custom")) return;
-  var rect = boundsOf(view);
-  var parent = null;
-  try { parent = view.superview(); } catch (e) {}
-  if (!parent) return;
-  if (!(rect[2] >= 200 && rect[3] >= 300)) {
-    removePanel(parent, MEDIA_TAG);
-    try { view.setAlpha_(1); } catch (e) {}
-    return;
-  }
-  try { view.setAlpha_(0); } catch (e) {}
-  // Settled grey: session/parent opaque bg sits above panel.
-  // Clear light bg on parent chain (panel below shows through).
-  var chain = parent, hops = 0, chainLog = [];
-  while (chain && hops < 3) {
-    var bg = "";
-    try { bg = String(chain.backgroundColor() || ""); } catch (e) {}
-    chainLog.push(cname(chain) + " f=" + frameOf(chain).join(",") + " bg=" + bg);
-    if (bg.indexOf("systemBackground") >= 0 ||
-        bg.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
-        bg.indexOf("whiteColor") >= 0) {
-      try { chain.setBackgroundColor_(clearColor()); } catch (e) {}
-    }
-    try { chain = chain.superview(); } catch (e) { break; }
-    hops++;
-  }
-  var logKey = chainLog.join(" | ");
-  if (logKey !== applyMediaBackground._last) {
-    applyMediaBackground._last = logKey;
-    inspect("media chain " + logKey);
-  }
-  var panel = findTagged(parent, MEDIA_TAG);
-  if (!panel) {
-    panel = factoryMaterial();
-    if (!panel) return;
-    try { panel.setTag_(MEDIA_TAG); } catch (e) {}
-    try { panel.setUserInteractionEnabled_(false); } catch (e) {}
-    try { panel.setClipsToBounds_(true); } catch (e) {}
-    try { panel.setAutoresizingMask_(0); } catch (e) {}
-    try {
-      panel.setBackgroundColor_(
-        cls("UIColor").colorWithWhite_alpha_(0, 0.18));
-    } catch (e) {}
-    try { parent.insertSubview_aboveSubview_(panel, view); }
-    catch (e) { return; }
-    try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
-  }
-  try { panel.setFrame_(frameOf(view)); } catch (e) {}
-  try { panel.layer().setCornerRadius_(nativeRadius(view, rect[2], rect[3])); } catch (e) {}
-  try { panel.layer().setMaskedCorners_(15); } catch (e) {}
-  try { panel.layer().setMasksToBounds_(true); } catch (e) {}
-  inspect("media expanded panel radius=" + nativeRadius(view, rect[2], rect[3]) +
-    " frame=" + frameOf(view).join(","));
 }
 function applyRoundButton(label) {
   if (!prefOn("custom")) return;
@@ -426,9 +351,8 @@ function applyExpandedMenu(controller) {
     if (!visible) { removePanel(host, MENU_TAG); return; }
     swapMaterial(host, "custom", "panel");
     var mrect = boundsOf(host);
-    var mradius = nativeRadius(host, mrect[2], mrect[3]);
-    ensurePanel(host, MENU_TAG, mradius);
-    clipHost(host, mradius);
+    ensurePanel(host, MENU_TAG, radiusFor(mrect[2], mrect[3]));
+    clipHost(host, radiusFor(mrect[2], mrect[3]));
   } catch (e) {}
 }
 
@@ -517,7 +441,16 @@ function refreshCC() {
   if (prefOn("custom")) {
     eachView("CCUILabeledRoundButton", applyRoundButton);
     eachView("CCUIBaseSliderView", function (slider) {
-      applySlider(slider, true);
+      try {
+        var elastic = slider.elasticContentView();
+        if (elastic) {
+          swapMaterial(elastic, "custom", "background");
+          var rect = boundsOf(elastic);
+          clipHost(elastic, radiusFor(rect[2], rect[3]));
+          sliderGlow(elastic);
+          counts.slider++;
+        }
+      } catch (e) {}
     });
   }
   inspect("refresh tile=" + counts.tile + " custom=" + counts.custom +
@@ -525,10 +458,6 @@ function refreshCC() {
     " overlay=" + counts.overlay + " native-corner");
 }
 function removeAllPanels() {
-  eachView("MediaControls.MediaControlsModuleBackgroundView", function (v) {
-    try { v.setAlpha_(1); } catch (e) {}
-    try { var par = v.superview(); if (par) removePanel(par, MEDIA_TAG); } catch (e) {}
-  });
   var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG, MEDIA_TAG];
   var classes = ["CCUIContentModuleContentContainerView",
     "CCUILabeledRoundButton", "CCUIOverlayBackgroundView"];
@@ -564,7 +493,7 @@ for (var g = 0; g < GLASS_SELECTORS.length; g++) {
       if (updating || !prefOn("custom")) return orig();
       swapMaterial(view, "custom", "background");
       var rect = boundsOf(view);
-      if (rect[2] > 0 && rect[3] > 0) clipHost(view, radiusFor(rect[2], rect[3], view));
+      if (rect[2] > 0 && rect[3] > 0) clipHost(view, radiusFor(rect[2], rect[3]));
     });
   })(GLASS_SELECTORS[g]);
 }
@@ -580,46 +509,6 @@ install("CCUIContentModuleContentContainerView", "layoutSubviews",
   function (view, orig) { orig(); if (prefOn("tiles")) applyTile(view); });
 install("CCUILabeledRoundButton", "layoutSubviews",
   function (view, orig) { orig(); applyRoundButton(view); });
-install("CCUIBaseSliderView", "layoutSubviews",
-  function (view, orig) { orig(); applySlider(view, false); });
-install("CCUIContinuousSliderView", "layoutSubviews",
-  function (view, orig) { orig(); applySlider(view, false); });
-function reapplyContent(view) {
-  if (!prefOn("custom")) return;
-  var rect = boundsOf(view);
-  if (!(rect[2] > 0)) return;
-  clipHost(view, rect[2] / 2);
-}
-install("_CCUIBaseSliderContentView", "layoutSubviews",
-  function (view, orig) { orig(); reapplyContent(view); });
-// Drag path: value change resets fill radius without layoutSubviews
-// on content (video 2.0.10: static boxy, drag stuck pill). Reapply
-// after native setValue on both slider classes, guarded install.
-install("CCUIContinuousSliderView", "setValue:",
-  function (view, orig, value) { orig(value); applySlider(view, false); });
-install("_CCUIBaseSliderContentView", "setValue:",
-  function (view, orig, value) { orig(value); reapplyContent(view); });
-install("CCUIBaseSliderView", "setValue:",
-  function (view, orig, value) { orig(value); applySlider(view, false); });
-var inSessionBg = false;
-install("MediaControls.MediaControlsModuleSessionView", "setBackgroundColor:",
-  function (view, orig, color) {
-    var bg = String(color || "");
-    var light = bg.indexOf("systemBackground") >= 0 ||
-      bg.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
-      bg.indexOf("whiteColor") >= 0;
-    if (!prefOn("custom") || inSessionBg || !light) return orig(color);
-    var rect = boundsOf(view);
-    if (!(rect[2] >= 200 && rect[3] >= 300)) return orig(color);
-    inSessionBg = true;
-    try { orig(clearColor()); } catch (e) { orig(color); }
-    inSessionBg = false;
-    inspect("media session bg cleared f=" + rect.join(","));
-  });
-install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
-  function (view, orig) { orig(); applyMediaBackground(view); });
-install("MediaControlsModuleBackgroundView", "layoutSubviews",
-  function (view, orig) { orig(); applyMediaBackground(view); });
 install("CCUIMenuModuleViewController", "viewWillLayoutSubviews",
   function (controller, orig) { orig(); applyExpandedMenu(controller); });
 install("CCUIMenuModuleViewController", "didTransitionToExpandedContentMode:",
@@ -642,6 +531,10 @@ install("CCUIContentModuleContainerViewController", "viewDidAppear:",
       for (var i = 0; i < platters.length; i++) applyPlatter(platters[i]);
     } catch (e) {}
   });
+install("MediaControlsModuleBackgroundView", "layoutSubviews",
+  function (view, orig) { orig(); applyMedia(view); });
+install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
+  function (view, orig) { orig(); applyMedia(view); });
 install("UIView", "mru_setGlassBackground", function (view, orig) {
   if (updating || !prefOn("custom")) return orig();
   applyPlatter(view);
@@ -657,9 +550,7 @@ install("CCUIMainViewController", "setPresentationState:",
         updateOverlay(root || controller.view(), Number(state) !== 0);
       }
     } catch (e) { inspect("overlay err " + e); }
-    if (!state || !active) return;
-    refreshCC();
-    if (refreshPending) return;
+    if (!state || refreshPending || !active) return;
     refreshPending = true;
     after(0.12, function () {
       refreshPending = false;
@@ -681,4 +572,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("iOS 19 Control Center 1.0.0 loaded active=false; remove iOS 18 Control Center before applying this at the same time.");
+log("iOS 19 Control Center 1.0.1 loaded; remove iOS 18 Control Center before applying this at the same time.");
