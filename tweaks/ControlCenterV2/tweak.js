@@ -37,6 +37,15 @@ function boundsOf(v) {
   } catch (e) {}
   return [0, 0, 0, 0];
 }
+function frameOf(v) {
+  try {
+    var f = v.frame();
+    if (f && f.length === 4) return [Number(f[0]), Number(f[1]), Number(f[2]), Number(f[3])];
+    var p = String(f).split(",");
+    if (p.length === 4) return [parseFloat(p[0]), parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3])];
+  } catch (e) {}
+  return boundsOf(v);
+}
 function prefOn(key) {
   if (!active) return false;
   try {
@@ -282,37 +291,48 @@ function applySlider(slider, count) {
     var radius = Math.min(tileRadius(), rect[2] / 2);
     clipHost(elastic, radius);
     clipHost(slider, radius);
-    fixSliderFill(elastic, 0, radius);
+    fixSliderFill(elastic, 0, radius, "");
     if (count) counts.slider++;
   } catch (e) {}
 }
 // Slider bottom fill: white shape is MTMaterialView (native r=34
 // pill) inside fill UIView (child of _CCUIBaseSliderContentView).
-// Host/elastic clip fixed top; bottom fill curve is material's own
-// radius, escapes. Set ONLY fill UIView (masked bottom 12) + its
-// material (masked 15) to pref. Glyph/other subviews untouched.
-function fixSliderFill(view, depth, radius) {
-  if (!view || depth > 3) return;
+// 2.0.9 failed: only CCUIBaseSliderView layout was hooked; native
+// _CCUIBaseSliderContentView layout runs after parent layout and
+// resets fill radius to pill, undoing fix. 1.7.11 proved hooking
+// CCUIContinuousSliderView + _CCUIBaseSliderContentView, depth 6,
+// parent-name check. Same here. Only fill UIView (masked bottom
+// 12) + its material (masked 15); glyph untouched, no clip-all.
+function setFillRadius(view, radius, masked) {
+  var before = -1;
+  try { before = Number(view.layer().cornerRadius()); } catch (e) {}
+  try { view.layer().setCornerRadius_(radius); } catch (e) {}
+  try { view.layer().setCornerCurve_("circular"); } catch (e) {}
+  try { view.layer().setMaskedCorners_(masked); } catch (e) {}
+  try { view.layer().setMasksToBounds_(true); } catch (e) {}
+  try { view.setClipsToBounds_(true); } catch (e) {}
+  if (before !== radius) {
+    var after = -1;
+    try { after = Number(view.layer().cornerRadius()); } catch (e) {}
+    inspect("slider fill " + cname(view) + " radius " + before +
+      " -> " + after + " want=" + radius + " masked=" + masked);
+  }
+}
+function fixSliderFill(view, depth, radius, parentName) {
+  if (!view || depth > 6) return;
   var n = cname(view);
   var rect = boundsOf(view);
-  if (depth > 0 && rect[2] >= 60) {
-    if (n === "MTMaterialView") {
-      try { view.layer().setCornerRadius_(radius); } catch (e) {}
-      try { view.layer().setMaskedCorners_(15); } catch (e) {}
-      try { view.layer().setMasksToBounds_(true); } catch (e) {}
-      try { view.setClipsToBounds_(true); } catch (e) {}
-      return;
-    }
-    if (n === "UIView") {
-      try { view.layer().setCornerRadius_(radius); } catch (e) {}
-      try { view.layer().setMaskedCorners_(12); } catch (e) {}
-      try { view.layer().setMasksToBounds_(true); } catch (e) {}
-      try { view.setClipsToBounds_(true); } catch (e) {}
+  if (rect[2] >= 60) {
+    if (n === "MTMaterialView") { setFillRadius(view, radius, 15); return; }
+    if (n === "UIView" && parentName === "_CCUIBaseSliderContentView") {
+      setFillRadius(view, radius, 12);
     }
   }
   try {
     var subs = view.subviews() || [];
-    for (var i = 0; i < subs.length; i++) fixSliderFill(subs[i], depth + 1, radius);
+    for (var i = 0; i < subs.length; i++) {
+      fixSliderFill(subs[i], depth + 1, radius, n);
+    }
   } catch (e) {}
 }
 // Expanded music: Swift background (filters/crossfade, opaque fill)
@@ -338,7 +358,7 @@ function applyMediaBackground(view) {
     try { panel.setTag_(MEDIA_TAG); } catch (e) {}
     try { panel.setUserInteractionEnabled_(false); } catch (e) {}
     try { panel.setClipsToBounds_(true); } catch (e) {}
-    try { panel.setAutoresizingMask_(18); } catch (e) {}
+    try { panel.setAutoresizingMask_(0); } catch (e) {}
     try {
       panel.setBackgroundColor_(
         cls("UIColor").colorWithWhite_alpha_(0, 0.18));
@@ -347,11 +367,12 @@ function applyMediaBackground(view) {
     catch (e) { return; }
     try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
   }
-  try { panel.setFrame_(view.frame()); } catch (e) {}
+  try { panel.setFrame_(frameOf(view)); } catch (e) {}
   try { panel.layer().setCornerRadius_(tileRadius()); } catch (e) {}
   try { panel.layer().setMaskedCorners_(15); } catch (e) {}
   try { panel.layer().setMasksToBounds_(true); } catch (e) {}
-  inspect("media expanded panel radius=" + tileRadius());
+  inspect("media expanded panel radius=" + tileRadius() +
+    " frame=" + frameOf(view).join(","));
 }
 function applyRoundButton(label) {
   if (!prefOn("custom")) return;
@@ -541,6 +562,17 @@ install("CCUILabeledRoundButton", "layoutSubviews",
   function (view, orig) { orig(); applyRoundButton(view); });
 install("CCUIBaseSliderView", "layoutSubviews",
   function (view, orig) { orig(); applySlider(view, false); });
+install("CCUIContinuousSliderView", "layoutSubviews",
+  function (view, orig) { orig(); applySlider(view, false); });
+install("_CCUIBaseSliderContentView", "layoutSubviews",
+  function (view, orig) {
+    orig();
+    if (!prefOn("custom")) return;
+    var rect = boundsOf(view);
+    if (rect[2] > 0) {
+      fixSliderFill(view, 0, Math.min(tileRadius(), rect[2] / 2), "");
+    }
+  });
 install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
   function (view, orig) { orig(); applyMediaBackground(view); });
 install("MediaControlsModuleBackgroundView", "layoutSubviews",
