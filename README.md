@@ -27,6 +27,14 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 - **Frosted intensity** slider (default 40%)
 
 
+### Folder iOS 18 UI — 1.0.0
+
+Frosted glass folder background after Solarium is disabled, instead of white solid. Icons are untouched.
+
+Credit: nou / meowfox, developer of noglass — learning/inspiration only. Original code by Adnan.
+
+- **Frosted intensity** slider (default 30%)
+
 ### Notification Frosted Blur — 1.0.2
 
 Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. (Make sure to remove this tweak before applying another tweak at the same time.)
