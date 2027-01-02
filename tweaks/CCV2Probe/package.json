@@ -1,0 +1,14 @@
+{
+ "author": "Adnan (adnan120hz)",
+ "description": "DEV PROBE log only, changes nothing. Census Control Center material/glass classes, recipes, selectors and corner radii for Control Center V2.0. Remove after sending log. (Remove iOS 18 Control Center before applying another Control Center tweak at the same time.)",
+ "id": "com.adnan120hz.ccv2probe",
+ "name": "CC V2 Probe (dev, log only)",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Enable, open Control Center, wait 3s, drag brightness, close, send jinsb log, then remove this probe."
+  }
+ ],
+ "section": "1. Control Center",
+ "version": "1.0.0"
+}

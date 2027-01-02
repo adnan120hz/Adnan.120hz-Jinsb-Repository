@@ -16,6 +16,17 @@
   },
   {
    "author": "Adnan (adnan120hz)",
+   "description": "DEV PROBE log only, changes nothing. Census Control Center material/glass classes, recipes, selectors and corner radii for Control Center V2.0. Remove after sending log. (Remove iOS 18 Control Center before applying another Control Center tweak at the same time.)",
+   "file": "packages/com.adnan120hz.ccv2probe-1.0.0.json",
+   "icon": "icons/ios18-control-center.png",
+   "id": "com.adnan120hz.ccv2probe",
+   "name": "CC V2 Probe (dev, log only)",
+   "section": "1. Control Center",
+   "sha256": "51f346c0f6a8b46c4ad6f7eff77cd52dbd17fb726d423ce33d3cf945060dec0c",
+   "version": "1.0.0"
+  },
+  {
+   "author": "Adnan (adnan120hz)",
    "description": "Frosted glass iOS 18 style dockbar and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
    "file": "packages/com.adnan120hz.dockfrosted-1.0.17.json",
    "icon": "icons/dock-frosted-blur.png",
