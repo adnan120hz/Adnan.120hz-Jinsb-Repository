@@ -17,13 +17,13 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Control Center V2.0: source-intercept material Control Center with iOS 18 corner shape after Solarium is disabled. Custom corner radius applies to tiles and the brightness/volume sliders. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. (Make sure to remove iOS 18 Control Center before applying this tweak at the same time.)",
-   "file": "packages/com.adnan120hz.controlcenterv2-2.0.14.json",
+   "file": "packages/com.adnan120hz.controlcenterv2-2.0.15.json",
    "icon": "icons/ios18-control-center.png",
    "id": "com.adnan120hz.controlcenterv2",
    "name": "Control Center V2.0",
    "section": "1. Control Center",
-   "sha256": "287bf62642f12066cb202932db7507997ad036847996770116c5ea5a9ba424a2",
-   "version": "2.0.14"
+   "sha256": "a6bd3d1c8917dce1b998109b9eb454266f80a63a410774bea4f9714fcd9373e9",
+   "version": "2.0.15"
   },
   {
    "author": "Adnan (adnan120hz)",

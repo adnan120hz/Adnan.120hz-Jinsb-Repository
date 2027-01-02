@@ -20,11 +20,6 @@ var saved = null;
 var overlaySaved = null;
 var installed = {};
 var counts = { tile: 0, custom: 0, overlay: 0, round: 0, slider: 0 };
-var sliderMasks = null;
-var lastScaleLog = "";
-var taggedFill = null;
-var taggedLayers = null;
-var blockedResets = 0;
 
 function cname(v) { try { return String(v.class() || ""); } catch (e) { return ""; } }
 function isKind(v, name) {
@@ -285,50 +280,6 @@ function sliderGlow(v) {
 // only. Fill/glyph subviews are never clipped or swapped (clipping
 // them in 2.0.5 made giant white fill + lost glyph). No glow here:
 // sliderGlow set masksToBounds=false after clipHost, undoing corner.
-// Drag: elasticContentView stretches (transform scale >1), so a
-// cornerRadius set inside it renders scaled up = rounded pill
-// during drag, boxy at rest (video 2.0.11). Counteract two ways:
-// radius/scale inside elastic, plus a fixed mask layer on the
-// slider host (host is not stretched) clipping to pref radius.
-function scaleOf(view) {
-  try {
-    var t = view.transform();
-    var a = 1, b = 0;
-    if (t && t.length >= 2) { a = Number(t[0]); b = Number(t[1]); }
-    else {
-      var parts = String(t).replace(/[^0-9eE+.,-]/g, " ").split(/[ ,]+/);
-      var nums = [];
-      for (var i = 0; i < parts.length; i++) {
-        var n = parseFloat(parts[i]);
-        if (!isNaN(n)) nums.push(n);
-      }
-      if (nums.length >= 2) { a = nums[0]; b = nums[1]; }
-    }
-    var scale = Math.sqrt(a * a + b * b);
-    return scale > 0.5 && scale < 3 ? scale : 1;
-  } catch (e) { return 1; }
-}
-function applySliderMask(slider, radius) {
-  try {
-    if (!sliderMasks) {
-      sliderMasks = cls("NSMapTable").weakToStrongObjectsMapTable();
-    }
-    var mask = sliderMasks ? sliderMasks.objectForKey_(slider) : null;
-    if (!mask) {
-      mask = cls("CAShapeLayer").layer();
-      if (sliderMasks) sliderMasks.setObject_forKey_(mask, slider);
-    }
-    var rect = boundsOf(slider);
-    mask.setFrame_([0, 0, rect[2], rect[3]]);
-    try {
-      var path = cls("UIBezierPath")
-        .bezierPathWithRoundedRect_cornerRadius_([0, 0, rect[2], rect[3]], radius);
-      mask.setPath_(path.CGPath());
-    } catch (e) {}
-    try { mask.setFillColor_(cls("UIColor").blackColor().CGColor()); } catch (e) {}
-    slider.layer().setMask_(mask);
-  } catch (e) {}
-}
 function applySlider(slider, count) {
   if (!slider || !prefOn("custom")) return;
   try {
@@ -338,18 +289,9 @@ function applySlider(slider, count) {
     var rect = boundsOf(elastic);
     if (!(rect[2] > 0 && rect[3] > 0)) return;
     var radius = Math.min(tileRadius(), rect[2] / 2);
-    var scale = scaleOf(elastic);
-    var inner = radius / scale;
-    clipHost(elastic, inner);
+    clipHost(elastic, radius);
     clipHost(slider, radius);
-    applySliderMask(slider, radius);
-    fixSliderFill(elastic, 0, inner, "");
-    var key = scale.toFixed(3) + "/" + radius;
-    if (scale !== 1 && key !== lastScaleLog) {
-      lastScaleLog = key;
-      inspect("slider drag scale=" + scale.toFixed(3) +
-        " radius=" + radius + " inner=" + inner.toFixed(2));
-    }
+    fixSliderFill(elastic, 0, radius, "");
     if (count) counts.slider++;
   } catch (e) {}
 }
@@ -362,13 +304,6 @@ function applySlider(slider, count) {
 // parent-name check. Same here. Only fill UIView (masked bottom
 // 12) + its material (masked 15); glyph untouched, no clip-all.
 function setFillRadius(view, radius, masked) {
-  try {
-    if (!taggedFill) taggedFill = cls("NSMapTable").weakToStrongObjectsMapTable();
-    if (!taggedLayers) taggedLayers = cls("NSMapTable").weakToStrongObjectsMapTable();
-    var tagRecord = { masked: masked, want: radius };
-    if (taggedFill) taggedFill.setObject_forKey_(tagRecord, view);
-    if (taggedLayers) taggedLayers.setObject_forKey_(tagRecord, view.layer());
-  } catch (e) {}
   var before = -1;
   try { before = Number(view.layer().cornerRadius()); } catch (e) {}
   try { view.layer().setCornerRadius_(radius); } catch (e) {}
@@ -590,14 +525,6 @@ function refreshCC() {
     " overlay=" + counts.overlay + " radius=" + tileRadius());
 }
 function removeAllPanels() {
-  try {
-    if (sliderMasks) {
-      var mk = sliderMasks.keyEnumerator().allObjects() || [];
-      for (var mi = 0; mi < mk.length; mi++) {
-        try { mk[mi].layer().setMask_(null); } catch (e) {}
-      }
-    }
-  } catch (e) {}
   eachView("MediaControls.MediaControlsModuleBackgroundView", function (v) {
     try { v.setAlpha_(1); } catch (e) {}
     try { var par = v.superview(); if (par) removePanel(par, MEDIA_TAG); } catch (e) {}
@@ -676,79 +603,21 @@ install("_CCUIBaseSliderContentView", "setValue:",
   function (view, orig, value) { orig(value); reapplyContent(view); });
 install("CCUIBaseSliderView", "setValue:",
   function (view, orig, value) { orig(value); applySlider(view, false); });
-// Log 2.0.12 proof: native resets fill MTMaterialView radius
-// 34->24 805x, 70->24 42x; no drag-scale lines. Intercept the
-// reset at its source for tagged slider-fill instances only.
-var inRadiusHook = false;
-function blockedRadius(value, want) {
-  blockedResets++;
-  if (blockedResets === 1 || blockedResets % 100 === 0) {
-    inspect("slider radius reset blocked count=" + blockedResets +
-      " native=" + value + " forced=" + want);
-  }
-  return want;
-}
-function taggedWant(map, key) {
-  if (!map || inRadiusHook) return null;
-  var record = null;
-  try { record = map.objectForKey_(key); } catch (e) {}
-  // Truthy check only: a missing key may bridge as undefined, and
-  // undefined !== null would force radius on every untagged layer.
-  if (!record || !(record.want >= 0)) return null;
-  return record.want;
-}
-install("MTMaterialView", "setCornerRadius:",
-  function (view, orig, value) {
-    var want = taggedWant(taggedFill, view);
-    if (want !== null && prefOn("custom") && Number(value) !== want) {
-      inRadiusHook = true;
-      try { return orig(blockedRadius(Number(value), want)); }
-      finally { inRadiusHook = false; }
-    }
-    return orig(value);
-  });
-install("CALayer", "setCornerRadius:",
-  function (layer, orig, value) {
-    var want = taggedWant(taggedLayers, layer);
-    if (want !== null && prefOn("custom") && Number(value) !== want) {
-      inRadiusHook = true;
-      try { return orig(blockedRadius(Number(value), want)); }
-      finally { inRadiusHook = false; }
-    }
-    return orig(value);
-  });
-// Adnan: after slider used, rounded stuck until CC closed.
-// Restore radius 24 on drag end / settle, not only during drag.
-function sliderSettle(view, isContent) {
-  var run = function () {
-    if (isContent) reapplyContent(view); else applySlider(view, false);
-  };
-  run();
-  try { after(0.05, run); } catch (e) {}
-  try { after(0.3, function () {
-    run();
-    inspect("slider drag end restore radius=" + tileRadius() +
-      " blocked=" + blockedResets);
-  }); } catch (e) {}
-}
-["CCUIContinuousSliderView", "CCUIBaseSliderView"].forEach(function (name) {
-  install(name, "touchesEnded:withEvent:",
-    function (view, orig, touches, event) {
-      orig(touches, event); sliderSettle(view, false);
-    });
-  install(name, "touchesCancelled:withEvent:",
-    function (view, orig, touches, event) {
-      orig(touches, event); sliderSettle(view, false);
-    });
-});
+// Drag end: rounded stuck after slider used until CC closed
+// (Adnan 2.0.12-14). Reapply same proven path after native
+// touches end/cancel; no intercept, mask, scale, or timer.
+install("CCUIContinuousSliderView", "touchesEnded:withEvent:",
+  function (view, orig, touches, event) { orig(touches, event); applySlider(view, false); });
+install("CCUIContinuousSliderView", "touchesCancelled:withEvent:",
+  function (view, orig, touches, event) { orig(touches, event); applySlider(view, false); });
+install("CCUIBaseSliderView", "touchesEnded:withEvent:",
+  function (view, orig, touches, event) { orig(touches, event); applySlider(view, false); });
+install("CCUIBaseSliderView", "touchesCancelled:withEvent:",
+  function (view, orig, touches, event) { orig(touches, event); applySlider(view, false); });
 install("_CCUIBaseSliderContentView", "touchesEnded:withEvent:",
-  function (view, orig, touches, event) {
-    orig(touches, event); sliderSettle(view, true);
-  });
+  function (view, orig, touches, event) { orig(touches, event); reapplyContent(view); });
 install("_CCUIBaseSliderContentView", "touchesCancelled:withEvent:",
-  function (view, orig, touches, event) {
-    orig(touches, event); sliderSettle(view, true);
-  });
+  function (view, orig, touches, event) { orig(touches, event); reapplyContent(view); });
 var inSessionBg = false;
 install("MediaControls.MediaControlsModuleSessionView", "setBackgroundColor:",
   function (view, orig, color) {
@@ -827,4 +696,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.14 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.15 loaded; remove iOS 18 Control Center before applying this at the same time.");
