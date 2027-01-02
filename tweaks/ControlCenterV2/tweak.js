@@ -659,9 +659,7 @@ install("CCUIMainViewController", "setPresentationState:",
         updateOverlay(root || controller.view(), Number(state) !== 0);
       }
     } catch (e) { inspect("overlay err " + e); }
-    if (!state || !active) return;
-    refreshCC();
-    if (refreshPending) return;
+    if (!state || refreshPending || !active) return;
     refreshPending = true;
     after(0.12, function () {
       refreshPending = false;
@@ -683,4 +681,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("iOS 18 Control Center 2.0.12 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("iOS 18 Control Center 2.0.13 loaded; remove iOS 18 Control Center before applying this at the same time.");

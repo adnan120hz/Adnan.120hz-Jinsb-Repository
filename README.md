@@ -6,7 +6,7 @@ TikTok [@adnan.120hz](https://www.tiktok.com/@adnan.120hz) · GitHub [adnan120hz
 
 ## Tweaks
 
-### iOS 18 Control Center — 2.0.12
+### iOS 18 Control Center — 2.0.13
 
 Source-intercept material Control Center with iOS 18 corner shape.
 
