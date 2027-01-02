@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.16 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.13 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -19,27 +19,12 @@
 // so nothing covers the blur. Host bg clear; blur index 0 under
 // icons; tint overlay INSIDE blur.contentView, alpha pct/200,
 // slider controls tint only. Log proves host/blur z/candidates.
-// 1.0.13 device-approved "nice work" 2027-01-01 22:43 WIB; Adnan
-// asked less black density + slightly less frost. 1.0.14: tint
-// alpha pct/200 -> pct/300 (65: 0.325->0.217, 40: 0.20->0.133),
-// blur view alpha 1 -> 0.85. Render/mechanism/search pill same.
-// 1.0.15: Adnan reversed frost only (22:47 WIB) -> blur alpha
-// back to 1 exactly as 1.0.13; tint pct/300 kept (less black);
-// default frostIntensity 40 -> 25 (bawaan less black, slider
-// still customizable; saved prefs override default).
-// 1.0.16: Adnan 22:48 WIB black far less ("jauh lebih kurang
-// hitamnya"), default still black. Dock tint only: alpha
-// pct/300 -> pct/600 (fresh default 15: 0.025; saved 65: 0.108
-// vs 0.217) and tint color white 0.12 -> 0.25 via dockTint().
-// Blur alpha 1 (1.0.13 frost) kept; default 25 -> 15. Search
-// pill unchanged: still dark() white 0.12 at pct/100.
 var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
-function dockTint(a){try{return cls("UIColor").colorWithWhite_alpha_(0.25,a);}catch(e){return null;}}
 function clearC(){try{return cls("UIColor").clearColor();}catch(e){return null;}}
 function size(v){try{var p=String(v.frame()).split(",");if(p.length===4)return[parseFloat(p[2]),parseFloat(p[3])];}catch(e){}return[0,0];}
-function pctVal(){var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=15;return pct;}
+function pctVal(){var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;return pct;}
 function remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return saved[i];
   var a=1,b=null;try{a=Number(v.alpha());}catch(e){}try{b=v.backgroundColor();}catch(e){}
   var e={v:v,a:a,b:b,blur:null,tint:null};saved.push(e);return e;}
@@ -94,8 +79,8 @@ function ensureBlur(host){
       cv.addSubview_(tint);}catch(err){log("dock blur: tint "+err);tint=null;}
   }
   e.tint=tint;
-  if(tint){try{tint.setFrame_([0,0,sz[0],sz[1]]);tint.setBackgroundColor_(dockTint(pct/600));tint.setAlpha_(1);tint.setHidden_(false);}catch(err){}}
-  else{try{host.setBackgroundColor_(dockTint(pct/600));}catch(err){}}
+  if(tint){try{tint.setFrame_([0,0,sz[0],sz[1]]);tint.setBackgroundColor_(dark(pct/200));tint.setAlpha_(1);tint.setHidden_(false);}catch(err){}}
+  else{try{host.setBackgroundColor_(dark(pct/200));}catch(err){}}
   return blur;
 }
 function applyDock(){
@@ -127,7 +112,7 @@ function applyDock(){
     var zi=-1,zc=0,subs=null;try{subs=host.v.subviews();}catch(e){}
     if(subs){zc=subs.length;for(var z=0;z<subs.length;z++)if(subs[z]===blur)zi=z;}
     var names=[];for(var d=0;d<cands.length;d++)names.push(cands[d].n+"@"+cands[d].depth+" "+Math.round(cands[d].w)+"x"+Math.round(cands[d].h));
-    var state="host="+host.n+" "+Math.round(host.w)+"x"+Math.round(host.h)+" blurZ="+zi+"/"+zc+" tintAlpha="+(pctVal()/600)+" cands=["+names.join(",")+"]";
+    var state="host="+host.n+" "+Math.round(host.w)+"x"+Math.round(host.h)+" blurZ="+zi+"/"+zc+" tintAlpha="+(pctVal()/200)+" cands=["+names.join(",")+"]";
     if(state!==lastState){lastState=state;log("dock blur: "+state);}
   }
 }
@@ -138,7 +123,7 @@ function scanPill(v,depth){
   if(n==="MTMaterialView"||n==="SBFFeatherBlurView"||n==="SBSearchBackdropView")return;
   if((n==="_UIPageControlContentView"||n==="SBHSearchPillView")&&sz[0]>40&&sz[0]<160&&sz[1]>20&&sz[1]<60){
     roots++;remember(v);
-    var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=25;
+    var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
     try{v.setBackgroundColor_(dark(pct/100));}catch(e){}
     try{v.layer().setCornerRadius_(sz[1]/2);}catch(e){}
     try{v.setClipsToBounds_(true);}catch(e){}
@@ -176,7 +161,7 @@ function searchHook(clsName){
     var cs="";try{cs=String(c||"");}catch(e){}
     var sz=size(self);
     if(sz[0]>40&&sz[0]<400&&sz[1]>20&&sz[1]<90&&(cs.indexOf("1 1")>=0||cs.indexOf("systemBackground")>=0||cs.indexOf("white")>=0)){
-      var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=25;
+      var pct=Number(pref("frostIntensity"));if(!(pct>=0&&pct<=100))pct=40;
       searchGuard=true;try{orig(dark(pct/100));}catch(e){}searchGuard=false;
       try{self.layer().setCornerRadius_(sz[1]/2);}catch(e){}
       try{self.setClipsToBounds_(true);}catch(e){}
@@ -188,4 +173,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-log("Dockbar iOS 18 UI 1.0.16 loaded");
+log("Dockbar iOS 18 UI 1.0.13 loaded");
