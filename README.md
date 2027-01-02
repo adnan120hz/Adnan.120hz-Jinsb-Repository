@@ -19,7 +19,7 @@ Source-intercept material Control Center with iOS 18 corner shape. Mechanism ins
 
 - **Corner radius** slider, applies to tiles and the brightness/volume sliders (24 is the best fit)
 
-### Dockbar iOS 18 UI — 1.0.17
+### Dockbar iOS 18 UI — 1.0.16
 
 Frosted glass Dock and Home Screen search pill instead of white solid. Icons are untouched.
 
