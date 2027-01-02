@@ -20,6 +20,8 @@ var saved = null;
 var overlaySaved = null;
 var installed = {};
 var counts = { tile: 0, custom: 0, overlay: 0, round: 0, slider: 0 };
+var sliderMasks = null;
+var lastScaleLog = "";
 
 function cname(v) { try { return String(v.class() || ""); } catch (e) { return ""; } }
 function isKind(v, name) {
@@ -280,6 +282,48 @@ function sliderGlow(v) {
 // only. Fill/glyph subviews are never clipped or swapped (clipping
 // them in 2.0.5 made giant white fill + lost glyph). No glow here:
 // sliderGlow set masksToBounds=false after clipHost, undoing corner.
+// Drag: elasticContentView stretches (transform scale >1), so a
+// cornerRadius set inside it renders scaled up = rounded pill
+// during drag, boxy at rest (video 2.0.11). Counteract two ways:
+// radius/scale inside elastic, plus a fixed mask layer on the
+// slider host (host is not stretched) clipping to pref radius.
+function scaleOf(view) {
+  try {
+    var t = view.transform();
+    var a = 1, b = 0;
+    if (t && t.length >= 2) { a = Number(t[0]); b = Number(t[1]); }
+    else {
+      var parts = String(t).replace(/[^0-9eE+.,-]/g, " ").split(/[ ,]+/);
+      var nums = [];
+      for (var i = 0; i < parts.length; i++) {
+        var n = parseFloat(parts[i]);
+        if (!isNaN(n)) nums.push(n);
+      }
+      if (nums.length >= 2) { a = nums[0]; b = nums[1]; }
+    }
+    var scale = Math.sqrt(a * a + b * b);
+    return scale > 0.5 && scale < 3 ? scale : 1;
+  } catch (e) { return 1; }
+}
+function applySliderMask(slider, radius) {
+  try {
+    if (!sliderMasks) {
+      sliderMasks = cls("NSMapTable").weakToStrongObjectsMapTable();
+    }
+    var mask = sliderMasks ? sliderMasks.objectForKey_(slider) : null;
+    if (!mask) {
+      mask = cls("CALayer").layer();
+      if (sliderMasks) sliderMasks.setObject_forKey_(mask, slider);
+    }
+    var rect = boundsOf(slider);
+    mask.setFrame_([0, 0, rect[2], rect[3]]);
+    mask.setCornerRadius_(radius);
+    try { mask.setCornerCurve_("circular"); } catch (e) {}
+    mask.setMasksToBounds_(true);
+    try { mask.setBackgroundColor_(cls("UIColor").blackColor().CGColor()); } catch (e) {}
+    slider.layer().setMask_(mask);
+  } catch (e) {}
+}
 function applySlider(slider, count) {
   if (!slider || !prefOn("custom")) return;
   try {
@@ -289,9 +333,18 @@ function applySlider(slider, count) {
     var rect = boundsOf(elastic);
     if (!(rect[2] > 0 && rect[3] > 0)) return;
     var radius = Math.min(tileRadius(), rect[2] / 2);
-    clipHost(elastic, radius);
+    var scale = scaleOf(elastic);
+    var inner = radius / scale;
+    clipHost(elastic, inner);
     clipHost(slider, radius);
-    fixSliderFill(elastic, 0, radius, "");
+    applySliderMask(slider, radius);
+    fixSliderFill(elastic, 0, inner, "");
+    var key = scale.toFixed(3) + "/" + radius;
+    if (scale !== 1 && key !== lastScaleLog) {
+      lastScaleLog = key;
+      inspect("slider drag scale=" + scale.toFixed(3) +
+        " radius=" + radius + " inner=" + inner.toFixed(2));
+    }
     if (count) counts.slider++;
   } catch (e) {}
 }
@@ -525,6 +578,14 @@ function refreshCC() {
     " overlay=" + counts.overlay + " radius=" + tileRadius());
 }
 function removeAllPanels() {
+  try {
+    if (sliderMasks) {
+      var mk = sliderMasks.keyEnumerator().allObjects() || [];
+      for (var mi = 0; mi < mk.length; mi++) {
+        try { mk[mi].layer().setMask_(null); } catch (e) {}
+      }
+    }
+  } catch (e) {}
   eachView("MediaControls.MediaControlsModuleBackgroundView", function (v) {
     try { v.setAlpha_(1); } catch (e) {}
     try { var par = v.superview(); if (par) removePanel(par, MEDIA_TAG); } catch (e) {}
@@ -681,4 +742,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.11 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.12 loaded; remove iOS 18 Control Center before applying this at the same time.");
