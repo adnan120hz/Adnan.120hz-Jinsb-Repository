@@ -13,7 +13,6 @@ var updating = false;
 var TILE_TAG = 12021;
 var CUSTOM_TAG = 12022;
 var MENU_TAG = 12023;
-var MEDIA_TAG = 12025;
 var OVERLAY_TAG = 12024;
 var blurCache = {};
 var saved = null;
@@ -46,20 +45,10 @@ function prefOn(key) {
   return true;
 }
 function tileRadius() {
-  var r = 23;
+  var r = 28;
   try { r = Number(pref("cornerRadius")); } catch (e) {}
-  if (!(r >= 0 && r <= 60)) r = 23;
+  if (!(r >= 0 && r <= 60)) r = 28;
   return r;
-}
-function clipLargeChildren(host, radius) {
-  try {
-    var hr = boundsOf(host), subs = host.subviews() || [];
-    for (var i = 0; i < subs.length; i++) {
-      var r = boundsOf(subs[i]);
-      if (r[2] >= hr[2] * 0.7 && r[3] >= hr[3] * 0.7 && Math.min(r[2], r[3]) > 80)
-        clipHost(subs[i], radius);
-    }
-  } catch (e) {}
 }
 function radiusFor(w, h) {
   var m = Math.min(w, h);
@@ -246,91 +235,21 @@ function applySurface(host, tag, key) {
 function applyTile(view) {
   var own = false;
   try { own = !!view.moduleProvidesOwnPlatter(); } catch (e) {}
-  if (own) {
-    removePanel(view, TILE_TAG);
-    clipHost(view, tileRadius());
-    clipLargeChildren(view, tileRadius());
-    return;
-  }
+  if (own) { removePanel(view, TILE_TAG); return; }
   applySurface(view, TILE_TAG, "tiles");
   counts.tile++;
 }
 function applyPlatter(view) {
   if (!view) return;
   var n = cname(view);
-  if (n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
-    applyMediaBackground(view);
-  } else if (n === "_CCUIBaseSliderContentView") {
+  if (n === "_CCUIBaseSliderContentView" || n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
     swapMaterial(view, "custom", "background");
     var rect = boundsOf(view);
-    var radius = Math.min(tileRadius(), rect[2] / 2);
-    clipHost(view, radius);
-    try {
-      var subs = view.subviews() || [];
-      for (var i = 0; i < subs.length; i++) clipHost(subs[i], radius);
-    } catch (e) {}
+    clipHost(view, radiusFor(rect[2], rect[3]));
   } else {
     applySurface(view, CUSTOM_TAG, "custom");
   }
   counts.custom++;
-}
-function applyMediaBackground(view) {
-  if (!view || !prefOn("custom")) return;
-  var rect = boundsOf(view);
-  var parent = null;
-  try { parent = view.superview(); } catch (e) {}
-  if (rect[2] >= 200 && rect[3] >= 300 && parent) {
-    // Expanded: background Swift view carries filters/crossfade and an
-    // opaque fill; swapping its material alone made white/grey sheet.
-    // Hide it and put frosted sibling panel above it, below session
-    // content, so backdrop blur shows through.
-    try { view.setAlpha_(0); } catch (e) {}
-    var panel = findTagged(parent, MEDIA_TAG);
-    if (!panel) {
-      try {
-        panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(16));
-        var tint = cls("UIView").alloc().initWithFrame_(rect);
-        tint.setBackgroundColor_(cls("UIColor").colorWithWhite_alpha_(0, 0.30));
-        tint.setAutoresizingMask_(18);
-        tint.setUserInteractionEnabled_(false);
-        panel.contentView().addSubview_(tint);
-      } catch (e) { return; }
-      try { panel.setTag_(MEDIA_TAG); } catch (e) {}
-      try { panel.setUserInteractionEnabled_(false); } catch (e) {}
-      try { panel.setClipsToBounds_(true); } catch (e) {}
-      try { parent.insertSubview_aboveSubview_(panel, view); } catch (e) { return; }
-      try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
-      inspect("media expanded panel radius=" + tileRadius());
-    }
-    try { panel.setFrame_(boundsOf(view)); } catch (e) {}
-    try { panel.layer().setCornerRadius_(tileRadius()); } catch (e) {}
-    try { panel.layer().setMasksToBounds_(true); } catch (e) {}
-    clipHost(parent, tileRadius());
-  } else {
-    try { view.setAlpha_(1); } catch (e) {}
-    if (parent) removePanel(parent, MEDIA_TAG);
-    swapMaterial(view, "custom", "background");
-    clipHost(view, radiusFor(rect[2], rect[3]));
-    if (parent) { clipHost(parent, tileRadius()); clipLargeChildren(parent, tileRadius()); }
-  }
-}
-function applySlider(slider) {
-  if (!slider || !prefOn("custom")) return;
-  try {
-    var elastic = slider.elasticContentView();
-    if (!elastic) return;
-    swapMaterial(elastic, "custom", "background");
-    var rect = boundsOf(elastic);
-    var radius = Math.min(tileRadius(), rect[2] / 2);
-    clipHost(slider, radius);
-    clipHost(elastic, radius);
-    try {
-      var subs = elastic.subviews() || [];
-      for (var i = 0; i < subs.length; i++) clipHost(subs[i], radius);
-    } catch (e) {}
-    sliderGlow(elastic);
-    counts.slider++;
-  } catch (e) {}
 }
 function sliderGlow(v) {
   try {
@@ -464,16 +383,25 @@ function refreshCC() {
   }
   if (prefOn("custom")) {
     eachView("CCUILabeledRoundButton", applyRoundButton);
-    eachView("CCUIBaseSliderView", applySlider);
-    eachView("MediaControls.MediaControlsModuleBackgroundView", applyMediaBackground);
-    eachView("MediaControlsModuleBackgroundView", applyMediaBackground);
+    eachView("CCUIBaseSliderView", function (slider) {
+      try {
+        var elastic = slider.elasticContentView();
+        if (elastic) {
+          swapMaterial(elastic, "custom", "background");
+          var rect = boundsOf(elastic);
+          clipHost(elastic, radiusFor(rect[2], rect[3]));
+          sliderGlow(elastic);
+          counts.slider++;
+        }
+      } catch (e) {}
+    });
   }
   inspect("refresh tile=" + counts.tile + " custom=" + counts.custom +
     " round=" + counts.round + " slider=" + counts.slider +
     " overlay=" + counts.overlay + " radius=" + tileRadius());
 }
 function removeAllPanels() {
-  var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG, MEDIA_TAG];
+  var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG];
   var classes = ["CCUIContentModuleContentContainerView",
     "CCUILabeledRoundButton", "CCUIOverlayBackgroundView"];
   for (var c = 0; c < classes.length; c++) {
@@ -522,14 +450,6 @@ install("CCUIContentModuleContentContainerView", "_configureGlass",
   });
 install("CCUIContentModuleContentContainerView", "layoutSubviews",
   function (view, orig) { orig(); if (prefOn("tiles")) applyTile(view); });
-install("CCUIBaseSliderView", "layoutSubviews",
-  function (view, orig) { orig(); applySlider(view); });
-install("_CCUIBaseSliderContentView", "layoutSubviews",
-  function (view, orig) { orig(); applyPlatter(view); });
-install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
-  function (view, orig) { orig(); applyMediaBackground(view); });
-install("MediaControlsModuleBackgroundView", "layoutSubviews",
-  function (view, orig) { orig(); applyMediaBackground(view); });
 install("CCUILabeledRoundButton", "layoutSubviews",
   function (view, orig) { orig(); applyRoundButton(view); });
 install("CCUIMenuModuleViewController", "viewWillLayoutSubviews",
@@ -591,4 +511,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.5 loaded (2.0.1 base + expanded music/corner fix); remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.1 loaded; remove iOS 18 Control Center before applying this at the same time.");
