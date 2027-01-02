@@ -1,4 +1,4 @@
-// Control Center V2.0 2.0.2 by Adnan (adnan120hz) - original code.
+// Control Center V2.0 2.0.3 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by meowfox (https://jinsb.meowfox.net);
 // no meowfox code inside. iOS 18 corner + glow customization by Adnan.
 // 2.0.0 failed on device (no change): it called the original glass
@@ -218,6 +218,25 @@ function clipHost(host, radius) {
   try { host.layer().setBorderWidth_(0); } catch (e) {}
 }
 
+// Corner enforcement (2.0.3): own-platter tiles (connectivity,
+// music) skipped clipping entirely, so system radius stayed and
+// corner 23 never showed. Clip host plus every large direct
+// subview (content/session/background), never small round buttons.
+function enforceCorner(host, radius) {
+  clipHost(host, radius);
+  try {
+    var hr = boundsOf(host);
+    var subs = host.subviews() || [];
+    for (var i = 0; i < subs.length; i++) {
+      var sr = boundsOf(subs[i]);
+      if (sr[2] > 80 && sr[3] > 80 &&
+          sr[2] >= hr[2] * 0.7 && sr[3] >= hr[3] * 0.7) {
+        clipHost(subs[i], radius);
+      }
+    }
+  } catch (e) {}
+}
+
 // Tile / platter surface: clear host background first, then panel.
 function applySurface(host, tag, key) {
   if (!host || !prefOn(key)) return;
@@ -232,29 +251,30 @@ function applySurface(host, tag, key) {
     swapMaterial(host, key, "panel");
     ensurePanel(host, tag, radius);
   }
-  clipHost(host, radius);
-  try {
-    var subs = host.subviews() || [];
-    for (var i = 0; i < subs.length; i++) {
-      var sn = cname(subs[i]);
-      if (sn.indexOf("MaterialView") >= 0 || sn.indexOf("VisualEffectView") >= 0 ||
-          sn.indexOf("BackgroundView") >= 0) clipHost(subs[i], radius);
-    }
-  } catch (e) {}
+  enforceCorner(host, radius);
 }
 function applyTile(view) {
   var own = false;
   try { own = !!view.moduleProvidesOwnPlatter(); } catch (e) {}
-  if (own) { removePanel(view, TILE_TAG); return; }
+  if (own) {
+    removePanel(view, TILE_TAG);
+    var orc = boundsOf(view);
+    if (orc[2] <= 250) enforceCorner(view, radiusFor(orc[2], orc[3]));
+    counts.tile++;
+    return;
+  }
   applySurface(view, TILE_TAG, "tiles");
   counts.tile++;
 }
 
 // Expanded media: background view carries filters/crossfade, so a
 // background swap alone renders as a giant white sheet when expanded
-// (device 2.0.1). Sibling dark blur panel above the background view,
-// below session content, only while expanded; collapsed keeps the
-// approved swap. Original implementation.
+// (device 2.0.1). 2.0.2 sibling panel used dark blur style 2 plus a
+// 0.42 black tint over the still-opaque background: solid dark, no
+// visible blur (device screenshot). 2.0.3 clears the background
+// channel first so the real backdrop shows through, then a sibling
+// blur-16 panel (same material as the approved collapsed tile) with
+// only a light 0.10 tint, below session content. Original code.
 function applyMedia(bg) {
   if (!bg || !prefOn("custom")) return;
   var rect = boundsOf(bg);
@@ -265,20 +285,22 @@ function applyMedia(bg) {
   if (!expanded) {
     removePanel(parent, MEDIA_TAG);
     swapMaterial(bg, "custom", "background");
+    enforceCorner(parent, radiusFor(rect[2], rect[3]));
     clipHost(bg, radiusFor(rect[2], rect[3]));
     return;
   }
+  swapMaterial(bg, "custom", "panel");
   var panel = findTagged(parent, MEDIA_TAG);
   if (!panel) {
     try {
-      panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(2));
+      panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(16));
     } catch (e) { return; }
     try { panel.setTag_(MEDIA_TAG); } catch (e) {}
     try { panel.setUserInteractionEnabled_(false); } catch (e) {}
     try { panel.setAutoresizingMask_(18); } catch (e) {}
     try {
       var tint = cls("UIView").alloc().initWithFrame_(rect);
-      var black = cls("UIColor").colorWithWhite_alpha_(0, 0.42);
+      var black = cls("UIColor").colorWithWhite_alpha_(0, 0.10);
       tint.setBackgroundColor_(black);
       tint.setAutoresizingMask_(18);
       tint.setUserInteractionEnabled_(false);
@@ -290,11 +312,23 @@ function applyMedia(bg) {
     }
     try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
   }
+  try { panel.setEffect_(blur(16)); } catch (e) {}
+  try { panel.setAlpha_(1); } catch (e) {}
+  try {
+    var tintSubs = panel.contentView().subviews() || [];
+    for (var ti = 0; ti < tintSubs.length; ti++) {
+      try {
+        tintSubs[ti].setBackgroundColor_(
+          cls("UIColor").colorWithWhite_alpha_(0, 0.10));
+      } catch (e) {}
+    }
+  } catch (e) {}
   var frame = null;
   try { frame = bg.frame(); } catch (e) {}
   try { panel.setFrame_(frame || rect); } catch (e) {}
   clipHost(panel, tileRadius());
   clipHost(bg, tileRadius());
+  enforceCorner(parent, tileRadius());
   counts.custom++;
   inspect("media expanded panel " + Math.round(rect[2]) + "x" + Math.round(rect[3]));
 }
@@ -576,4 +610,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.2 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.3 loaded; remove iOS 18 Control Center before applying this at the same time.");
