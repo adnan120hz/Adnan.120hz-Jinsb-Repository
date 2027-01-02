@@ -14,7 +14,7 @@ Credit: nou / meowfox, developer of noglass — learning/inspiration only. Origi
 
 - **Corner radius** slider, applies to tiles and the brightness/volume sliders (24 is the best fit)
 
-### iOS 19 Control Center — 1.0.2
+### iOS 19 Control Center — 1.0.3
 
 Frosted glass Control Center with system native rounded corners, no forced iOS 18 corner. Make sure to remove iOS 18 Control Center before applying this at the same time.
 

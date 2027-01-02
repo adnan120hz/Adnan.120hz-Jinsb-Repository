@@ -1,4 +1,4 @@
-// iOS 19 Control Center 1.0.2 by Adnan (adnan120hz) - original code.
+// iOS 19 Control Center 1.0.3 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by meowfox (https://jinsb.meowfox.net);
 // no meowfox code inside. Based on iOS 18 Control Center 2.0.1;
 // frosted material kept, corner follows system native rounded shape.
@@ -15,6 +15,7 @@ var TILE_TAG = 12021;
 var CUSTOM_TAG = 12022;
 var MENU_TAG = 12023;
 var OVERLAY_TAG = 12024;
+var MEDIA_TAG = 12025;
 var blurCache = {};
 var saved = null;
 var overlaySaved = null;
@@ -36,6 +37,13 @@ function boundsOf(v) {
     if (p.length === 4) return [0, 0, parseFloat(p[2]), parseFloat(p[3])];
   } catch (e) {}
   return [0, 0, 0, 0];
+}
+function frameOf(v) {
+  try {
+    var f = v.frame();
+    if (f && f.length === 4) return [Number(f[0]), Number(f[1]), Number(f[2]), Number(f[3])];
+  } catch (e) {}
+  return boundsOf(v);
 }
 function prefOn(key) {
   if (!active) return false;
@@ -234,10 +242,71 @@ function applyTile(view) {
   applySurface(view, TILE_TAG, "tiles");
   counts.tile++;
 }
+// Expanded music fix, same as iOS 18 CC 2.0.11: Swift background
+// (filters/crossfade, opaque fill) alpha 0, sibling factory-material
+// panel (recipe 8) above it below session content, session/parent
+// light bg cleared. Radius stays system native (radiusFor).
+function applyMediaBackground(view) {
+  if (!view || !prefOn("custom")) return;
+  var rect = boundsOf(view);
+  var parent = null;
+  try { parent = view.superview(); } catch (e) {}
+  if (!parent) return;
+  if (!(rect[2] >= 200 && rect[3] >= 300)) {
+    removePanel(parent, MEDIA_TAG);
+    try { view.setAlpha_(1); } catch (e) {}
+    swapMaterial(view, "custom", "background");
+    clipHost(view, radiusFor(rect[2], rect[3]));
+    return;
+  }
+  try { view.setAlpha_(0); } catch (e) {}
+  var chain = parent, hops = 0, chainLog = [];
+  while (chain && hops < 3) {
+    var bg = "";
+    try { bg = String(chain.backgroundColor() || ""); } catch (e) {}
+    chainLog.push(cname(chain) + " f=" + frameOf(chain).join(",") + " bg=" + bg);
+    if (bg.indexOf("systemBackground") >= 0 ||
+        bg.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
+        bg.indexOf("whiteColor") >= 0) {
+      try { chain.setBackgroundColor_(clearColor()); } catch (e) {}
+    }
+    try { chain = chain.superview(); } catch (e) { break; }
+    hops++;
+  }
+  var logKey = chainLog.join(" | ");
+  if (logKey !== applyMediaBackground._last) {
+    applyMediaBackground._last = logKey;
+    inspect("media chain " + logKey);
+  }
+  var panel = findTagged(parent, MEDIA_TAG);
+  if (!panel) {
+    panel = factoryMaterial();
+    if (!panel) return;
+    try { panel.setTag_(MEDIA_TAG); } catch (e) {}
+    try { panel.setUserInteractionEnabled_(false); } catch (e) {}
+    try { panel.setClipsToBounds_(true); } catch (e) {}
+    try { panel.setAutoresizingMask_(0); } catch (e) {}
+    try {
+      panel.setBackgroundColor_(
+        cls("UIColor").colorWithWhite_alpha_(0, 0.18));
+    } catch (e) {}
+    try { parent.insertSubview_aboveSubview_(panel, view); }
+    catch (e) { return; }
+    try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
+  }
+  try { panel.setFrame_(frameOf(view)); } catch (e) {}
+  try { panel.layer().setCornerRadius_(radiusFor(rect[2], rect[3])); } catch (e) {}
+  try { panel.layer().setMaskedCorners_(15); } catch (e) {}
+  try { panel.layer().setMasksToBounds_(true); } catch (e) {}
+  inspect("media expanded panel radius=" + radiusFor(rect[2], rect[3]) +
+    " frame=" + frameOf(view).join(","));
+}
 function applyPlatter(view) {
   if (!view) return;
   var n = cname(view);
-  if (n === "_CCUIBaseSliderContentView" || n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
+  if (n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
+    applyMediaBackground(view);
+  } else if (n === "_CCUIBaseSliderContentView") {
     swapMaterial(view, "custom", "background");
     var rect = boundsOf(view);
     clipHost(view, radiusFor(rect[2], rect[3]));
@@ -397,7 +466,7 @@ function refreshCC() {
     " overlay=" + counts.overlay + " native-corner");
 }
 function removeAllPanels() {
-  var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG];
+  var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG, MEDIA_TAG];
   var classes = ["CCUIContentModuleContentContainerView",
     "CCUILabeledRoundButton", "CCUIOverlayBackgroundView"];
   for (var c = 0; c < classes.length; c++) {
@@ -470,6 +539,25 @@ install("CCUIContentModuleContainerViewController", "viewDidAppear:",
       for (var i = 0; i < platters.length; i++) applyPlatter(platters[i]);
     } catch (e) {}
   });
+var inSessionBg = false;
+install("MediaControls.MediaControlsModuleSessionView", "setBackgroundColor:",
+  function (view, orig, color) {
+    var bg = String(color || "");
+    var light = bg.indexOf("systemBackground") >= 0 ||
+      bg.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
+      bg.indexOf("whiteColor") >= 0;
+    if (!prefOn("custom") || inSessionBg || !light) return orig(color);
+    var rect = boundsOf(view);
+    if (!(rect[2] >= 200 && rect[3] >= 300)) return orig(color);
+    inSessionBg = true;
+    try { orig(clearColor()); } catch (e) { orig(color); }
+    inSessionBg = false;
+    inspect("media session bg cleared f=" + rect.join(","));
+  });
+install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
+  function (view, orig) { orig(); applyMediaBackground(view); });
+install("MediaControlsModuleBackgroundView", "layoutSubviews",
+  function (view, orig) { orig(); applyMediaBackground(view); });
 install("UIView", "mru_setGlassBackground", function (view, orig) {
   if (updating || !prefOn("custom")) return orig();
   applyPlatter(view);
@@ -507,4 +595,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("iOS 19 Control Center 1.0.2 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("iOS 19 Control Center 1.0.3 loaded; remove iOS 18 Control Center before applying this at the same time.");
