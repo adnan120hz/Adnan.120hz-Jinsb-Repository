@@ -365,8 +365,9 @@ function setFillRadius(view, radius, masked) {
   try {
     if (!taggedFill) taggedFill = cls("NSMapTable").weakToStrongObjectsMapTable();
     if (!taggedLayers) taggedLayers = cls("NSMapTable").weakToStrongObjectsMapTable();
-    if (taggedFill) taggedFill.setObject_forKey_(masked, view);
-    if (taggedLayers) taggedLayers.setObject_forKey_(masked, view.layer());
+    var tagRecord = { masked: masked, want: radius };
+    if (taggedFill) taggedFill.setObject_forKey_(tagRecord, view);
+    if (taggedLayers) taggedLayers.setObject_forKey_(tagRecord, view.layer());
   } catch (e) {}
   var before = -1;
   try { before = Number(view.layer().cornerRadius()); } catch (e) {}
@@ -678,34 +679,42 @@ install("CCUIBaseSliderView", "setValue:",
 // Log 2.0.12 proof: native resets fill MTMaterialView radius
 // 34->24 805x, 70->24 42x; no drag-scale lines. Intercept the
 // reset at its source for tagged slider-fill instances only.
-function blockedRadius(value) {
+var inRadiusHook = false;
+function blockedRadius(value, want) {
   blockedResets++;
   if (blockedResets === 1 || blockedResets % 100 === 0) {
     inspect("slider radius reset blocked count=" + blockedResets +
-      " native=" + value + " forced=" + tileRadius());
+      " native=" + value + " forced=" + want);
   }
-  return tileRadius();
+  return want;
+}
+function taggedWant(map, key) {
+  if (!map || inRadiusHook) return null;
+  var record = null;
+  try { record = map.objectForKey_(key); } catch (e) {}
+  // Truthy check only: a missing key may bridge as undefined, and
+  // undefined !== null would force radius on every untagged layer.
+  if (!record || !(record.want >= 0)) return null;
+  return record.want;
 }
 install("MTMaterialView", "setCornerRadius:",
   function (view, orig, value) {
-    try {
-      if (prefOn("custom") && taggedFill &&
-          taggedFill.objectForKey_(view) !== null &&
-          Number(value) !== tileRadius()) {
-        return orig(blockedRadius(Number(value)));
-      }
-    } catch (e) {}
+    var want = taggedWant(taggedFill, view);
+    if (want !== null && prefOn("custom") && Number(value) !== want) {
+      inRadiusHook = true;
+      try { return orig(blockedRadius(Number(value), want)); }
+      finally { inRadiusHook = false; }
+    }
     return orig(value);
   });
 install("CALayer", "setCornerRadius:",
   function (layer, orig, value) {
-    try {
-      if (prefOn("custom") && taggedLayers &&
-          taggedLayers.objectForKey_(layer) !== null &&
-          Number(value) !== tileRadius()) {
-        return orig(blockedRadius(Number(value)));
-      }
-    } catch (e) {}
+    var want = taggedWant(taggedLayers, layer);
+    if (want !== null && prefOn("custom") && Number(value) !== want) {
+      inRadiusHook = true;
+      try { return orig(blockedRadius(Number(value), want)); }
+      finally { inRadiusHook = false; }
+    }
     return orig(value);
   });
 // Adnan: after slider used, rounded stuck until CC closed.
@@ -818,4 +827,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.13 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.14 loaded; remove iOS 18 Control Center before applying this at the same time.");
