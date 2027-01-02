@@ -303,10 +303,25 @@ function applySlider(slider, count) {
 // CCUIContinuousSliderView + _CCUIBaseSliderContentView, depth 6,
 // parent-name check. Same here. Only fill UIView (masked bottom
 // 12) + its material (masked 15); glyph untouched, no clip-all.
+var animLogCount = 0;
 function setFillRadius(view, radius, masked) {
   var before = -1;
   try { before = Number(view.layer().cornerRadius()); } catch (e) {}
+  // Log 2.0.16: native resets fill radius 34->24 (1092x) and
+  // 70->24 (46x, expanded half-width). Model value accepts 24
+  // but presentation stays pill: native cornerRadius animation
+  // still running. Kill only that animation on fill layer.
+  var keysBefore = null;
+  try { keysBefore = view.layer().animationKeys(); } catch (e) {}
   try { view.layer().setCornerRadius_(radius); } catch (e) {}
+  try { view.layer().removeAnimationForKey_("cornerRadius"); } catch (e) {}
+  if (before !== radius && animLogCount < 5) {
+    animLogCount++;
+    var keysAfter = null;
+    try { keysAfter = view.layer().animationKeys(); } catch (e) {}
+    inspect("slider fill anim keys before=" + String(keysBefore) +
+      " after=" + String(keysAfter));
+  }
   try { view.layer().setCornerCurve_("circular"); } catch (e) {}
   try { view.layer().setMaskedCorners_(masked); } catch (e) {}
   try { view.layer().setMasksToBounds_(true); } catch (e) {}
@@ -696,4 +711,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.15 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.16 loaded; remove iOS 18 Control Center before applying this at the same time.");
