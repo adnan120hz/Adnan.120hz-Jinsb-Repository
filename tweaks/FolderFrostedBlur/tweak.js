@@ -1,11 +1,11 @@
-// Folder iOS 18 UI 1.0.1 by Adnan (adnan120hz) - original code.
+// Folder iOS 18 UI 1.0.2 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by nou / meowfox (learning only);
 // no noglass code inside. Folder background white solid after
 // Solarium off: intercept the folder glass at the source so the
 // white cover is never configured, then put a classic ultra-thin
 // blur panel + light tint in its place (iOS 18 folder look).
 // SAFETY: hook-only, no timer loop, no census, no tree walk.
-var active = true;
+var active = false; // off until jinsb switch on; load alone must not intercept
 var updating = false;
 var PANEL_TAG = 12031;
 var blurCache = null;
@@ -171,4 +171,4 @@ onSwitch(function (on) {
 });
 try { onPrefs(function () { refreshVisible(); }); } catch (e) {}
 after(0.1, refreshVisible);
-log("Folder iOS 18 UI 1.0.1 loaded");
+log("Folder iOS 18 UI 1.0.2 loaded active=false");
