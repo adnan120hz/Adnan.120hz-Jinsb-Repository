@@ -27,7 +27,7 @@ Frosted dark translucent App Library search bar and category cards instead of wh
 - **Frosted intensity** slider (default 40%)
 
 
-### Folder iOS 18 UI — 1.0.0
+### Folder iOS 18 UI — 1.0.1
 
 Frosted glass folder background after Solarium is disabled, instead of white solid. Icons are untouched.
 

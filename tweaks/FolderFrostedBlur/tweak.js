@@ -1,4 +1,4 @@
-// Folder iOS 18 UI 1.0.0 by Adnan (adnan120hz) - original code.
+// Folder iOS 18 UI 1.0.1 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by nou / meowfox (learning only);
 // no noglass code inside. Folder background white solid after
 // Solarium off: intercept the folder glass at the source so the
@@ -163,18 +163,12 @@ install("SBFolderBackgroundView", "didMoveToWindow", function (self, orig) {
   applyFolder(self);
   after(0.05, function () { applyFolder(self); });
 });
-// Folder glass apply family on UIView (guarded; only folder hosts).
-["sbh_applyFolderGlass", "sbh_applyFolderGlassWithGrouping:"].forEach(function (sel) {
-  install("UIView", sel, function (self, orig, arg) {
-    if (!active) { orig(arg); return; }
-    if (cname(self) === "SBFolderBackgroundView") { applyFolder(self); return; }
-    orig(arg);
-  });
-});
+// No UIView-wide hook: only SBFolderBackgroundView hooks above,
+// so Control Center and other views are never intercepted.
 onSwitch(function (on) {
   active = on;
   if (on) refreshVisible(); else restoreAll();
 });
 try { onPrefs(function () { refreshVisible(); }); } catch (e) {}
 after(0.1, refreshVisible);
-log("Folder iOS 18 UI 1.0.0 loaded");
+log("Folder iOS 18 UI 1.0.1 loaded");
