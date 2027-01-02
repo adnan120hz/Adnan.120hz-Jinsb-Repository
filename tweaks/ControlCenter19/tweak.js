@@ -1,10 +1,10 @@
-// iOS 19 Control Center 1.0.1 by Adnan (adnan120hz) - original code.
+// iOS 19 Control Center 1.0.2 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by meowfox (https://jinsb.meowfox.net);
-// no meowfox code inside. Based on iOS 18 Control Center 2.0.2;
+// no meowfox code inside. Based on iOS 18 Control Center 2.0.1;
 // frosted material kept, corner follows system native rounded shape.
 // 2.0.0 failed on device (no change): it called the original glass
 // configuration first, then inserted a panel behind the white cover
-// and never darkened the overlay. 2.0.2 intercepts at the source:
+// and never darkened the overlay. 2.0.1 intercepts at the source:
 // glass is never configured on our surfaces, host background channel
 // is cleared before the panel goes in, overlay gets dark material.
 // SAFETY: hook-only + one-shot refresh after presentation. No timer
@@ -15,7 +15,6 @@ var TILE_TAG = 12021;
 var CUSTOM_TAG = 12022;
 var MENU_TAG = 12023;
 var OVERLAY_TAG = 12024;
-var MEDIA_TAG = 12025;
 var blurCache = {};
 var saved = null;
 var overlaySaved = null;
@@ -227,14 +226,6 @@ function applySurface(host, tag, key) {
     ensurePanel(host, tag, radius);
   }
   clipHost(host, radius);
-  try {
-    var subs = host.subviews() || [];
-    for (var i = 0; i < subs.length; i++) {
-      var sn = cname(subs[i]);
-      if (sn.indexOf("MaterialView") >= 0 || sn.indexOf("VisualEffectView") >= 0 ||
-          sn.indexOf("BackgroundView") >= 0) clipHost(subs[i], radius);
-    }
-  } catch (e) {}
 }
 function applyTile(view) {
   var own = false;
@@ -243,62 +234,10 @@ function applyTile(view) {
   applySurface(view, TILE_TAG, "tiles");
   counts.tile++;
 }
-
-// Expanded media: background view carries filters/crossfade, so a
-// background swap alone renders as a giant white sheet when expanded
-// (device 2.0.1). Sibling dark blur panel above the background view,
-// below session content, only while expanded; collapsed keeps the
-// approved swap. Original implementation.
-function applyMedia(bg) {
-  if (!bg || !prefOn("custom")) return;
-  var rect = boundsOf(bg);
-  var parent = null;
-  try { parent = bg.superview(); } catch (e) {}
-  if (!parent) return;
-  var expanded = rect[2] >= 200 && rect[3] >= 300;
-  if (!expanded) {
-    removePanel(parent, MEDIA_TAG);
-    swapMaterial(bg, "custom", "background");
-    clipHost(bg, radiusFor(rect[2], rect[3]));
-    return;
-  }
-  var panel = findTagged(parent, MEDIA_TAG);
-  if (!panel) {
-    try {
-      panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(2));
-    } catch (e) { return; }
-    try { panel.setTag_(MEDIA_TAG); } catch (e) {}
-    try { panel.setUserInteractionEnabled_(false); } catch (e) {}
-    try { panel.setAutoresizingMask_(18); } catch (e) {}
-    try {
-      var tint = cls("UIView").alloc().initWithFrame_(rect);
-      var black = cls("UIColor").colorWithWhite_alpha_(0, 0.42);
-      tint.setBackgroundColor_(black);
-      tint.setAutoresizingMask_(18);
-      tint.setUserInteractionEnabled_(false);
-      panel.contentView().addSubview_(tint);
-    } catch (e) {}
-    try { parent.insertSubview_aboveSubview_(panel, bg); }
-    catch (e) {
-      try { parent.insertSubview_atIndex_(panel, 1); } catch (e2) { return; }
-    }
-    try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
-  }
-  var frame = null;
-  try { frame = bg.frame(); } catch (e) {}
-  try { panel.setFrame_(frame || rect); } catch (e) {}
-  try { panel.layer().setCornerRadius_(radiusFor(rect[2], rect[3])); } catch (e) {}
-  clipHost(panel, radiusFor(rect[2], rect[3]));
-  clipHost(bg, radiusFor(rect[2], rect[3]));
-  counts.custom++;
-  inspect("media expanded panel " + Math.round(rect[2]) + "x" + Math.round(rect[3]));
-}
 function applyPlatter(view) {
   if (!view) return;
   var n = cname(view);
-  if (n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
-    applyMedia(view);
-  } else if (n === "_CCUIBaseSliderContentView") {
+  if (n === "_CCUIBaseSliderContentView" || n.indexOf("MediaControlsModuleBackgroundView") >= 0) {
     swapMaterial(view, "custom", "background");
     var rect = boundsOf(view);
     clipHost(view, radiusFor(rect[2], rect[3]));
@@ -458,7 +397,7 @@ function refreshCC() {
     " overlay=" + counts.overlay + " native-corner");
 }
 function removeAllPanels() {
-  var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG, MEDIA_TAG];
+  var tags = [TILE_TAG, CUSTOM_TAG, MENU_TAG, OVERLAY_TAG];
   var classes = ["CCUIContentModuleContentContainerView",
     "CCUILabeledRoundButton", "CCUIOverlayBackgroundView"];
   for (var c = 0; c < classes.length; c++) {
@@ -531,10 +470,6 @@ install("CCUIContentModuleContainerViewController", "viewDidAppear:",
       for (var i = 0; i < platters.length; i++) applyPlatter(platters[i]);
     } catch (e) {}
   });
-install("MediaControlsModuleBackgroundView", "layoutSubviews",
-  function (view, orig) { orig(); applyMedia(view); });
-install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
-  function (view, orig) { orig(); applyMedia(view); });
 install("UIView", "mru_setGlassBackground", function (view, orig) {
   if (updating || !prefOn("custom")) return orig();
   applyPlatter(view);
@@ -572,4 +507,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("iOS 19 Control Center 1.0.1 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("iOS 19 Control Center 1.0.2 loaded; remove iOS 18 Control Center before applying this at the same time.");
