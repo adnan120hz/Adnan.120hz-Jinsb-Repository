@@ -20,7 +20,7 @@ Frosted glass Control Center with system native rounded corners, no forced iOS 1
 
 Credit: nou / meowfox, developer of noglass — learning/inspiration only. Original code by Adnan.
 
-### Dockbar iOS 18 UI — 1.0.19
+### Dockbar iOS 18 UI — 1.0.20
 
 Frosted glass Dock and Home Screen search pill instead of white solid. Icons are untouched.
 
