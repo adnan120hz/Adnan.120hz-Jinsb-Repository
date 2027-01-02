@@ -351,6 +351,26 @@ function applyMediaBackground(view) {
     return;
   }
   try { view.setAlpha_(0); } catch (e) {}
+  // Settled grey: session/parent opaque bg sits above panel.
+  // Clear light bg on parent chain (panel below shows through).
+  var chain = parent, hops = 0, chainLog = [];
+  while (chain && hops < 3) {
+    var bg = "";
+    try { bg = String(chain.backgroundColor() || ""); } catch (e) {}
+    chainLog.push(cname(chain) + " f=" + frameOf(chain).join(",") + " bg=" + bg);
+    if (bg.indexOf("systemBackground") >= 0 ||
+        bg.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
+        bg.indexOf("whiteColor") >= 0) {
+      try { chain.setBackgroundColor_(clearColor()); } catch (e) {}
+    }
+    try { chain = chain.superview(); } catch (e) { break; }
+    hops++;
+  }
+  var logKey = chainLog.join(" | ");
+  if (logKey !== applyMediaBackground._last) {
+    applyMediaBackground._last = logKey;
+    inspect("media chain " + logKey);
+  }
   var panel = findTagged(parent, MEDIA_TAG);
   if (!panel) {
     panel = factoryMaterial();
@@ -564,14 +584,39 @@ install("CCUIBaseSliderView", "layoutSubviews",
   function (view, orig) { orig(); applySlider(view, false); });
 install("CCUIContinuousSliderView", "layoutSubviews",
   function (view, orig) { orig(); applySlider(view, false); });
+function reapplyContent(view) {
+  if (!prefOn("custom")) return;
+  var rect = boundsOf(view);
+  if (!(rect[2] > 0)) return;
+  var radius = Math.min(tileRadius(), rect[2] / 2);
+  clipHost(view, radius);
+  fixSliderFill(view, 0, radius, "");
+}
 install("_CCUIBaseSliderContentView", "layoutSubviews",
-  function (view, orig) {
-    orig();
-    if (!prefOn("custom")) return;
+  function (view, orig) { orig(); reapplyContent(view); });
+// Drag path: value change resets fill radius without layoutSubviews
+// on content (video 2.0.10: static boxy, drag stuck pill). Reapply
+// after native setValue on both slider classes, guarded install.
+install("CCUIContinuousSliderView", "setValue:",
+  function (view, orig, value) { orig(value); applySlider(view, false); });
+install("_CCUIBaseSliderContentView", "setValue:",
+  function (view, orig, value) { orig(value); reapplyContent(view); });
+install("CCUIBaseSliderView", "setValue:",
+  function (view, orig, value) { orig(value); applySlider(view, false); });
+var inSessionBg = false;
+install("MediaControls.MediaControlsModuleSessionView", "setBackgroundColor:",
+  function (view, orig, color) {
+    var bg = String(color || "");
+    var light = bg.indexOf("systemBackground") >= 0 ||
+      bg.indexOf("UIExtendedGrayColorSpace 1 1") >= 0 ||
+      bg.indexOf("whiteColor") >= 0;
+    if (!prefOn("custom") || inSessionBg || !light) return orig(color);
     var rect = boundsOf(view);
-    if (rect[2] > 0) {
-      fixSliderFill(view, 0, Math.min(tileRadius(), rect[2] / 2), "");
-    }
+    if (!(rect[2] >= 200 && rect[3] >= 300)) return orig(color);
+    inSessionBg = true;
+    try { orig(clearColor()); } catch (e) { orig(color); }
+    inSessionBg = false;
+    inspect("media session bg cleared f=" + rect.join(","));
   });
 install("MediaControls.MediaControlsModuleBackgroundView", "layoutSubviews",
   function (view, orig) { orig(); applyMediaBackground(view); });
@@ -636,4 +681,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.9 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.11 loaded; remove iOS 18 Control Center before applying this at the same time.");
