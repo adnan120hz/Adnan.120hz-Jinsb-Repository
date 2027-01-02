@@ -17,13 +17,13 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Control Center V2.0: source-intercept material Control Center with iOS 18 corner shape after Solarium is disabled. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. (Make sure to remove iOS 18 Control Center before applying this tweak at the same time.)",
-   "file": "packages/com.adnan120hz.controlcenterv2-2.0.1.json",
+   "file": "packages/com.adnan120hz.controlcenterv2-2.0.2.json",
    "icon": "icons/ios18-control-center.png",
    "id": "com.adnan120hz.controlcenterv2",
    "name": "Control Center V2.0",
    "section": "1. Control Center",
-   "sha256": "21e03b5e56e2d5f55d61f74a2f6d8ce3096cb80dc814771f3b720935231e2fc5",
-   "version": "2.0.1"
+   "sha256": "4fa76154fa172d9519e1e78da187b627925fe8d76e8e29141e650c4503603968",
+   "version": "2.0.2"
   },
   {
    "author": "Adnan (adnan120hz)",
