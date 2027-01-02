@@ -1,4 +1,4 @@
-// Control Center V2.0 2.0.3 by Adnan (adnan120hz) - original code.
+// Control Center V2.0 2.0.4 by Adnan (adnan120hz) - original code.
 // Mechanism inspired by noglass by meowfox (https://jinsb.meowfox.net);
 // no meowfox code inside. iOS 18 corner + glow customization by Adnan.
 // 2.0.0 failed on device (no change): it called the original glass
@@ -54,7 +54,7 @@ function tileRadius() {
 function radiusFor(w, h) {
   var m = Math.min(w, h);
   if (!(m > 0)) return 0;
-  if (h > w * 1.5 && w <= 80) return w / 2; // slider pill, iOS 18
+  if (h > w * 1.5 && w <= 80) return Math.min(tileRadius(), w / 2); // slider follows pref
   if (h > w * 1.5) return tileRadius();
   return m <= 80 ? m / 2 : tileRadius();
 }
@@ -187,7 +187,7 @@ function ensurePanel(host, tag, radius) {
     panel = factoryMaterial();
     if (!panel) {
       try {
-        panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(16));
+        panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(2));
       } catch (e) { return null; }
     }
     try { panel.setTag_(tag); } catch (e) {}
@@ -283,6 +283,7 @@ function applyMedia(bg) {
   if (!parent) return;
   var expanded = rect[2] >= 200 && rect[3] >= 300;
   if (!expanded) {
+    try { bg.setAlpha_(1); } catch (e) {}
     removePanel(parent, MEDIA_TAG);
     swapMaterial(bg, "custom", "background");
     enforceCorner(parent, radiusFor(rect[2], rect[3]));
@@ -290,17 +291,18 @@ function applyMedia(bg) {
     return;
   }
   swapMaterial(bg, "custom", "panel");
+  try { bg.setAlpha_(0); } catch (e) {}
   var panel = findTagged(parent, MEDIA_TAG);
   if (!panel) {
     try {
-      panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(16));
+      panel = cls("UIVisualEffectView").alloc().initWithEffect_(blur(2));
     } catch (e) { return; }
     try { panel.setTag_(MEDIA_TAG); } catch (e) {}
     try { panel.setUserInteractionEnabled_(false); } catch (e) {}
     try { panel.setAutoresizingMask_(18); } catch (e) {}
     try {
       var tint = cls("UIView").alloc().initWithFrame_(rect);
-      var black = cls("UIColor").colorWithWhite_alpha_(0, 0.10);
+      var black = cls("UIColor").colorWithWhite_alpha_(0, 0.18);
       tint.setBackgroundColor_(black);
       tint.setAutoresizingMask_(18);
       tint.setUserInteractionEnabled_(false);
@@ -312,14 +314,14 @@ function applyMedia(bg) {
     }
     try { if (typeof whenGone === "function") whenGone(panel, "removeFromSuperview", 0); } catch (e) {}
   }
-  try { panel.setEffect_(blur(16)); } catch (e) {}
+  try { panel.setEffect_(blur(2)); } catch (e) {}
   try { panel.setAlpha_(1); } catch (e) {}
   try {
     var tintSubs = panel.contentView().subviews() || [];
     for (var ti = 0; ti < tintSubs.length; ti++) {
       try {
         tintSubs[ti].setBackgroundColor_(
-          cls("UIColor").colorWithWhite_alpha_(0, 0.10));
+          cls("UIColor").colorWithWhite_alpha_(0, 0.18));
       } catch (e) {}
     }
   } catch (e) {}
@@ -330,7 +332,13 @@ function applyMedia(bg) {
   clipHost(bg, tileRadius());
   enforceCorner(parent, tileRadius());
   counts.custom++;
-  inspect("media expanded panel " + Math.round(rect[2]) + "x" + Math.round(rect[3]));
+  var eff = "-", pa = -1, ba = -1;
+  try { eff = cname(panel.effect()); } catch (e) {}
+  try { pa = Number(panel.alpha()); } catch (e) {}
+  try { ba = Number(bg.alpha()); } catch (e) {}
+  inspect("media expanded panel " + Math.round(rect[2]) + "x" + Math.round(rect[3]) +
+    " effect=" + eff + " panelAlpha=" + pa + " bgAlpha=" + ba +
+    " radius=" + tileRadius());
 }
 function applyPlatter(view) {
   if (!view) return;
@@ -355,6 +363,27 @@ function sliderGlow(v) {
     v.layer().setShadowOffset_({ width: 0, height: 0 });
     v.layer().setMasksToBounds_(false);
   } catch (e) {}
+}
+function applySlider(slider) {
+  if (!slider || !prefOn("custom")) return;
+  try {
+    var elastic = slider.elasticContentView();
+    if (!elastic) return;
+    swapMaterial(elastic, "custom", "background");
+    var rect = boundsOf(elastic);
+    var radius = Math.min(tileRadius(), rect[2] / 2);
+    clipHost(elastic, radius);
+    enforceCorner(elastic, radius);
+    try {
+      var subs = elastic.subviews() || [];
+      for (var i = 0; i < subs.length; i++) clipHost(subs[i], radius);
+    } catch (e) {}
+    clipHost(slider, radius);
+    sliderGlow(elastic);
+    counts.slider++;
+    inspect("slider radius=" + radius + " pref=" + tileRadius() +
+      " w=" + Math.round(rect[2]));
+  } catch (e) { inspect("slider err " + e); }
 }
 function applyRoundButton(label) {
   if (!prefOn("custom")) return;
@@ -478,18 +507,7 @@ function refreshCC() {
   }
   if (prefOn("custom")) {
     eachView("CCUILabeledRoundButton", applyRoundButton);
-    eachView("CCUIBaseSliderView", function (slider) {
-      try {
-        var elastic = slider.elasticContentView();
-        if (elastic) {
-          swapMaterial(elastic, "custom", "background");
-          var rect = boundsOf(elastic);
-          clipHost(elastic, radiusFor(rect[2], rect[3]));
-          sliderGlow(elastic);
-          counts.slider++;
-        }
-      } catch (e) {}
-    });
+    eachView("CCUIBaseSliderView", applySlider);
   }
   inspect("refresh tile=" + counts.tile + " custom=" + counts.custom +
     " round=" + counts.round + " slider=" + counts.slider +
@@ -545,6 +563,16 @@ install("CCUIContentModuleContentContainerView", "_configureGlass",
   });
 install("CCUIContentModuleContentContainerView", "layoutSubviews",
   function (view, orig) { orig(); if (prefOn("tiles")) applyTile(view); });
+install("CCUIBaseSliderView", "layoutSubviews",
+  function (view, orig) { orig(); applySlider(view); });
+install("_CCUIBaseSliderContentView", "layoutSubviews",
+  function (view, orig) {
+    orig();
+    if (!prefOn("custom")) return;
+    swapMaterial(view, "custom", "background");
+    var rect = boundsOf(view);
+    clipHost(view, Math.min(tileRadius(), rect[2] / 2));
+  });
 install("CCUILabeledRoundButton", "layoutSubviews",
   function (view, orig) { orig(); applyRoundButton(view); });
 install("CCUIMenuModuleViewController", "viewWillLayoutSubviews",
@@ -610,4 +638,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.3 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.4 loaded; remove iOS 18 Control Center before applying this at the same time.");
