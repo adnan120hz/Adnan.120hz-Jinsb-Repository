@@ -261,6 +261,24 @@ function sliderGlow(v) {
     v.layer().setMasksToBounds_(false);
   } catch (e) {}
 }
+// Brightness/volume: custom corner on slider host + elastic content
+// only. Fill/glyph subviews are never clipped or swapped (clipping
+// them in 2.0.5 made giant white fill + lost glyph). No glow here:
+// sliderGlow set masksToBounds=false after clipHost, undoing corner.
+function applySlider(slider, count) {
+  if (!slider || !prefOn("custom")) return;
+  try {
+    var elastic = slider.elasticContentView();
+    if (!elastic) return;
+    swapMaterial(elastic, "custom", "background");
+    var rect = boundsOf(elastic);
+    if (!(rect[2] > 0 && rect[3] > 0)) return;
+    var radius = Math.min(tileRadius(), rect[2] / 2);
+    clipHost(elastic, radius);
+    clipHost(slider, radius);
+    if (count) counts.slider++;
+  } catch (e) {}
+}
 function applyRoundButton(label) {
   if (!prefOn("custom")) return;
   try {
@@ -384,16 +402,7 @@ function refreshCC() {
   if (prefOn("custom")) {
     eachView("CCUILabeledRoundButton", applyRoundButton);
     eachView("CCUIBaseSliderView", function (slider) {
-      try {
-        var elastic = slider.elasticContentView();
-        if (elastic) {
-          swapMaterial(elastic, "custom", "background");
-          var rect = boundsOf(elastic);
-          clipHost(elastic, radiusFor(rect[2], rect[3]));
-          sliderGlow(elastic);
-          counts.slider++;
-        }
-      } catch (e) {}
+      applySlider(slider, true);
     });
   }
   inspect("refresh tile=" + counts.tile + " custom=" + counts.custom +
@@ -452,6 +461,8 @@ install("CCUIContentModuleContentContainerView", "layoutSubviews",
   function (view, orig) { orig(); if (prefOn("tiles")) applyTile(view); });
 install("CCUILabeledRoundButton", "layoutSubviews",
   function (view, orig) { orig(); applyRoundButton(view); });
+install("CCUIBaseSliderView", "layoutSubviews",
+  function (view, orig) { orig(); applySlider(view, false); });
 install("CCUIMenuModuleViewController", "viewWillLayoutSubviews",
   function (controller, orig) { orig(); applyExpandedMenu(controller); });
 install("CCUIMenuModuleViewController", "didTransitionToExpandedContentMode:",
@@ -511,4 +522,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.1 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.7 loaded; remove iOS 18 Control Center before applying this at the same time.");
