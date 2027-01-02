@@ -8,7 +8,9 @@ TikTok [@adnan.120hz](https://www.tiktok.com/@adnan.120hz) · GitHub [adnan120hz
 
 ### iOS 18 Control Center — 2.0.11
 
-Source-intercept material Control Center with iOS 18 corner shape. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code.
+Source-intercept material Control Center with iOS 18 corner shape.
+
+Credit: nou / meowfox, developer of noglass — learning/inspiration only. Original code by Adnan.
 
 - **Corner radius** slider, applies to tiles and the brightness/volume sliders (24 is the best fit)
 
