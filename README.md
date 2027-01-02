@@ -6,7 +6,7 @@ TikTok [@adnan.120hz](https://www.tiktok.com/@adnan.120hz) · GitHub [adnan120hz
 
 ## Tweaks
 
-### Control Center V2.0 — 2.0.11
+### iOS 18 Control Center — 2.0.11
 
 Source-intercept material Control Center with iOS 18 corner shape. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code.
 
