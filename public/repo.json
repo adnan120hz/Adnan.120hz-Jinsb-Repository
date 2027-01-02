@@ -16,14 +16,14 @@
   },
   {
    "author": "Adnan (adnan120hz)",
-   "description": "DEV PROBE log only, changes nothing. Census Control Center material/glass classes, recipes, selectors and corner radii for Control Center V2.0. Remove after sending log. (Remove iOS 18 Control Center before applying another Control Center tweak at the same time.)",
-   "file": "packages/com.adnan120hz.ccv2probe-1.0.0.json",
+   "description": "Control Center V2.0: real material panel tiles with iOS 18 corner shape after Solarium is disabled. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. (Make sure to remove iOS 18 Control Center before applying this tweak at the same time.)",
+   "file": "packages/com.adnan120hz.controlcenterv2-2.0.0.json",
    "icon": "icons/ios18-control-center.png",
-   "id": "com.adnan120hz.ccv2probe",
-   "name": "CC V2 Probe (dev, log only)",
+   "id": "com.adnan120hz.controlcenterv2",
+   "name": "Control Center V2.0",
    "section": "1. Control Center",
-   "sha256": "51f346c0f6a8b46c4ad6f7eff77cd52dbd17fb726d423ce33d3cf945060dec0c",
-   "version": "1.0.0"
+   "sha256": "af5088361d34fadb9e950bf78088265cb70d680cb3a9f0a9114d06784c5d0483",
+   "version": "2.0.0"
   },
   {
    "author": "Adnan (adnan120hz)",
