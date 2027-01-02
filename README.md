@@ -13,9 +13,9 @@ Dark translucent Control Center tiles instead of solid white, with the real blur
 - **Dark glass opacity** slider
 - **Tile corner radius** slider, so the tiles and the brightness/volume sliders follow your chosen corner
 
-### Control Center V2.0 — 2.0.0
+### Control Center V2.0 — 2.0.1
 
-Real material panel tiles with iOS 18 corner shape. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. Remove iOS 18 Control Center before applying this at the same time.
+Source-intercept material Control Center with iOS 18 corner shape. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. Remove iOS 18 Control Center before applying this at the same time.
 
 ### Dockbar iOS 18 UI — 1.0.17
 
