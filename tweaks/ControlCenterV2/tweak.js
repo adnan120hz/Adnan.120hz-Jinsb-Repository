@@ -46,9 +46,9 @@ function prefOn(key) {
   return true;
 }
 function tileRadius() {
-  var r = 28;
+  var r = 24;
   try { r = Number(pref("cornerRadius")); } catch (e) {}
-  if (!(r >= 0 && r <= 60)) r = 28;
+  if (!(r >= 0 && r <= 60)) r = 24;
   return r;
 }
 function radiusFor(w, h) {
@@ -604,4 +604,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.8 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.9 loaded; remove iOS 18 Control Center before applying this at the same time.");

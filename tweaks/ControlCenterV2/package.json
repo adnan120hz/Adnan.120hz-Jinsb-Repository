@@ -5,7 +5,7 @@
  "name": "Control Center V2.0",
  "prefs": [
   {
-   "default": 28,
+   "default": 24,
    "key": "cornerRadius",
    "kind": "slider",
    "max": 60,
@@ -45,9 +45,9 @@
   },
   {
    "kind": "note",
-   "title": "Custom corner radius applies to tiles and brightness/volume sliders. 23 matches Adnan iOS 18 Control Center. Credit: mechanism inspired by noglass by meowfox (jinsb.meowfox.net)."
+   "title": "Custom corner radius applies to tiles and brightness/volume sliders. 24 is the best fit. Credit: mechanism inspired by noglass by meowfox (jinsb.meowfox.net)."
   }
  ],
  "section": "1. Control Center",
- "version": "2.0.8"
+ "version": "2.0.9"
 }
