@@ -681,4 +681,4 @@ try {
     inspect(on ? "on" : "off restored");
   });
 } catch (e) {}
-log("Control Center V2.0 2.0.17 loaded; remove iOS 18 Control Center before applying this at the same time.");
+log("Control Center V2.0 2.0.11 loaded; remove iOS 18 Control Center before applying this at the same time.");

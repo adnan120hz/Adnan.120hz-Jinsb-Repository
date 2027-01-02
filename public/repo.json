@@ -17,24 +17,24 @@
   {
    "author": "Adnan (adnan120hz)",
    "description": "Control Center V2.0: source-intercept material Control Center with iOS 18 corner shape after Solarium is disabled. Custom corner radius applies to tiles and the brightness/volume sliders. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. (Make sure to remove iOS 18 Control Center before applying this tweak at the same time.)",
-   "file": "packages/com.adnan120hz.controlcenterv2-2.0.17.json",
+   "file": "packages/com.adnan120hz.controlcenterv2-2.0.11.json",
    "icon": "icons/ios18-control-center.png",
    "id": "com.adnan120hz.controlcenterv2",
    "name": "Control Center V2.0",
    "section": "1. Control Center",
-   "sha256": "5bfcc1e8e60cfd9b728fc0b6e237fce2be424b85c95e49b285a91a4299fc8e19",
-   "version": "2.0.17"
+   "sha256": "e5bc23436112e33e30d6531fa88bd2a58c85520637eb37a9cb6b4b80d67f148f",
+   "version": "2.0.11"
   },
   {
    "author": "Adnan (adnan120hz)",
-   "description": "Frosted glass iOS 18 style dockbar and Home Screen search pill after Solarium is disabled, instead of white solid. Dock glass intercepted at source and swapped to frosted blur material (mechanism inspired by meowfox noglass, original code). Icons untouched.",
-   "file": "packages/com.adnan120hz.dockfrosted-1.0.18.json",
+   "description": "Frosted glass iOS 18 style dockbar and Home Screen search pill after Solarium is disabled, instead of white solid. Icons untouched.",
+   "file": "packages/com.adnan120hz.dockfrosted-1.0.17.json",
    "icon": "icons/dock-frosted-blur.png",
    "id": "com.adnan120hz.dockfrosted",
    "name": "Dockbar iOS 18 UI",
    "section": "2. Dock",
-   "sha256": "ac19d080d65e5d8c4ca2c07c4322d69b6b42a43d94a164b6bd75d94a3c6d2cca",
-   "version": "1.0.18"
+   "sha256": "38c8269963f2617774d37ea95eb59e7fcd6a74393b5d7dadcba5edf9cc9389d4",
+   "version": "1.0.17"
   },
   {
    "author": "Adnan (adnan120hz)",

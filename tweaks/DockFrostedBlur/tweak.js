@@ -1,4 +1,4 @@
-// Dockbar iOS 18 UI 1.0.18 by Adnan (adnan120hz). All Rights Reserved.
+// Dockbar iOS 18 UI 1.0.17 by Adnan (adnan120hz). All Rights Reserved.
 // Dock white solid after Solarium off = same material fallback as CC.
 // Probe log 489EDA4C proven tree: SBDockView > UIView 369x109 r41
 // systemBackground > SBDockIconListView > icons. NO MTMaterialView /
@@ -33,31 +33,11 @@
 // vs 0.217) and tint color white 0.12 -> 0.25 via dockTint().
 // Blur alpha 1 (1.0.13 frost) kept; default 25 -> 15. Search
 // pill unchanged: still dark() white 0.12 at pct/100.
-// 1.0.18: Adnan 23:12 WIB reduce black by exactly 30%.
+// 1.0.17: Adnan 23:12 WIB reduce black by exactly 30%.
 // Dock tint alpha pct/600 -> pct/600*0.7 (saved 65: 0.108 ->
 // 0.0758; default 15: 0.025 -> 0.0175). Tint color white 0.25,
 // default 15, blur alpha 1 frost, slider, search pill unchanged.
-// 1.0.18: intercept dock glass at source (mechanism inspired by
-// meowfox noglass, original code): SBDockView _applyGlass and
-// UIView sbh_applyDockGlass* do not call orig; host background
-// material is swapped to UIBlurEffect style 6 (ultraThin material,
-// frosted) via _setBackground:, original saved/restored. Inserted
-// blur panel from 1.0.17 stays only as fallback if assign fails.
-// Search pill, slider tint, corner unchanged.
-var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="", dockBlur=null;
-function dockMaterial(host){
-  var e=remember(host);
-  try{
-    if(!dockBlur)dockBlur=cls("UIBlurEffect").effectWithStyle_(6);
-    var cur=null;try{cur=host.call("_background");}catch(err){}
-    if(cur===dockBlur)return true;
-    if(!e.matSaved){e.matOrig=cur||null;e.matSaved=true;}
-    host.call("_setBackground:",dockBlur);
-    var now=null;try{now=host.call("_background");}catch(err){}
-    if(now===dockBlur){log("dock material: assigned style6");return true;}
-  }catch(err){log("dock material: "+err);}
-  return false;
-}
+var enabled=true, saved=[], lastLog=0, roots=0, faded=0, lastState="";
 function cname(v){try{return String(v.class()||"");}catch(e){return "";}}
 function dark(a){try{return cls("UIColor").colorWithWhite_alpha_(0.12,a);}catch(e){return null;}}
 function dockTint(a){try{return cls("UIColor").colorWithWhite_alpha_(0.25,a);}catch(e){return null;}}
@@ -82,17 +62,6 @@ function collect(v,depth,rootSize,out){
 }
 function ensureBlur(host){
   var e=remember(host),sz=size(host),pct=pctVal();
-  if(dockMaterial(host)){
-    if(e.blur){try{e.blur.removeFromSuperview();}catch(err){}e.blur=null;e.tint=null;}
-    var tint2=e.tint;
-    if(!tint2){try{tint2=cls("UIView").alloc().initWithFrame_([0,0,sz[0],sz[1]]);
-      tint2.setTag_(12013);tint2.setUserInteractionEnabled_(false);
-      try{tint2.setAutoresizingMask_(18);}catch(err){}
-      host.insertSubview_atIndex_(tint2,0);e.tint=tint2;}catch(err){tint2=null;}}
-    if(tint2){try{tint2.setFrame_([0,0,sz[0],sz[1]]);
-      tint2.setBackgroundColor_(dockTint(pct/600*0.7));tint2.setAlpha_(1);tint2.setHidden_(false);}catch(err){}}
-    return host;
-  }
   var blur=e.blur;
   if(!blur){
     var subs=null;try{subs=host.subviews();}catch(err){}
@@ -193,8 +162,6 @@ function apply(){
   if(now-lastLog>5000){lastLog=now;log("DockFrost roots="+roots+" faded="+faded);}
 }
 function restore(){for(var i=0;i<saved.length;i++){
-  if(saved[i].matSaved){try{saved[i].v.call("_setBackground:",saved[i].matOrig||null);}catch(e){}}
-  if(saved[i].tint){try{saved[i].tint.removeFromSuperview();}catch(e){}}
   if(saved[i].blur){try{saved[i].blur.removeFromSuperview();}catch(e){}}
   try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}
   try{saved[i].v.setBackgroundColor_(saved[i].b);}catch(e){}}saved=[];lastState="";}
@@ -225,14 +192,4 @@ function searchHook(clsName){
 }
 ["SBHSearchPillView","_UIPageControlContentView"].forEach(searchHook);
 after(0.1,apply);every(1,apply);
-try{hook("SBDockView","_applyGlass",function(self,orig){
-  if(!enabled){orig();return;}
-  after(0.02,apply);
-});}catch(e){log("dock glass hook: "+e);}
-["sbh_applyDockGlass","sbh_applyDockGlassWithGrouping:"].forEach(function(sel){
-  try{hook("UIView",sel,function(self,orig,a){
-    if(!enabled){try{orig(a);}catch(e){orig();}return;}
-    after(0.02,apply);
-  });log("dock glass intercept: "+sel);}catch(e){}
-});
-log("Dockbar iOS 18 UI 1.0.18 loaded");
+log("Dockbar iOS 18 UI 1.0.17 loaded");

@@ -13,15 +13,15 @@ Dark translucent Control Center tiles instead of solid white, with the real blur
 - **Dark glass opacity** slider
 - **Tile corner radius** slider, so the tiles and the brightness/volume sliders follow your chosen corner
 
-### Control Center V2.0 — 2.0.17
+### Control Center V2.0 — 2.0.11
 
 Source-intercept material Control Center with iOS 18 corner shape. Mechanism inspired by noglass by meowfox; masking/customization by Adnan, original code. Remove iOS 18 Control Center before applying this at the same time.
 
 - **Corner radius** slider, applies to tiles and the brightness/volume sliders (24 is the best fit)
 
-### Dockbar iOS 18 UI — 1.0.18
+### Dockbar iOS 18 UI — 1.0.17
 
-Frosted glass Dock and Home Screen search pill instead of white solid. Dock glass is intercepted at the source and swapped to a frosted blur material (mechanism inspired by noglass by meowfox, original code). Icons are untouched.
+Frosted glass Dock and Home Screen search pill instead of white solid. Icons are untouched.
 
 - **Frosted intensity** slider (default 15%)
 
